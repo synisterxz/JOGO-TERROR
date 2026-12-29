@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/Lace.gdshader" id="1_raghn"]
+[ext_resource type="Texture2D" path="res://assets/materials/lace_cutout.png" id="2_cqcsi"]
+[ext_resource type="Texture2D" path="res://assets/materials/cloth_normal.png" id="3_hx4xt"]
+[ext_resource type="Texture2D" path="res://assets/materials/cloth_orm.png" id="4_4ra8e"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_raghn")
+shader_parameter/fabric = ExtResource("2_cqcsi")
+shader_parameter/thread_normal = ExtResource("3_hx4xt")
+shader_parameter/weave = ExtResource("4_4ra8e")
+shader_parameter/tint = Color(0.7764706, 0.7176471, 0.59607846, 1)
+shader_parameter/gust = null

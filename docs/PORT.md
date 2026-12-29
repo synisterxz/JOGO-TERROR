@@ -1,0 +1,49 @@
+# Da v1 ao Ato I
+
+O projeto em `project.godot` é a versão nativa. Os nomes JavaScript abaixo servem apenas de índice para quem conhecia a organização da v1. O jogo é executado pelo Godot.
+
+| Componente na v1 | Onde encontrar no projeto nativo |
+|---|---|
+| Renderer.js e Lighting.js | `scenes/Atmosphere.tscn`, `scripts/StormController.gd` e `shaders/StormSky.gdshader` |
+| TextureFactory.js | `assets/world/surfaces`, `assets/materials`, `tools/DetailBake.gd` e `tools/Props.gd` |
+| ReflectiveSurfaces.js | ReflectionProbes do ambiente, `scenes/Puddles.tscn`, `scripts/PlanarMirror.gd`, `shaders/rain_puddle.gdshader` e `shaders/mirror_dirty.gdshader` |
+| GPUParticles.js | `scenes/WeatherFX.tscn`, `scripts/WeatherFX.gd`, `shaders/WeatherPhysics.gdshader` e `shaders/WeatherSurface.gdshader` |
+| AudioEngine.js | `scripts/AudioManager.gd`, `default_bus_layout.tres`, `scripts/ReelArchive.gd` e `assets/audio` |
+| Exterior.js | `scenes/Exterior.tscn` com `Homestead`, `Landscape` e `Roadside`. O layout em metros e as curvas do mapa ficam em `scripts/SitePlan.gd` |
+| Player.js e CollisionManager.js | `scenes/Player.tscn`, `scripts/PlayerController.gd`, `CameraJuice.gd`, `Flashlight.gd` e `InteractionSystem.gd` |
+| HUD.js | `scenes/MainMenu.tscn`, `scenes/HUD.tscn`, `scenes/Arrival.tscn`, `scripts/Letterpress.gd`, `FieldBook.gd`, `Investigation.gd` e `Reticle.gd` |
+
+## Interface e papelaria da edição 1.2
+
+A planta utiliza as paredes de `GroundPlan.gd` e as coordenadas de `ActState.ROOM_TARGETS`. No exterior, o caderno compartilha o levantamento topográfico com o painel do escritório. `Survey.gd` e `PocketAtlas.gd` projetam as duas vistas. `PrintedClues.gd` sincroniza os objetos impressos com o progresso restaurado.
+
+`RelicArt.gd` contém as molduras, ornamentos e gravuras comuns. `Correspondence.gd` controla a seleção de registros e os oito novos versos. `EvidencePage.gd` cuida da composição dos textos e do modo de leitura. `Instruments.gd` desenha os controles físicos e `Keepsakes.gd`, as peças do inventário.
+
+## Recursos visuais preservados
+
+Os arquivos abaixo foram comparados byte a byte com os correspondentes de `Ecos-de-Santa-Monica-Etapa-1.zip`. A cópia original de cada um permanece no projeto. O Godot cria seus próprios arquivos de importação.
+
+```text
+8e8d7d43877fb08a8db3bd0fd8feecbb7bf60eb4d2bd6b6e51d48a9c769a01be assets/art/chegada-vertical.webp
+ef562a32a966a5cbeebd51d906129e8af533478d2cea1e5eea0610b127ef836b assets/art/chegada.webp
+09941fb1c169c38fd414536b37690057fc01b3117a5c63dd6571186540c8f370 assets/fonts/cinzel.woff2
+d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235 assets/fonts/cormorantgaramond.woff2
+8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e assets/fonts/manrope.woff2
+```
+
+## Progressão e persistência
+
+- `scripts/Act1Manager.gd` recebe sinais da interação, da casa, dos corvos e do HUD. As cinco sequências de câmera e de encerramento dependem dos eventos no mundo.
+- `scripts/ActState.gd` organiza os pré-requisitos e guarda uma fila de pistas. O save local registra posicionamento, direção, pilhas, itens, anotações, montagens, fita marcada no mapa, rolos restaurados e tempos por etapa.
+- `scripts/GroundFloor.gd` controla o andar acessível. A alimentação do quadro é independente da sintonia de vídeo. O estado visual de Lucas e o da presença são exclusivos da câmera refletida.
+- `scripts/CaseFile.gd` e `assets/audio/reels/index.json` guardam anotações, dicas de contexto e lembranças em português e inglês. A voz permanece em português.
+- `scripts/BenchPuzzle.gd` modela os mecanismos. `LogSheet.gd` reserva duas colunas para a dedução e sete pontos para a linha do mapa. `PhotoLab.gd` extrai os quatro retratos da folha de contato. `ReelArchive.gd` monta os cortes dos rolos.
+- A confirmação de uma ação grava o estado lógico. Durante uma sequência indivisível, o checkpoint espera o próximo ponto seguro. Uma interrupção antes do fim dessa sequência permite repeti-la.
+
+## Créditos
+
+As imagens de chegada, Cinzel, Cormorant Garamond e Manrope vieram da v1. A edição 1.2 acrescenta Caveat e Courier Prime do Google Fonts. As quatro cenas ficcionais do álbum e as nove gravuras de tinta foram criadas para o Ato I com OpenAI Image. A voz de Clara e parte dos efeitos foram gerados com OpenAI Sound. Atribuições de áudio estão em `assets/audio/CREDITS.txt`. As licenças do Godot e de terceiros estão em `assets/licenses`. Cada fonte tem sua licença OFL junto ao arquivo WOFF2 ou TTF.
+
+## Limites
+
+A casa inclui a escada até o patamar, a porta barrada e a estrutura de acesso ao porão. Os eventos jogáveis terminam no térreo. A presença é coreografada. O comportamento de perseguição e a exploração dos outros pavimentos pertencem ao trabalho futuro.

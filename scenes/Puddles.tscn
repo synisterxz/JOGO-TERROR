@@ -1,0 +1,24 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/Puddles.gd" id="1"]
+[node name="Puddles" type="Node3D"]
+script = ExtResource("1")
+
+[node name="RoadReflection" type="SubViewport" parent="."]
+size = Vector2i(512,288)
+render_target_update_mode = 0
+positional_shadow_atlas_size = 0
+handle_input_locally = false
+[node name="Mirror" type="Camera3D" parent="RoadReflection"]
+cull_mask = 8
+far = 85.0
+near = 0.09
+
+[node name="PorchReflection" type="SubViewport" parent="."]
+size = Vector2i(512,288)
+render_target_update_mode = 0
+positional_shadow_atlas_size = 0
+handle_input_locally = false
+[node name="Mirror" type="Camera3D" parent="PorchReflection"]
+cull_mask = 8
+far = 65.0
+near = 0.09

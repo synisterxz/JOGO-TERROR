@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/correio.png" id="1_0734w"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_normal.png" id="2_tq53u"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_orm.png" id="3_yxnpq"]
+
+[resource]
+resource_name = "49_correio"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_0734w")
+orm_texture = ExtResource("3_yxnpq")
+normal_enabled = true
+normal_scale = 0.83
+normal_texture = ExtResource("2_tq53u")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

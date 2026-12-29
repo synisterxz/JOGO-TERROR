@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/Trail.gdshader" id="1_ngv71"]
+[ext_resource type="Texture2D" path="res://assets/materials/gravel_albedo.png" id="2_832ie"]
+[ext_resource type="Texture2D" path="res://assets/materials/gravel_normal.png" id="3_tw5hb"]
+[ext_resource type="Texture2D" path="res://assets/materials/dirt_albedo.png" id="4_lk6t3"]
+[ext_resource type="Texture2D" path="res://assets/materials/dirt_normal.png" id="5_6oc7d"]
+[ext_resource type="Texture2D" path="res://assets/materials/dirt_orm.png" id="6_ku4ti"]
+[ext_resource type="Texture2D" path="res://assets/materials/soil_albedo.png" id="7_13gpl"]
+[ext_resource type="Texture2D" path="res://assets/materials/soil_normal.png" id="8_r0dww"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ngv71")
+shader_parameter/mud = ExtResource("4_lk6t3")
+shader_parameter/gravel = ExtResource("2_832ie")
+shader_parameter/soil = ExtResource("7_13gpl")
+shader_parameter/mud_n = ExtResource("5_6oc7d")
+shader_parameter/gravel_n = ExtResource("3_tw5hb")
+shader_parameter/soil_n = ExtResource("8_r0dww")
+shader_parameter/packed_mud = ExtResource("6_ku4ti")

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.012,0.015,0.018,1)
+roughness = 0.92
+metallic_specular = 0.095
+
+[sub_resource type="SphereMesh" id="Round"]
+material = SubResource("Dark")
+radius = 0.5
+height = 1.0
+radial_segments = 16
+rings = 7
+
+[sub_resource type="CylinderMesh" id="Coat"]
+material = SubResource("Dark")
+top_radius = 0.159
+bottom_radius = 0.263
+height = 1.04
+radial_segments = 14
+
+[node name="StillFigure" type="Node3D"]
+visible = false
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.66,0.047)
+rotation = Vector3(-0.23,0,-0.27)
+scale = Vector3(0.223,0.318,0.233)
+mesh = SubResource("Round")
+[node name="Collar" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.446,0.0)
+scale = Vector3(0.475,0.238,0.289)
+mesh = SubResource("Round")
+[node name="Coat" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.933,0)
+scale = Vector3(1,1,0.71)
+mesh = SubResource("Coat")
+[node name="SleeveA" type="MeshInstance3D" parent="."]
+position = Vector3(0.214,1.07,0)
+rotation = Vector3(0,0,0.109)
+scale = Vector3(0.116,0.877,0.14)
+mesh = SubResource("Round")
+[node name="SleeveB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.214,1.07,0)
+rotation = Vector3(0,0,-0.112)
+scale = Vector3(0.119,0.886,0.14)
+mesh = SubResource("Round")
+[node name="LegA" type="MeshInstance3D" parent="."]
+position = Vector3(0.091,0.287,0)
+scale = Vector3(0.32,0.552,0.32)
+mesh = SubResource("Coat")
+[node name="LegB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.091,0.286,0)
+scale = Vector3(0.32,0.552,0.32)
+mesh = SubResource("Coat")

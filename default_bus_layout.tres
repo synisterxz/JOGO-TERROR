@@ -1,0 +1,55 @@
+[gd_resource type="AudioBusLayout" load_steps=5 format=3]
+
+[sub_resource type="AudioEffectLimiter" id="Safety"]
+ceiling_db = -1.0
+threshold_db = -1.0
+
+[sub_resource type="AudioEffectReverb" id="Outdoor"]
+resource_name = "Shelter"
+predelay_msec = 46.0
+room_size = 0.67
+damping = 0.88
+spread = 1.0
+dry = 1.0
+wet = 0.055
+
+[sub_resource type="AudioEffectReverb" id="Reflections"]
+resource_name = "Reflections"
+predelay_msec = 51.0
+room_size = 0.71
+damping = 0.75
+spread = 0.9
+dry = 1.0
+wet = 0.105
+
+[sub_resource type="AudioEffectReverb" id="Timber"]
+resource_name = "Old timber"
+predelay_msec = 17.0
+room_size = 0.46
+damping = 0.61
+dry = 1.0
+wet = 0.25
+
+[resource]
+bus/0/name = &"Master"
+bus/0/volume_db = 0.0
+bus/0/effect/0/effect = SubResource("Safety")
+bus/0/effect/0/enabled = true
+bus/1/name = &"Ambience"
+bus/1/volume_db = -3.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("Outdoor")
+bus/1/effect/0/enabled = true
+bus/2/name = &"SFX"
+bus/2/volume_db = -1.5
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("Reflections")
+bus/2/effect/0/enabled = true
+bus/3/name = &"House"
+bus/3/volume_db = -1.5
+bus/3/send = &"Master"
+bus/3/effect/0/effect = SubResource("Timber")
+bus/3/effect/0/enabled = true
+bus/4/name = &"Heartbeat"
+bus/4/volume_db = -3.0
+bus/4/send = &"Master"

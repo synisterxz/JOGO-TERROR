@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/foto_desbotada.png" id="1_uxlkp"]
+[ext_resource type="Texture2D" path="res://assets/materials/paper_normal.png" id="2_lwly7"]
+[ext_resource type="Texture2D" path="res://assets/materials/paper_orm.png" id="3_x4r1v"]
+
+[resource]
+resource_name = "55_foto_desbotada"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_uxlkp")
+orm_texture = ExtResource("3_x4r1v")
+normal_enabled = true
+normal_scale = 0.23
+normal_texture = ExtResource("2_lwly7")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

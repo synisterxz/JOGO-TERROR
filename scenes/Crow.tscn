@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Crow.gd" id="1"]
+[sub_resource type="StandardMaterial3D" id="Raven"]
+albedo_color = Color(0.044,0.057,0.088,1)
+metallic = 0.17
+roughness = 0.51
+[sub_resource type="StandardMaterial3D" id="Beak"]
+albedo_color = Color(0.019,0.026,0.037,1)
+metallic = 0.21
+roughness = 0.32
+[sub_resource type="SphereMesh" id="Plumage"]
+material = SubResource("Raven")
+radius = 0.1
+height = 0.2
+radial_segments = 12
+rings = 6
+[sub_resource type="CylinderMesh" id="Bill"]
+material = SubResource("Beak")
+top_radius = 0.001
+bottom_radius = 0.028
+height = 0.107
+radial_segments = 7
+[sub_resource type="CylinderMesh" id="Leg"]
+material = SubResource("Beak")
+top_radius = 0.008
+bottom_radius = 0.006
+height = 0.142
+radial_segments = 6
+
+[node name="Crow" type="Node3D"]
+script = ExtResource("1")
+[node name="Body" type="MeshInstance3D" parent="."]
+layers = 9
+position = Vector3(0,0.192,0.0)
+rotation = Vector3(0.36,0,0)
+scale = Vector3(0.89,0.98,1.74)
+mesh = SubResource("Plumage")
+[node name="Tail" type="MeshInstance3D" parent="."]
+layers = 9
+position = Vector3(0,0.16,0.187)
+rotation = Vector3(0.21,0,0)
+scale = Vector3(0.62,0.205,1.37)
+mesh = SubResource("Plumage")
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0,0.302,-0.112)
+[node name="Crown" type="MeshInstance3D" parent="Head"]
+layers = 9
+scale = Vector3(0.7,0.714,0.823)
+mesh = SubResource("Plumage")
+[node name="Bill" type="MeshInstance3D" parent="Head"]
+layers = 9
+position = Vector3(0,0.0,-0.115)
+rotation = Vector3(-1.68,0,0)
+mesh = SubResource("Bill")
+[node name="Left" type="Node3D" parent="."]
+position = Vector3(-0.065,0.223,-0.054)
+[node name="Right" type="Node3D" parent="."]
+position = Vector3(0.065,0.223,-0.054)
+[node name="ClawL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.041,0.065,0.003)
+rotation = Vector3(0.34,0,-0.12)
+mesh = SubResource("Leg")
+[node name="ClawR" type="MeshInstance3D" parent="."]
+position = Vector3(0.041,0.065,0.003)
+rotation = Vector3(0.34,0,0.12)
+mesh = SubResource("Leg")

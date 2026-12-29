@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/StillFigure.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/StormController.gd" id="2"]
+
+[node name="Storm" type="Node3D"]
+script = ExtResource("2")
+
+[node name="AtFence" parent="." instance=ExtResource("1")]
+position = Vector3(-5.94,0.045,62.16)
+rotation = Vector3(0,0.16,0)
+
+[node name="AtWindow" parent="." instance=ExtResource("1")]
+position = Vector3(3.68,5.53,0.762)
+scale = Vector3(1,1.047,0.083)

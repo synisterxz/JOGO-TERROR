@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/riscos_no_batente.png" id="1_4syoh"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_normal.png" id="2_ahuwn"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_orm.png" id="3_0jfql"]
+
+[resource]
+resource_name = "56_riscos_no_batente"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_4syoh")
+orm_texture = ExtResource("3_0jfql")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_ahuwn")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

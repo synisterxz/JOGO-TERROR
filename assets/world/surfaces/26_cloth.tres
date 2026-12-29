@@ -1,0 +1,22 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/web_cutout.png" id="1_kxjgv"]
+[ext_resource type="Texture2D" path="res://assets/materials/cloth_normal.png" id="2_64ahh"]
+[ext_resource type="Texture2D" path="res://assets/materials/cloth_orm.png" id="3_gmxbi"]
+
+[resource]
+resource_name = "26_cloth"
+transparency = 2
+alpha_scissor_threshold = 0.11
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.7490196, 0.75686276, 0.6784314, 1)
+albedo_texture = ExtResource("1_kxjgv")
+orm_texture = ExtResource("3_gmxbi")
+normal_enabled = true
+normal_scale = 0.52
+normal_texture = ExtResource("2_64ahh")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

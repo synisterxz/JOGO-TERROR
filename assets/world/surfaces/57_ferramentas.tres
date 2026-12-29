@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/ferramentas.png" id="1_ymfsg"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_normal.png" id="2_6ab15"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_orm.png" id="3_xcjf1"]
+
+[resource]
+resource_name = "57_ferramentas"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_ymfsg")
+orm_texture = ExtResource("3_xcjf1")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_6ab15")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

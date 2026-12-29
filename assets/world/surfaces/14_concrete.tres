@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_albedo.png" id="1_t26ih"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_normal.png" id="2_lt18b"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_orm.png" id="3_e8lsd"]
+
+[resource]
+resource_name = "14_concrete"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.7137255, 0.6862745, 0.62352943, 1)
+albedo_texture = ExtResource("1_t26ih")
+orm_texture = ExtResource("3_e8lsd")
+normal_enabled = true
+normal_scale = 0.95
+normal_texture = ExtResource("2_lt18b")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

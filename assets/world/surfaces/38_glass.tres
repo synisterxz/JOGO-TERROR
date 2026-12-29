@@ -1,0 +1,24 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/glass_albedo.png" id="1_nynih"]
+[ext_resource type="Texture2D" path="res://assets/materials/emissive_window.png" id="2_872hk"]
+[ext_resource type="Texture2D" path="res://assets/materials/glass_normal.png" id="3_8vdrs"]
+[ext_resource type="Texture2D" path="res://assets/materials/glass_orm.png" id="4_jaddl"]
+
+[resource]
+resource_name = "38_glass"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.28627452, 0.23529412, 0.17254902, 1)
+albedo_texture = ExtResource("1_nynih")
+orm_texture = ExtResource("4_jaddl")
+emission_enabled = true
+emission = Color(1, 0.6784314, 0.3137255, 1)
+emission_energy_multiplier = 9.6
+emission_operator = 1
+emission_texture = ExtResource("2_872hk")
+normal_enabled = true
+normal_scale = 0.18
+normal_texture = ExtResource("3_8vdrs")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

@@ -1,0 +1,777 @@
+class_name Act1Manager
+extends Node3D
+## One continuous world from the broken road to the bathroom. The director
+## owns flags, acoustic transitions, interactables and the four scripted beats.
+signal door_slammed
+signal act_finished
+signal objective_changed(id: String)
+const DOOR := Vector3(0,2.72,.01)
+const WINDOW := Vector3(3.72,6.62,.765)
+const MOTOR := Vector3(87,.94,10.)
+const WELL := Vector3(-22,.642,43.)
+const GATE := Vector3(-2.184,1.042,63.)
+const CLOSED := {"upstairs":"locked_up","basement":"locked_down","back":"locked_back"}
+const FILM := ["engine","bucket","window","slam","ending"]
+@onready var player: LucasController = $Player
+@onready var audio: EstateAudio = $AudioManager
+@onready var storm: StormController = $Storm
+@onready var water: RainPools = $Puddles
+@onready var weather: WeatherFX = $WeatherFX
+@onready var hud: GameHUD = $HUD
+@onready var estate: Node3D = $Estate
+@onready var house: GroundFloor = $HouseInterior
+@onready var gate_left: AnimatableBody3D = $Estate/GateL
+@onready var gate_right: AnimatableBody3D = $Estate/GateR
+@onready var shed: AnimatableBody3D = $Estate/ShedDoor
+@onready var front: AnimatableBody3D = $Estate/FrontDoor
+@onready var bolt: Node3D = $Estate/FrontDoor/Bolt
+@onready var rocker: Node3D = $Estate/Rocker
+@onready var mailbox: Node3D = $Estate/MailFlap
+var case := ActState.new()
+var printed := preload("res://scripts/PrintedClues.gd").new()
+var targets := {}
+var cut := ""
+var age := 0.
+var locked := false
+var finished := false
+var _clock := 0.
+var _gate := 0.
+var _shed := 0.
+var _front := 0.
+var _rock_time := -1.
+var _rock_next := 0.
+var _shock := 0.
+var _save_time := 0.
+var _progress := ""
+var _before := Vector2.ZERO
+var _shot: Camera3D
+var _fired := false
+var _thunder := false
+var _intro := false
+var _awaiting_look := false
+var _lamp_material: BaseMaterial3D
+var _headlights: BaseMaterial3D
+var _birds: Array[StormCrow] = []
+var _motor: AudioStreamPlayer3D
+var _radio: AudioStreamPlayer3D
+var _generator_subtitle := false
+var _last_position := Vector3.ZERO
+var _already_placed := false
+var _motor_wait := 0.
+var _verify := "--verify-act1" in OS.get_cmdline_user_args()
+
+func _ready() -> void:
+	GameOptions.read()
+	if _verify:
+		ActState.practice = true
+	audio.bind_listener(player.lens)
+	storm.configure(estate,$Atmosphere,player,audio)
+	storm.thunder_arrived.connect(_on_thunder)
+	weather.player = player
+	weather.storm = storm
+	water.setup(player.lens)
+	house.bind(player,audio,storm)
+	printed.mount($Roadside,house)
+	house.chair_dragged.connect(_chair_moved)
+	house.tv_started.connect(_tv_woke)
+	house.witnessed.connect(_mirror)
+	house.turned.connect(_complete_turn)
+	for node in $Perches.get_children():
+		if node is StormCrow:
+			_bind_crow(node)
+	for area: Area3D in find_children("*","Area3D",true,false):
+		var id := str(area.get_meta("action",area.name))
+		targets[id] = area
+	shot_init()
+	hud.setup(player,audio,case)
+	hud.preferences_changed.connect(_preferences)
+	hud.solved.connect(_solve)
+	hud.checkpoint.connect(checkpoint)
+	hud.resumed.connect(_on_resume)
+	player.used.connect(_use)
+	player.stepped.connect(_footfall)
+	player.equipment_sound.connect(_equipment)
+	player.notice.connect(_notice)
+	_preferences()
+	_lamp_material = _emission($Roadside/OverheadLights/Mesh,68)
+	_headlights = _emission($Roadside/Car/Mesh,68)
+	_radio = audio.localized_loop("radio_loop",Vector3(5.79,1.,135.44),-11.,15.)
+	if ActState.load_on_start and case.recover():
+		_restore()
+	else:
+		player.cinematic_pose(.01,-.513,-.088)
+		player.lamp.follow(player.lens,player.rig,.1,true)
+		_enable("office_key",false)
+		$Roadside/PowerLED.hide()
+		$Estate/Master.hide()
+		_progress = case.goal()
+	ActState.load_on_start = false
+	_last_position = player.position
+	_light_power()
+	_refresh()
+	if _verify:
+		_native_check.call_deferred()
+
+func _emission(node: MeshInstance3D, id: int) -> BaseMaterial3D:
+	for i in node.mesh.get_surface_count():
+		if node.mesh.surface_get_name(i)=="Surface_%02d"%id:
+			var finish: BaseMaterial3D = node.mesh.surface_get_material(i).duplicate()
+			node.set_surface_override_material(i,finish)
+			return finish
+	return null
+
+func shot_init() -> void:
+	_shot = Camera3D.new()
+	_shot.name = "StormInsert"
+	_shot.cull_mask = player.lens.cull_mask
+	_shot.near = .058
+	_shot.far = 121.
+	add_child(_shot)
+
+func _enable(id: String, state: bool) -> void:
+	if id in targets:
+		InteractionSystem.activate(targets[id],state)
+
+func _bind_crow(bird: StormCrow) -> void:
+	bird.player = player
+	bird.audio = audio
+	bird.alarm.connect(_flock)
+	_birds.append(bird)
+
+func _preferences() -> void:
+	var cfg := GameOptions.values
+	player.sensitivity = .002*cfg.sensitivity/100.0
+	player.rig.motion_scale = 1.0 if cfg.motion else 0.0
+	player.lamp.reduced_flashes = not cfg.flashes
+	storm.brightness(cfg.exposure*.01)
+	storm.reduced_flashes = not cfg.flashes
+	water.planar = cfg.reflections
+
+func _notice(key: String) -> void:
+	hud.say(key,2.2)
+
+func _equipment(cue: String) -> void:
+	audio.at(cue,player.lamp.global_position,-11.0,"SFX",6.,1.,.037,.52)
+
+func _flock(number: int) -> void:
+	for bird in _birds:
+		if is_instance_valid(bird) and bird.flock==number:
+			bird.flee(randf_range(.018,.298))
+
+func _on_thunder(metres: float) -> void:
+	_shock = maxf(_shock,.7*(1.-smoothstep(205,1080,metres)))
+
+func _chair_moved() -> void:
+	case.mark("chair")
+	hud.say("chair")
+	checkpoint()
+
+func _tv_woke() -> void:
+	hud.say("static",4.2)
+
+func _mirror() -> void:
+	case.mark("mirror")
+	hud.overlay.goal_time = 0.
+	_shock = 1.
+
+func _complete_turn() -> void:
+	if not case.has("end"):
+		case.mark("turned")
+		hud.say("run",4.)
+		_begin("ending",true)
+
+func _on_resume() -> void:
+	if finished:
+		hud.overlay.fade_to_black = 0.
+		player.enabled = true
+	_refresh()
+
+func checkpoint() -> void:
+	if not is_inside_tree() or cut!="" or case.transient or ActState.practice:
+		return
+	if house.mirror_phase in [1,2,3,4] and not finished:
+		return
+	if not player.is_on_floor() and not locked:
+		return
+	case.capture(player)
+	_save_time = 0.
+	if not case.commit():
+		hud.say("save_failed",4.)
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		checkpoint()
+
+func _restore() -> void:
+	_intro = true
+	hud.overlay.age = 9.1
+	case.restore_pose(player)
+	if case.has("gate"):
+		_gate = 1.
+		$Estate/Latch.hide()
+		_enable("gate",false)
+		gate_left.rotation.y = 1.468
+		gate_right.rotation.y = -1.435
+	if case.has("mail"):
+		mailbox.rotation.x = 1.32
+	if case.has("shed"):
+		_shed = 1.
+		shed.rotation.y = 1.693
+		_enable("shed",false)
+	if case.has("battery"):
+		$Estate/Battery.hide()
+		_enable("battery",false)
+	if case.has("generator"):
+		storm.powered = true
+		storm.supply = 1.
+		_motor = audio.localized_loop("generator_loop",MOTOR,-10.,35.)
+	$Estate/Master.hide()
+	$Roadside/PowerLED.visible = case.has("generator")
+	if case.has("well"):
+		$Estate/Bucket.position.y = .724
+		_awaiting_look = not case.has("vista")
+	if case.has("inside"):
+		_inside()
+		front.rotation.y = 0.
+		bolt.position.x = .179
+		storm.indoor = 1.
+		if case.has("chair"):
+			house.shift_seat(true)
+		house.reveal_key(case.has("seating") and not case.has("office_key"))
+		if case.has("tin"):
+			house.open_tin(true)
+		if case.has("drawer"):
+			house.open_drawer(true)
+		if case.has("breaker"):
+			house.set_power(true)
+		house.tuned = case.has("tv")
+		if case.has("end"):
+			finished = true
+			house.mirror_phase = 5
+		else:
+			case.flags.erase("turned")
+			case.flags.erase("mirror")
+	elif case.has("front"):
+		_front = 1.
+		front.rotation.y = 1.588
+		_enable("front",false)
+	hud.say("restore")
+	hud.overlay.objective()
+
+func _refresh() -> void:
+	printed.sync(case)
+	var next := case.goal()
+	if _progress!=next:
+		_progress = next
+		objective_changed.emit(next)
+		if not finished and cut=="" and next!="turned":
+			hud.overlay.objective(6.7)
+
+func _begin(name_of: String, allow_movement := false) -> void:
+	assert(name_of in FILM)
+	cut = name_of
+	age = 0.
+	_fired = false
+	_thunder = false
+	case.transient = true
+	_before = Vector2(player.rotation.y,player.rig.pitch)
+	player.clear_input()
+	player.enabled = allow_movement
+	hud.overlay.goal_time = 0.
+
+func _finish_shot() -> void:
+	player.lens.make_current()
+	hud.overlay.fade_to_black = 0.
+	hud.overlay.caption = ""
+	player.enabled = true
+	player.clear_input()
+	cut = ""
+	case.transient = false
+	_refresh()
+	if not finished:
+		hud.overlay.objective(6.)
+	checkpoint()
+
+func _required(id: String) -> bool:
+	var missing := case.missing(id)
+	if missing.is_empty():
+		return true
+	if id=="drawer":
+		hud.say("locked_drawer",4.)
+		audio.at("rattle",targets.drawer.global_position,-8.,"House",10.)
+	elif id=="front":
+		hud.say("front_missing",4.)
+		audio.at("rattle",DOOR,-5.,"House",10.)
+	elif id=="mirror":
+		hud.say("glass",2.)
+	elif id=="tv" and not case.has("breaker"):
+		hud.say("screen",3.)
+	else:
+		hud.overlay.notify(case.guidance(missing),5.)
+	return false
+
+func _use(id: String) -> void:
+	if cut!="" or not player.enabled or get_tree().paused:
+		return
+	if id in CLOSED:
+		audio.at("rattle",targets[id].global_position,-6.,"House",8.4)
+		hud.say(CLOSED[id])
+		return
+	if id=="front" and locked:
+		audio.at("bolt",DOOR,-4.,"House",7.,1.12)
+		hud.say("bolt")
+		return
+	if id=="battery":
+		if not case.has(id):
+			player.lamp.spares += 2
+			player.lamp.indicator = 2.
+			case.mark(id)
+			$Estate/Battery.hide()
+			_enable("battery",false)
+			_equipment("reload")
+			hud.say("found")
+			checkpoint()
+		return
+	if id=="mirror":
+		if not _required(id):
+			return
+		if not house.mirror.can_witness():
+			hud.overlay.notify(GameOptions.text("Face the centre of the mirror.","Fique de frente para o centro do espelho."))
+		return
+	if case.has(id) and id in CaseFile.RECORDS:
+		hud.open("record",id)
+		return
+	if not _required(id):
+		return
+	if id in BenchPuzzle.STOPS:
+		if id=="well" and -player.lens.global_basis.z.y>-.21:
+			hud.say("down")
+			return
+		if id=="mail":
+			audio.at("rattle",mailbox.position,-5.)
+			create_tween().tween_property(mailbox,"rotation:x",1.32,.34)
+		hud.open("puzzle",id)
+		return
+	match id:
+		"shed":
+			case.mark("shed")
+			_enable("shed",false)
+			audio.at("door_creak",shed.position,-4.,"House",15.,.892)
+			hud.say("dark",4.1)
+		"front":
+			if not case.has("vista"):
+				_begin("window")
+				return
+			case.mark("front")
+			_enable("front",false)
+			audio.at("door_creak",DOOR,-1.83,"House",18.,.69,.019)
+		"office_key":
+			case.mark(id)
+			house.reveal_key(false)
+			audio.at("bolt",player.position,-9.,"SFX",8.,1.479)
+			hud.say("key")
+		_:
+			if id in CaseFile.RECORDS:
+				case.mark(id)
+				_refresh()
+				hud.open("record",id)
+	_refresh()
+	checkpoint()
+
+func _solve(id: String) -> void:
+	if id in CaseFile.ARCHIVE:
+		case.restored[id] = true
+		hud.open("journal",id)
+		hud.desk.memory = true
+		hud.desk._listen()
+		checkpoint()
+		return
+	case.mark(id)
+	_equipment("switch")
+	match id:
+		"gate":
+			_enable("gate",false)
+			$Estate/Latch.hide()
+			audio.at("gate",GATE,-.7,"SFX",31.,.816,.027,4.3)
+			hud.say("gate")
+		"generator":
+			_begin("engine")
+			audio.at("generator_start",MOTOR,-2.,"SFX",30.,1.,.019,4.1)
+			$Roadside/PowerLED.show()
+			_shock = .67
+		"well":
+			_begin("bucket")
+			audio.at("gate",WELL,-5.,"House",17.,1.36,.031)
+			$Estate/Master.show()
+			$Estate/Master.position.y = .208
+		"radio":
+			hud.open("record","radio")
+			hud.desk._play("cassette")
+		"seating":
+			house.reveal_key(true)
+			hud.open("record",id)
+		"tin":
+			house.open_tin()
+			hud.say("tin")
+		"drawer":
+			house.open_drawer()
+			hud.say("drawer")
+		"recorder":
+			hud.open("record",id)
+			hud.desk._play("clara_record")
+		"breaker":
+			house.set_power()
+		"tv":
+			house.tuned = true
+			hud.say("feedback",3.4)
+			hud.open("record",id)
+		_:
+			if id in CaseFile.RECORDS:
+				hud.open("record",id)
+	_refresh()
+	checkpoint()
+
+func _under_roof(p: Vector3) -> bool:
+	return p.z<3.316 and p.z>-.14 and absf(p.x)<7.14
+
+func ground(p: Vector3) -> String:
+	if locked:
+		return "tile" if SitePlan.room(p) in ["kitchen","bath"] else "wood"
+	if water.contains(p):
+		return "puddle"
+	if SitePlan.in_shed(p) or SitePlan.in_booth(p):
+		return "concrete"
+	if _under_roof(p) or (absf(p.x)<1.70 and p.z<4.53 and p.z>-.38):
+		return "wood"
+	return "mud"
+
+func _footfall(point: Vector3, running: bool, crouched: bool) -> void:
+	var surface := ground(point)
+	if surface=="puddle":
+		water.ripple(point,1. if running else .41 if crouched else .78)
+	audio.step(surface,point,running,crouched)
+
+func _light_power() -> void:
+	var t := _clock
+	var flash := .94+.04*cos(t*12.91)
+	if not storm.reduced_flashes:
+		flash *= 1.-smoothstep(.794,.955,sin(t*2.14)*.61+sin(t*8.136)*.39)*.984
+	$Roadside/Car/Left.light_energy = 21.*flash
+	$Roadside/Car/Right.light_energy = 18.4*flash
+	if _headlights:
+		_headlights.emission_energy_multiplier = flash*5.23
+	if _lamp_material:
+		_lamp_material.emission_energy_multiplier = storm.supply*6.8
+	for cone in $Roadside/OverheadLights.get_children():
+		if cone is SpotLight3D:
+			cone.light_energy = storm.supply*(19.+sin(t*4.61))
+			cone.rotation.x = -PI*.5+.067*storm.wind*sin(t*2.636)
+	$Roadside/Motor/Pilot.light_energy = .158+.067*sin(t*3.38) if not storm.powered else .031
+
+func _animate(dt: float) -> void:
+	if case.has("gate") and _gate<1.:
+		_gate = minf(1.,_gate+dt/2.528)
+		var bounce := .026*sin(39.*_gate)*(1.-_gate)
+		gate_left.rotation.y = lerpf(.11,1.468,smoothstep(0.,.92,_gate))+bounce
+		gate_right.rotation.y = lerpf(-.11,-1.435,smoothstep(.089,1.,_gate))-bounce
+	if case.has("shed") and _shed<1.:
+		_shed = minf(1.,_shed+dt/.944)
+		shed.rotation.y = 1.693*smoothstep(0.,1.,_shed)
+	if case.has("front") and not locked and _front<1.:
+		_front = minf(1.,_front+dt/.982)
+		front.rotation.y = 1.588*smoothstep(0.,1.,_front)
+	if _rock_time>=0. and _rock_time<17.:
+		_rock_time += dt
+		var fade := exp(-_rock_time*.157)*(1.-smoothstep(13.,17.,_rock_time))
+		rocker.rotation.x = .171*sin(_rock_time*3.78)*fade
+		if _rock_time>=_rock_next:
+			_rock_next += .836
+			audio.at("chair_creak",rocker.global_position,-6.-1.61*_rock_time,"House",13.,.93,.093)
+	if not locked:
+		_light_power()
+	if _radio:
+		_radio.volume_db = -27. if case.has("radio") else -11.
+
+func _inside() -> void:
+	locked = true
+	hud.locked()
+	house.enter()
+	audio.set_space(EstateAudio.Space.HOUSE)
+	$Estate/Facade.hide()
+	$Estate/Oaks.hide()
+	$Estate/Grasses.hide()
+	$Landscape.hide()
+	$Roadside.hide()
+	$Perches.hide()
+	$Atmosphere/PorchProbe.hide()
+	$Atmosphere/YardProbe.hide()
+	$Puddles.hide()
+	_enable("front",true)
+	$Estate/Targets/front.position.z = -.134
+	if is_instance_valid(_motor):
+		_motor.stop()
+	if is_instance_valid(_radio):
+		_radio.stop()
+
+func _watch(p: Vector3) -> void:
+	if locked or cut!="":
+		return
+	if _awaiting_look and case.has("well"):
+		var aim := -player.lens.global_basis.z.dot(player.lens.global_position.direction_to(WINDOW))
+		if aim>.909 and p.distance_to(WELL)<53. and p.z>4.:
+			_begin("window")
+			return
+	if _rock_time<0. and p.z<6.26 and p.z>.31 and absf(p.x-3.13)<5.736:
+		_rock_time = 0.
+		_shock = .358
+	if case.has("front") and _front>.83 and p.z<-.599 and p.z> -1.82 and absf(p.x)<.767:
+		_begin("slam")
+		front.collision_layer = 0
+		_shock = .56
+		case.mark("inside")
+		_inside()
+		return
+	if not case.has("lodge_seen") and p.distance_to(SitePlan.point("book"))<8.:
+		case.mark("lodge_seen")
+		hud.say("booth")
+	if not case.has("lamp_seen") and p.z<26. and p.z>10. and absf(p.x)<7. and _clock>8.:
+		case.mark("lamp_seen")
+		hud.say("window")
+	if not case.has("porch_seen") and case.has("well") and _under_roof(p):
+		case.mark("porch_seen")
+		if CaseFile.ARCHIVE.any(func(id: String) -> bool: return id not in case.notes):
+			hud.say("outside",3.)
+
+func _slam() -> void:
+	front.rotation.y = 0.
+	front.collision_layer = 1
+	audio.at("door_slam",DOOR,-1.25,"House",19.,.95,.028)
+	storm.rattle(.88)
+	player.rig.shake(.88)
+	hud.say("rain",4.56)
+	_shock = 1.
+	door_slammed.emit()
+
+func _engine_shot() -> void:
+	if not _fired and age>=.967:
+		_fired = true
+		_flock(3)
+		_flock(4)
+		storm.powered = true
+		# The generator also drives birds nesting out of sight under the eaves.
+		for i in 4:
+			var bird := preload("res://scenes/Crow.tscn").instantiate() as StormCrow
+			bird.flock = 7
+			bird.position = Vector3(82.271+i*.433,3.42,8.42)
+			bird.flight_heading = Vector3(-.973+i*.55,0.,-.687)
+			$Perches.add_child(bird)
+			_bind_crow(bird)
+			bird.flee(.058*i)
+	if age>2.92 and not is_instance_valid(_motor):
+		_motor = audio.localized_loop("generator_loop",MOTOR,-10.,35.)
+	if age>=2.02 and age<5.12:
+		if not _shot.current:
+			_shot.global_position = Vector3(-3.82,1.94,26.73)
+			_shot.look_at(Vector3(.19,4.031,.12))
+			_shot.make_current()
+		_shot.fov = lerpf(57.,42.,smoothstep(2.,5.11,age))
+		if age>2.764 and not _thunder:
+			_thunder = true
+			storm.strike(310.,0)
+	else:
+		player.lens.make_current()
+	hud.overlay.fade_to_black = maxf(1.-smoothstep(.012,.253,absf(age-2.03)),1.-smoothstep(.012,.248,absf(age-5.12)))
+	if age>5.45:
+		_finish_shot()
+		hud.say("engine",4.35)
+
+func _window_shot() -> void:
+	if not _shot.current:
+		# Hold on the sightline through the two oaks instead of turning the
+		# player's body. A field-of-view cut is gentler with reduced motion.
+		_shot.global_position = Vector3(-21.727,1.736,44.537)
+		_shot.look_at(WINDOW)
+		_shot.make_current()
+	_shot.fov = lerpf(52. if GameOptions.values.motion else 12.,9.38,smoothstep(.03,1.46,age))
+	if age>1.475 and not _fired:
+		_fired = true
+		storm.strike(218.,2)
+		player.rig.shake(.177)
+		_shock = .863
+	hud.overlay.fade_to_black = smoothstep(2.477,2.833,age)
+	if age>=2.839:
+		_awaiting_look = false
+		case.mark("vista")
+		_finish_shot()
+		hud.say("seen")
+
+func _shot_tick(dt: float) -> void:
+	age += dt
+	var t := age
+	if not player.enabled:
+		player.cinematic_pose(dt,_before.x,_before.y)
+	match cut:
+		"engine":
+			_engine_shot()
+		"window":
+			_window_shot()
+		"bucket":
+			var amt := smoothstep(0.,1.31,t)
+			$Estate/Bucket.position.y = .12+amt*.604
+			$Estate/Master.position.y = .208+amt*.719
+			if t>1.28 and not _fired:
+				_fired = true
+				audio.at("bolt",WELL,-4.,"House",12.,1.286)
+				audio.at("well_voice",WELL-Vector3.UP*2.48,.3,"House",18.,1.,.012,5.18)
+				hud.say("well",3.27)
+				_shock = .96
+				weather.memory_mode(true)
+			if t>2.26:
+				$Estate/Master.hide()
+			if t>4.146:
+				_awaiting_look = true
+				weather.memory_mode(false)
+				_finish_shot()
+		"slam":
+			front.rotation.y = 1.588*(1.-smoothstep(.126,.37,t))
+			if t>=.37 and not _fired:
+				_fired = true
+				_slam()
+			if t>=.71 and not _thunder:
+				_thunder = true
+				audio.at("bolt",DOOR,-3.7,"House",12.,1.,.04)
+			bolt.position.x = .179*smoothstep(.711,.871,t)
+			if t>1.328:
+				_finish_shot()
+		"ending":
+			if t>6.968 and not _fired:
+				_fired = true
+				audio.at("switch",Vector3(0.,5.12,-8.4),-1.,"House",19.,.766,.015,8.41)
+			hud.overlay.fade_to_black = smoothstep(6.56,8.686,t)
+			if t>9.072:
+				finished = true
+				case.mark("end")
+				house.mirror_phase = 5
+				_finish_shot()
+				hud.open("ending")
+				act_finished.emit()
+
+func _physics_process(dt: float) -> void:
+	_clock += dt
+	_save_time += dt
+	if not finished:
+		case.elapsed += dt
+	var p := player.global_position
+	var advance := p.distance_to(_last_position)
+	if advance<1. and player.enabled:
+		case.distance += advance
+	_last_position = p
+	if not _intro and _clock>1.12:
+		_intro = true
+		hud.say("return",4.38)
+		hud.overlay.objective(8.8)
+	if not locked:
+		audio.set_space(EstateAudio.Space.CABIN if SitePlan.in_shed(p) or SitePlan.in_booth(p) else EstateAudio.Space.OUTSIDE)
+		audio.set_shelter(1. if _under_roof(p) else 0.)
+	storm.indoor = move_toward(storm.indoor,float(locked),dt*1.846)
+	_shock = maxf(0.,_shock-dt*.59)
+	player.threat = maxf(_shock,maxf(storm.foreground_threat,house.tension))
+	audio.set_tension(player.threat,player.exertion)
+	_animate(dt)
+	_watch(p)
+	if cut!="":
+		_shot_tick(dt)
+	if house.mirror_phase==3 and house.elapsed>2.4 and hud.overlay.key!="turn":
+		hud.say("turn",4.)
+	if _save_time>=24. and cut=="":
+		_save_time = 0.
+		checkpoint()
+
+func _capture_desk(tag:String) -> bool:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image().save_png("user://ato-i-"+tag+".png")==OK
+
+func _native_check() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var ok := targets.size()>=64 and audio.missing.is_empty()
+	ok = ok and is_instance_valid(house.mirror.lens) and is_instance_valid(house.tv.shader)
+	ok = ok and is_instance_valid(_lamp_material) and is_instance_valid(_headlights)
+	ok = ok and hud.plate.texture!=null and GameOptions.values.has("pt")
+	var trees := 0
+	for group in $Landscape.get_children():
+		for obj in group.get_children():
+			if obj is MultiMeshInstance3D and obj.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				trees += obj.multimesh.instance_count
+	ok = ok and trees==2795
+	var parts := ["trunk","radio","book","gate","fuel","survey","generator","well","front","marks","helena",
+		"recipe","tin","drawer","breaker","tv","mirror","upstairs","basement","back"]
+	for key in parts:
+		ok = ok and key in targets
+	for key in BenchPuzzle.STOPS:
+		var model := BenchPuzzle.new(key)
+		ok = ok and not model.valid() and not model.guide().is_empty()
+	var photos := DisplayServer.get_name()!="headless" and "--pictures" in OS.get_cmdline_user_args()
+	if photos:
+		hud.overlay.age = 3.3
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var scene := get_viewport().get_texture().get_image()
+		ok = ok and scene.save_png("user://ato-i-estrada.png")==OK
+	var reel_count := 0
+	for key in CaseFile.ARCHIVE:
+		var track := ReelArchive.new(key)
+		if track.ready:
+			reel_count += 1
+	ok = ok and reel_count==CaseFile.ARCHIVE.size()
+	hud.open("map")
+	await get_tree().process_frame
+	if photos:
+		await RenderingServer.frame_post_draw
+		var map := get_viewport().get_texture().get_image()
+		ok = ok and map.save_png("user://ato-i-mapa.png")==OK
+	ok = ok and hud.desk.page=="map" and hud.desk.atlas.visible
+	ok = ok and printed.places.size()==4 and printed.leaves.size()==4 and printed.envelope.visible
+	# --verify-act1 is isolated from the player's checkpoint. Exercise the
+	# actual imported sheet, the folded letter and the indoor plan in the PCK.
+	case.mark("trunk")
+	printed.sync(case)
+	hud.open("record","trunk")
+	ok = ok and not printed.envelope.visible and hud.desk.selected=="trunk"
+	if photos:
+		ok = await _capture_desk("envelope") and ok
+	hud.desk._act("turn_page")
+	ok = ok and hud.desk.verso
+	if photos:
+		ok = await _capture_desk("verso") and ok
+	for lead in ActState.ROUTE:
+		case.mark(lead)
+		if lead=="helena":
+			break
+	player.position = Vector3(-4.35,1.56,-1.82)
+	hud.open("map")
+	if photos:
+		ok = await _capture_desk("terreo") and ok
+		ok = ok and hud.desk.atlas._from_map
+	hud.open("record","helena")
+	if photos:
+		ok = await _capture_desk("carta") and ok
+	hud.desk._act("read")
+	ok = ok and hud.desk.reading and not hud.desk.verso
+	if photos:
+		ok = await _capture_desk("leitura") and ok
+	hud.resume()
+	print("ACT I ", "PASS" if ok else "FAIL"," | trees=",trees," | targets=",targets.size()," | audio=",audio.streams.size()," | reels=",reel_count," | rooms=6 | plate=",hud.plate.size)
+	await shutdown()
+	get_tree().quit(0 if ok else 1)
+
+func shutdown() -> void:
+	# Give the audio mixer a chance to release its final stream references.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	audio.stop_all()
+	hud.desk.rain.stop()
+	hud.desk._silence()
+	var deadline := Time.get_ticks_msec()+147
+	while Time.get_ticks_msec()<deadline:
+		await get_tree().process_frame

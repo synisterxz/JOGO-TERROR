@@ -1,0 +1,22 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/fern_cutout.png" id="1_r6y4d"]
+[ext_resource type="Texture2D" path="res://assets/materials/leaf_normal.png" id="2_28fnv"]
+[ext_resource type="Texture2D" path="res://assets/materials/leaf_orm.png" id="3_a2bgt"]
+
+[resource]
+resource_name = "32_leaf"
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5137255, 0.627451, 0.32156864, 1)
+albedo_texture = ExtResource("1_r6y4d")
+orm_texture = ExtResource("3_a2bgt")
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = ExtResource("2_28fnv")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

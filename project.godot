@@ -1,0 +1,129 @@
+; Godot 4.8 stable · Forward+ · desktop Vulkan
+config_version=5
+
+[application]
+
+config/name="Echoes of Santa Mônica"
+config/description="Ato I — A Volta para Casa"
+config/version="1.2.0"
+run/main_scene="res://scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://assets/art/key.svg"
+boot_splash/bg_color=Color(0.008, 0.016, 0.024, 1)
+boot_splash/show_image=false
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+driver/mix_rate=48000
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+window/dpi/allow_hidpi=true
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/physics_engine="Jolt Physics"
+
+[layer_names]
+
+3d_physics/layer_1="Architecture"
+3d_physics/layer_2="Lucas"
+3d_physics/layer_3="Use"
+3d_render/layer_1="Estate"
+3d_render/layer_2="Reflective water"
+3d_render/layer_3="Weather"
+3d_render/layer_4="Reflected scenery"
+3d_render/layer_5="Mirror plane"
+3d_render/layer_6="Mirror only"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="forward_plus"
+rendering_device/driver.windows="vulkan"
+rendering_device/driver.linuxbsd="vulkan"
+rendering_device/fallback_to_d3d12=false
+rendering_device/fallback_to_opengl3=false
+scaling_3d/scale=1.0
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/use_taa=false
+textures/default_filters/anisotropic_filtering_level=3
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/atlas_size=4096
+lights_and_shadows/positional_shadow/atlas_quadrant_0_subdiv=1
+lights_and_shadows/positional_shadow/atlas_quadrant_1_subdiv=2
+lights_and_shadows/positional_shadow/atlas_quadrant_2_subdiv=2
+lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=3
+environment/volumetric_fog/volume_size=128
+environment/volumetric_fog/volume_depth=64
+environment/ssil/quality=1
+environment/ssao/quality=2
+reflections/reflection_atlas/reflection_count=8
+reflections/reflection_atlas/reflection_size=256
+occlusion_culling/use_occlusion_culling=true
+
+[input]
+
+forward={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+back={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
+left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+sprint={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
+}
+crouch={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":67), Object(InputEventKey,"physical_keycode":4194326)]
+}
+flashlight={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":70)]
+}
+reload={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":82)]
+}
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+map={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":77)]
+}
+journal={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194306)]
+}
+pause_game={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventKey,"physical_keycode":80)]
+}
+fullscreen={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194342)]
+}

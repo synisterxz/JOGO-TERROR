@@ -1,0 +1,22 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/branch_cutout.png" id="1_7csfa"]
+[ext_resource type="Texture2D" path="res://assets/materials/leaf_normal.png" id="2_vrv1a"]
+[ext_resource type="Texture2D" path="res://assets/materials/leaf_orm.png" id="3_ebyi4"]
+
+[resource]
+resource_name = "34_leaf"
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.46666667, 0.47058824, 0.31764707, 1)
+albedo_texture = ExtResource("1_7csfa")
+orm_texture = ExtResource("3_ebyi4")
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = ExtResource("2_vrv1a")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

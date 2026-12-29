@@ -1,0 +1,22 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/canopy_cutout.png" id="1_hutge"]
+[ext_resource type="Texture2D" path="res://assets/materials/leaf_normal.png" id="2_34lig"]
+[ext_resource type="Texture2D" path="res://assets/materials/leaf_orm.png" id="3_wvra1"]
+
+[resource]
+resource_name = "35_leaf"
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.37254903, 0.44313726, 0.27450982, 1)
+albedo_texture = ExtResource("1_hutge")
+orm_texture = ExtResource("3_wvra1")
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = ExtResource("2_34lig")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

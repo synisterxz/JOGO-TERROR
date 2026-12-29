@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/metal_albedo.png" id="1_4kl10"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_normal.png" id="2_ux8sr"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal_orm.png" id="3_fh35r"]
+
+[resource]
+resource_name = "17_metal"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.57254905, 0.5294118, 0.48235294, 1)
+albedo_texture = ExtResource("1_4kl10")
+orm_texture = ExtResource("3_fh35r")
+normal_enabled = true
+normal_scale = 0.83
+normal_texture = ExtResource("2_ux8sr")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

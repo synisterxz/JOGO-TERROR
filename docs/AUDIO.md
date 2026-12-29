@@ -1,0 +1,130 @@
+# Som do sítio
+
+O jogo já traz todos os sons. A instalação no Windows e a primeira importação do projeto dispensam o gerador. Para ouvir a gravação inicial, abra o caderno com Tab, selecione **Fita sem remetente** e pressione **L**.
+
+## Edição distribuída
+
+Os sons do cenário incluem gravações em domínio público e CC0, efeitos produzidos para este jogo, edição de campo e síntese. A voz ficcional de Clara em português foi criada com OpenAI Sound. A mesma voz é usada na fita anônima e no eco do poço. O catálogo e os créditos das gravações estão em [CREDITS.txt](../assets/audio/CREDITS.txt). A edição não usa música.
+
+O arquivo `cassette.wav` tem exatamente 12 segundos, 576.000 amostras mono de 16 bits a 48 kHz. Há chuva sobre zinco, três batidas na madeira e a voz de Clara. O texto aparece também no caderno. Os 14 rolos de campo têm seis trechos cada. Somados, os rolos têm 5.476.800 amostras a 24 kHz, ou 228,2 segundos.
+
+## Em jogo
+
+`scripts/AudioManager.gd` pertence ao nó `AudioManager` em `Exterior.tscn`. O ouvinte acompanha `Player/CameraJuice/Camera3D/Ears`. Cada disparo de `at()` nasce em um ponto do mundo com ganho aleatório entre −1,6 e +1,2 dB sobre a base. A variação padrão de altura é ±6,4%, ajustável por efeito. Os passos evitam repetir a mesma variante consecutivamente. A reprodução de uma fala ou montagem pelo caderno conserva a velocidade.
+
+O banco reutiliza até 32 fontes 3D para efeitos curtos. Os fundos de chuva, vento e telhado se misturam por volume. A goteira na pia da cozinha, o rádio, o motor, a cadeira e a televisão usam posição e distância quando ativos. O som da escada percorre uma trajetória ascendente.
+
+| Ambiente | Tamanho | Absorção | Mistura base | Pré-atraso |
+|---|---:|---:|---:|---:|
+| Exterior | 0,72 | 0,85 | 0,095 | 56 ms |
+| Guarita e galpão | 0,22 | 0,88 | 0,16 | 8 ms |
+| Térreo | 0,41 | 0,47 | 0,23 | 12,5 ms |
+| Porão, perfil reservado | 0,84 | 0,38 | 0,36 | 27 ms |
+
+Ambience aplica 0,52 da mistura base, SFX aplica 1 e House aplica 1,19. O batimento tem o bus Heartbeat. Todos enviam para Master. Ajuste o valor inicial em `default_bus_layout.tres` e as transições em `ROOMS` e `_apply_reverb()`.
+
+## Recriar sons de teste
+
+O gerador funciona com Python 3.10 ou mais recente. Os comandos usam o inicializador `py` do Windows e partem da raiz do projeto.
+
+```powershell
+py -3 -m pip install numpy scipy
+py -3 .\generate_audio.py
+```
+
+O modo padrão completa arquivos ausentes sob `assets/audio/`. Para testar tudo de forma isolada, use uma pasta irmã do projeto.
+
+```powershell
+py -3 .\generate_audio.py --output ..\BancoDeTeste
+py -3 .\generate_audio.py --output ..\BancoDeTeste --force
+```
+
+`--force` substitui arquivos na saída alternativa. O script rejeita essa opção quando a saída é o banco distribuído. Se houver FFmpeg no PATH, são criadas também versões Ogg Vorbis dos sete loops de teste. Sem FFmpeg, o Godot consegue repetir os WAV. Reimporte os novos arquivos antes de exportar o jogo.
+
+O gerador isolado traz uma cópia do catálogo e pode iniciar em uma pasta vazia. Em um projeto existente, preserva o catálogo editado. A síntese local fornece sinais de ensaio inclusive para os canais de voz. Para recuperar a interpretação falada e as gravações de campo originais, use os arquivos do projeto completo.
+
+## Preservar os cortes
+
+Em `assets/audio/reels/index.json`, cada unidade representa 0,1 s ou 2.400 amostras a 24 kHz. Cada WAV de rolo deve ser mono PCM16 a 24 kHz. No importador do Godot use **Compress → Mode = Disabled**, sem normalizar, aparar, repetir nem reamostrar. `ReelArchive.gd` corta em amostras inteiras, inverte a ordem das amostras em blocos de 16 bits e monta um AudioStreamWAV. `tests/Tapes.gd` compara a reconstrução completa, amostra por amostra.
+
+## Arquivos exatos
+
+Os caminhos abaixo são relativos a `res://assets/audio/`. Há 60 sons principais e 14 rolos.
+
+```text
+bell.wav
+bird.wav
+bolt.wav
+breaker.wav
+breath.wav
+cassette.wav
+chair_creak.wav
+chair_drag.wav
+clara_bells.wav
+clara_eyes.wav
+clara_record.wav
+clara_train.wav
+concrete.wav
+crow_caw.wav
+door_creak.wav
+door_slam.wav
+drawer.wav
+drip.wav
+footstep_mud_01.wav
+footstep_mud_02.wav
+footstep_mud_03.wav
+footstep_mud_04.wav
+footstep_puddle_01.wav
+footstep_puddle_02.wav
+footstep_puddle_03.wav
+footstep_puddle_04.wav
+footstep_tile_01.wav
+footstep_tile_02.wav
+footstep_tile_03.wav
+footstep_tile_04.wav
+footstep_wood_01.wav
+footstep_wood_02.wav
+footstep_wood_03.wav
+footstep_wood_04.wav
+gate.wav
+generator_loop.wav
+generator_start.wav
+heartbeat.wav
+house_groan.wav
+knock.wav
+paper.wav
+radio_loop.wav
+rain_indoors_muffled.ogg
+rain_loop.ogg
+rattle.wav
+reels/beacon.wav
+reels/bridge.wav
+reels/camp.wav
+reels/cross.wav
+reels/glass.wav
+reels/hive.wav
+reels/index.json
+reels/kiln.wav
+reels/mill.wav
+reels/pier.wav
+reels/pump.wav
+reels/rain.wav
+reels/school.wav
+reels/station.wav
+reels/wreck.wav
+reload.wav
+roof_loop.ogg
+scratch.wav
+switch.wav
+thunder_distant.wav
+tin_rain.wav
+train.wav
+tv_static.wav
+tv_switch.wav
+upstairs.wav
+water_drip.wav
+well_echo.wav
+well_voice.wav
+wind_loop.ogg
+wing.wav
+```

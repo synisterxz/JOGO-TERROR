@@ -1,0 +1,21 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/plank_albedo.png" id="1_dl3x6"]
+[ext_resource type="Texture2D" path="res://assets/materials/plank_normal.png" id="2_hopru"]
+[ext_resource type="Texture2D" path="res://assets/materials/plank_orm.png" id="3_y8xq8"]
+
+[resource]
+resource_name = "09_plank"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.78039217, 0.7176471, 0.6431373, 1)
+albedo_texture = ExtResource("1_dl3x6")
+orm_texture = ExtResource("3_y8xq8")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_hopru")
+clearcoat_enabled = true
+clearcoat = 0.9
+clearcoat_roughness = 0.25
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

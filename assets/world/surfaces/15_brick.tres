@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/brick_albedo.png" id="1_v42r8"]
+[ext_resource type="Texture2D" path="res://assets/materials/brick_normal.png" id="2_x01h6"]
+[ext_resource type="Texture2D" path="res://assets/materials/brick_orm.png" id="3_qop7d"]
+
+[resource]
+resource_name = "15_brick"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.69803923, 0.627451, 0.57254905, 1)
+albedo_texture = ExtResource("1_v42r8")
+orm_texture = ExtResource("3_qop7d")
+normal_enabled = true
+normal_scale = 0.99
+normal_texture = ExtResource("2_x01h6")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

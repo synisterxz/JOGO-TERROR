@@ -1,0 +1,21 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/shingle_albedo.png" id="1_nqwmh"]
+[ext_resource type="Texture2D" path="res://assets/materials/shingle_normal.png" id="2_oaufn"]
+[ext_resource type="Texture2D" path="res://assets/materials/shingle_orm.png" id="3_kofq0"]
+
+[resource]
+resource_name = "16_shingle"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.7764706, 0.7607843, 0.7529412, 1)
+albedo_texture = ExtResource("1_nqwmh")
+orm_texture = ExtResource("3_kofq0")
+normal_enabled = true
+normal_scale = 0.92
+normal_texture = ExtResource("2_oaufn")
+clearcoat_enabled = true
+clearcoat = 0.4
+clearcoat_roughness = 0.39
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/soil_albedo.png" id="1_v6u0c"]
+[ext_resource type="Texture2D" path="res://assets/materials/soil_normal.png" id="2_gr0cf"]
+[ext_resource type="Texture2D" path="res://assets/materials/soil_orm.png" id="3_ad5p8"]
+
+[resource]
+resource_name = "40_soil"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_v6u0c")
+orm_texture = ExtResource("3_ad5p8")
+normal_enabled = true
+normal_scale = 1.02
+normal_texture = ExtResource("2_gr0cf")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

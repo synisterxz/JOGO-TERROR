@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/paper_albedo.png" id="1_dq703"]
+[ext_resource type="Texture2D" path="res://assets/materials/paper_normal.png" id="2_1fumo"]
+[ext_resource type="Texture2D" path="res://assets/materials/paper_orm.png" id="3_523lc"]
+
+[resource]
+resource_name = "36_paper"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9529412, 0.8862745, 0.7294118, 1)
+albedo_texture = ExtResource("1_dq703")
+orm_texture = ExtResource("3_523lc")
+normal_enabled = true
+normal_scale = 0.23
+normal_texture = ExtResource("2_1fumo")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

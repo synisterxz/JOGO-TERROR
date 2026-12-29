@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/brass_albedo.png" id="1_dribu"]
+[ext_resource type="Texture2D" path="res://assets/materials/brass_normal.png" id="2_jih6k"]
+[ext_resource type="Texture2D" path="res://assets/materials/brass_orm.png" id="3_ekor8"]
+
+[resource]
+resource_name = "20_brass"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9843137, 0.8980392, 0.6901961, 1)
+albedo_texture = ExtResource("1_dribu")
+orm_texture = ExtResource("3_ekor8")
+normal_enabled = true
+normal_scale = 0.42
+normal_texture = ExtResource("2_jih6k")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

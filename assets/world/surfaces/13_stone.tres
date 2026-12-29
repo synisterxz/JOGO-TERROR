@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/stone_albedo.png" id="1_rtae0"]
+[ext_resource type="Texture2D" path="res://assets/materials/stone_normal.png" id="2_i48b3"]
+[ext_resource type="Texture2D" path="res://assets/materials/stone_orm.png" id="3_j0ub7"]
+
+[resource]
+resource_name = "13_stone"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5921569, 0.57254905, 0.5294118, 1)
+albedo_texture = ExtResource("1_rtae0")
+orm_texture = ExtResource("3_j0ub7")
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("2_i48b3")
+ao_enabled = true
+ao_light_affect = 0.38
+texture_filter = 5

@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/StormSky.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="SkyLight"]
+shader = ExtResource("1")
+
+[sub_resource type="Sky" id="Sky"]
+radiance_size = 2
+process_mode = 2
+sky_material = SubResource("SkyLight")
+
+[sub_resource type="Environment" id="Night"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.39,0.56,0.74,1)
+ambient_light_sky_contribution = 0.68
+ambient_light_energy = 0.63
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 0.95
+tonemap_white = 5.0
+ssao_enabled = true
+ssao_radius = 0.79
+ssao_intensity = 2.1
+ssao_detail = 0.65
+ssil_enabled = true
+ssil_radius = 2.6
+ssil_intensity = 0.55
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.83
+glow_strength = 1.05
+glow_bloom = 0.0
+glow_blend_mode = 0
+glow_hdr_threshold = 1.33
+glow_hdr_scale = 1.65
+fog_enabled = true
+fog_light_color = Color(0.24, 0.34, 0.42, 1)
+fog_light_energy = 0.53
+fog_density = 0.009
+fog_sky_affect = 0.21
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.018
+volumetric_fog_albedo = Color(0.68,0.79,0.86,1)
+volumetric_fog_emission = Color(0.12,0.18,0.24,1)
+volumetric_fog_emission_energy = 0.35
+volumetric_fog_length = 63.0
+volumetric_fog_detail_spread = 2.15
+volumetric_fog_ambient_inject = 0.44
+volumetric_fog_gi_inject = 0.22
+volumetric_fog_anisotropy = 0.36
+volumetric_fog_sky_affect = 0.24
+volumetric_fog_temporal_reprojection_amount = 0.77
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 0.87
+
+[sub_resource type="FogMaterial" id="Valley"]
+density = 0.092
+albedo = Color(0.6,0.75,0.82,1)
+height_falloff = 0.34
+edge_fade = 0.48
+
+[sub_resource type="FogMaterial" id="PorchMist"]
+density = 0.03
+albedo = Color(0.63,0.71,0.81,1)
+edge_fade = 0.6
+
+[sub_resource type="FogMaterial" id="Dust"]
+density = 0.029
+albedo = Color(0.64,0.73,0.72,1)
+edge_fade = 0.29
+
+[node name="Atmosphere" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Night")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.68, 2.67, 0)
+light_color = Color(0.626,0.776,0.97,1)
+light_energy = 1.21
+light_angular_distance = 0.37
+light_volumetric_fog_energy = 0.23
+shadow_enabled = true
+shadow_bias = 0.026
+shadow_normal_bias = 1.28
+shadow_blur = 1.16
+directional_shadow_mode = 2
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 60.0
+sky_mode = 1
+
+[node name="Lightning" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.48,-0.8,0)
+light_color = Color(0.75,0.845,1,1)
+light_energy = 0.0
+light_volumetric_fog_energy = 0.47
+sky_mode = 1
+
+[node name="RoadMist" type="FogVolume" parent="."]
+position = Vector3(-4, 0.68, 23)
+size = Vector3(14, 2.6, 27)
+material = SubResource("Valley")
+
+[node name="YardMist" type="FogVolume" parent="."]
+position = Vector3(0, 1.1, 7.7)
+size = Vector3(31, 2.3, 12)
+material = SubResource("Valley")
+
+[node name="PorchMist" type="FogVolume" parent="."]
+position = Vector3(0, 2.66, 2.05)
+size = Vector3(14,3.38,4.02)
+material = SubResource("PorchMist")
+
+[node name="HallMist" type="FogVolume" parent="."]
+position = Vector3(0,3,-2.82)
+size = Vector3(5.3,3.3,5.6)
+material = SubResource("Dust")
+
+[node name="ClaraLight" type="OmniLight3D" parent="."]
+position = Vector3(3.804,6.629,1.411)
+light_color = Color(1,0.57,0.27,1)
+light_energy = 2.0
+light_volumetric_fog_energy = 2.4
+omni_range = 3.2
+
+[node name="Transom" type="SpotLight3D" parent="."]
+position = Vector3(-0.43,3.89,-4.9)
+rotation = Vector3(-0.24, -3.04, 0.0)
+light_color = Color(0.45,0.73,0.77,1)
+light_energy = 7.7
+light_volumetric_fog_energy = 2.1
+shadow_enabled = true
+shadow_normal_bias = 1.28
+shadow_bias = 0.049
+spot_range = 7.8
+spot_angle = 27.5
+spot_angle_attenuation = 1.13
+
+[node name="HallSpill" type="OmniLight3D" parent="."]
+position = Vector3(-0.39,3.68,-4.14)
+omni_range = 5.3
+light_color = Color(0.37,0.6,0.64,1)
+light_energy = 1.15
+
+[node name="PorchProbe" type="ReflectionProbe" parent="."]
+position = Vector3(0,3,1.98)
+size = Vector3(14.4,4.3,4.3)
+intensity = 0.46
+blend_distance = 0.64
+cull_mask = 9
+box_projection = true
+max_distance = 25.0
+
+[node name="YardProbe" type="ReflectionProbe" parent="."]
+position = Vector3(-2.12,2.2,12.5)
+size = Vector3(21,7,20)
+intensity = 0.36
+blend_distance = 2.3
+cull_mask = 9
+max_distance = 35.0
