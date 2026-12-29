@@ -22,6 +22,17 @@ func _hold_backdrop() -> void:
 	root.add_child(still)
 	root.disable_3d = true
 
+func _needle(at:Vector2) -> void:
+	desk.atlas.refresh(game.case,p,"",desk.hot)
+	var pt := desk.atlas.project(at)+desk.atlas.AREA.position
+	for down in [true,false]:
+		var e := InputEventMouseButton.new()
+		e.position = desk.anchor+pt*desk.zoom
+		e.button_index = MOUSE_BUTTON_RIGHT
+		e.pressed = down
+		desk.handle(e)
+	report(game.case.map_pin().distance_to(at)<.02,"Place pin")
+
 func _marker(id:String) -> void:
 	for lead in ActState.ROUTE:
 		if not game.case.has(lead):
@@ -46,7 +57,7 @@ func _roll() -> void:
 	var menu := load("res://scenes/MainMenu.tscn").instantiate() as Control
 	root.add_child(menu)
 	current_scene = menu
-	await hold(121)
+	await hold(212)
 	# Load before timing the cut so disk speed cannot stretch this take.
 	assert(WORLD.can_instantiate())
 	menu._load_game()
@@ -88,7 +99,9 @@ func _roll() -> void:
 	await hold(6)
 	tap(KEY_D)
 	await _cut(0.,16)
-	await hold(90)
+	await hold(43)
+	_needle(Vector2(-74.,19.))
+	await hold(67)
 	report(desk.page=="map" and game.case.pinned=="rain","Trace")
 	for i in 3:
 		tap(KEY_PLUS)
@@ -104,7 +117,9 @@ func _roll() -> void:
 	p.position = Vector3(-4.35,1.56,-1.82)
 	game.hud.open("map")
 	await _cut(0.,16)
-	await hold(88)
+	await hold(43)
+	_needle(Vector2(-4.4,-8.5))
+	await hold(70)
 	report(game.case.has("inside") and desk.page=="map","Plan")
 	game.hud.open("record","helena")
 	tap(KEY_TAB)
@@ -115,7 +130,7 @@ func _roll() -> void:
 	await hold(92)
 	tap(KEY_V)
 	await hold(161)
-	report(desk.reading and desk.verso,"Reader")
+	report(desk.reading and desk.verso and not game.case.unread_back("helena"),"Reader")
 	await _cut(1.,33)
 	print("INTERFACE TOUR • ","FAIL" if failed else "PASS")
 	desk._silence()

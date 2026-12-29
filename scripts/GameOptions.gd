@@ -3,10 +3,10 @@ extends RefCounted
 
 const FILE := "user://preferences.cfg"
 const DEFAULTS := {
-	"pt": true, "volume": 85, "sensitivity": 100, "exposure": 100,
+	"pt": true, "volume": 85, "music": 70, "sensitivity": 100, "exposure": 100,
 	"motion": true, "flashes": true, "reflections": true, "muted": false
 }
-const LIMITS := {"volume": Vector2i(0,100), "sensitivity": Vector2i(25,250), "exposure": Vector2i(65,160)}
+const LIMITS := {"volume": Vector2i(0,100), "music": Vector2i(0,100), "sensitivity": Vector2i(25,250), "exposure": Vector2i(65,160)}
 static var values := DEFAULTS.duplicate()
 static var loaded := false
 
@@ -26,6 +26,10 @@ static func read() -> void:
 static func apply_volume() -> void:
 	AudioServer.set_bus_mute(0, values.muted or values.volume == 0)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.001,values.volume*.01)))
+	var music_bus := AudioServer.get_bus_index(&"Music")
+	if music_bus>=0:
+		AudioServer.set_bus_mute(music_bus,values.music==0)
+		AudioServer.set_bus_volume_db(music_bus,linear_to_db(maxf(.001,values.music*.01)))
 
 static func change(key: String, increment := 1) -> void:
 	if key == "reset":

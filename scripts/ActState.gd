@@ -94,6 +94,79 @@ var past := {}
 var saved := false
 var pinned := ""
 var transient := false
+# The map needle and the pages Lucas has turned are optional annotations.
+# They never participate in puzzle prerequisites, navigation or door state.
+var map_pins := {}
+var read_backs:Array[String] = []
+
+func sheet_key() -> String:
+	return "floor" if has("inside") else "site"
+
+static func point_is_valid(sheet:String,point:Vector2) -> bool:
+	if not point.is_finite():
+		return false
+	match sheet:
+		"site": return absf(point.x)<=150. and absf(point.y)<=150.
+		"floor": return absf(point.x)<=6.8 and point.y>=-17. and point.y<=0.
+	return false
+
+func map_pin() -> Vector2:
+	return map_pins.get(sheet_key(),Vector2.INF)
+
+func put_pin(point:Vector2) -> bool:
+	var sheet := sheet_key()
+	if not point_is_valid(sheet,point):
+		return false
+	map_pins[sheet] = point
+	return true
+
+func erase_pin() -> bool:
+	return map_pins.erase(sheet_key())
+
+func unread_back(id:String) -> bool:
+	return id in Correspondence.SIDES and id in notes and id not in read_backs
+
+func note_back(id:String) -> void:
+	if unread_back(id):
+		read_backs.append(id)
+
+func unread_letters() -> Array[String]:
+	var result:Array[String] = []
+	for id:String in notes:
+		if unread_back(id) and id not in result:
+			result.append(id)
+	return result
+
+func _paper_data() -> Dictionary:
+	var points := {}
+	for sheet:String in map_pins:
+		var point:Vector2 = map_pins[sheet]
+		if point_is_valid(sheet,point):
+			points[sheet] = [point.x,point.y]
+	return {"pins":points,"read_backs":read_backs.duplicate()}
+
+func _load_paper(raw:Variant) -> void:
+	map_pins.clear()
+	read_backs.clear()
+	if not raw is Dictionary:
+		return
+	var points:Variant = raw.get("pins",{})
+	if points is Dictionary:
+		for sheet in ["site","floor"]:
+			var coords:Variant = points.get(sheet)
+			if not coords is Array or coords.size()!=2:
+				continue
+			if not _number(coords[0]) or not _number(coords[1]):
+				continue
+			var point := Vector2(coords[0],coords[1])
+			if point_is_valid(sheet,point):
+				map_pins[sheet] = point
+	var seen:Variant = raw.get("read_backs",[])
+	if seen is Array:
+		for id in Correspondence.SIDES:
+			if id in seen:
+				note_back(id)
+
 
 func has(id: String) -> bool:
 	return bool(flags.get(id,false))
@@ -244,6 +317,7 @@ func recover() -> bool:
 	boards = data.boards
 	past = data.past
 	notes = data.notes
+	_load_paper(data.get("paper"))
 	restored = data.restored
 	var marker_id = data.get("pinned","")
 	pinned = marker_id if marker_id is String and can_pin(marker_id) else ""
@@ -277,7 +351,8 @@ func commit() -> bool:
 		return true
 	var data := {"revision":REVISION,"flags":flags,"notes":notes,"elapsed":elapsed,
 		"gate_time":gate_time,"threshold_time":threshold_time,
-		"distance":distance,"past":past,"pinned":pinned,"boards":boards,"restored":restored}
+		"distance":distance,"past":past,"pinned":pinned,"boards":boards,"restored":restored,
+		"paper":_paper_data()}
 	var file := FileAccess.open(folder.path_join(TEMP),FileAccess.WRITE)
 	if file==null:
 		return false

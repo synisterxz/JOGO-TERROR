@@ -23,6 +23,7 @@ const DUO := [
 ]
 const SETTINGS := [
 	["pt","Language","Idioma"], ["volume","Master volume","Volume geral"],
+	["music","Menu music","Música do menu"],
 	["sensitivity","Mouse sensitivity","Sensibilidade do mouse"], ["exposure","Brightness","Brilho"],
 	["motion","Camera motion","Movimento de câmera"], ["flashes","Lightning flashes","Clarões da tempestade"],
 	["reflections","Planar reflections","Reflexos planares"]
@@ -92,7 +93,7 @@ func _display(next: String, focus := "") -> void:
 		"options":
 			for i in SETTINGS.size():
 				var setting: Array = SETTINGS[i]
-				var btn := _button(setting[0],setting[1],setting[2],223+i*69.0,MenuChoice.Kind.SETTING,690,X,66)
+				var btn := _button(setting[0],setting[1],setting[2],206+i*63.0,MenuChoice.Kind.SETTING,690,X,60)
 				_read_value(btn)
 			_button("reset","Restore defaults","Restaurar padrões",754,MenuChoice.Kind.COMPACT)
 			_button("back","Back","Voltar",834)

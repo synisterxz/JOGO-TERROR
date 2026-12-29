@@ -11,6 +11,8 @@ const CHOICES := [
 @onready var ink: EstateTitle = $Title
 @onready var sheet: FieldBook = $FieldBook
 @onready var rain: AudioStreamPlayer = $Rain
+@onready var score: AudioStreamPlayer = $Theme
+var _leaving := false
 var buttons: Array[MenuChoice] = []
 var _last := 0
 var _time := 0.0
@@ -22,6 +24,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameOptions.read()
+	GameOptions.apply_volume()
 	if "--verify-act1" in OS.get_cmdline_user_args():
 		ActState.practice = true
 	for i in CHOICES.size():
@@ -41,11 +44,15 @@ func _ready() -> void:
 	rain.stream = EstateAudio.clip("rain_loop",true)
 	if rain.stream:
 		rain.play()
+	score.play()
 	if "--verify-act1" in OS.get_cmdline_user_args():
 		get_tree().create_timer(.16).timeout.connect(_verify_menu)
 
 func _verify_menu() -> void:
 	var ready_to_play := cover.is_visible_in_tree() and cover.texture != null
+	ready_to_play = ready_to_play and score.stream is AudioStreamOggVorbis and score.stream.loop
+	ready_to_play = ready_to_play and score.stream.get_length()>57.9 and score.bus==&"Music" and score.playing
+	print("TITLE AUDIO | ",score.bus," | ",score.stream.get_length() if score.stream else 0.," s | ",score.playing)
 	ready_to_play = ready_to_play and size.x > 0.0 and size.y > 0.0
 	ready_to_play = ready_to_play and cover.position.is_zero_approx() and cover.size.is_equal_approx(size)
 	if DisplayServer.get_name()!="headless" and "--pictures" in OS.get_cmdline_user_args():
@@ -105,7 +112,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _choose(action: String, _dir: int) -> void:
-	if _loading:
+	if _loading or _leaving:
 		return
 	match action:
 		"start":
@@ -126,8 +133,17 @@ func _choose(action: String, _dir: int) -> void:
 			GameOptions.change(action)
 			_layout()
 		"quit":
+			_leaving = true
+			var fade := create_tween().set_parallel(true)
+			fade.tween_property(score,"volume_db",-70.,.23)
+			fade.tween_property(rain,"volume_db",-70.,.23)
+			await fade.finished
+			score.stop()
 			rain.stop()
-			await get_tree().create_timer(.18,true).timeout
+			# Allow the audio mixer to retire both Ogg streams before teardown.
+			var release_at := Time.get_ticks_msec()+165
+			while Time.get_ticks_msec()<release_at:
+				await get_tree().process_frame
 			get_tree().quit()
 
 func _close(_action: String) -> void:
@@ -165,7 +181,10 @@ func _fail() -> void:
 		get_tree().quit(1)
 
 func _process(dt: float) -> void:
+	if _leaving:
+		return
 	_time += dt
+	score.volume_db = -16.0-54.*_transition
 	rain.volume_db = lerpf(-48,-22,smoothstep(0,1.66,_time)) - 40*_transition
 	if not _loading:
 		return
@@ -194,4 +213,5 @@ func _process(dt: float) -> void:
 			_fail()
 
 func _exit_tree() -> void:
+	score.stop()
 	rain.stop()

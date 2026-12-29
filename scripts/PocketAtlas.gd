@@ -92,6 +92,23 @@ func focus_here() -> void:
 	pan = (center_ground()-_position)*distance_scale()
 	_limit()
 
+func focus_pin(point:Vector2) -> void:
+	if not point.is_finite():
+		return
+	step = maxi(step,2)
+	dragging = false
+	pan = (center_ground()-point)*distance_scale()
+	_limit()
+
+static func needle_head(tip:Vector2) -> Vector2:
+	return tip+Vector2(16. if tip.x<AREA.size.x-32. else -16.,-32. if tip.y>48. else 32.)
+
+func needle_hit(local:Vector2,point:Vector2) -> bool:
+	if not point.is_finite():
+		return false
+	var tip := project(point)
+	return local.distance_to(Geometry2D.get_closest_point_to_segment(local,tip,needle_head(tip)))<14.
+
 func focus_lead(state:ActState) -> void:
 	# While the whole site fits, leave it in place. When magnified, show
 	# where a newly selected tape actually is, even across the estate.
@@ -145,7 +162,7 @@ func refresh(state:ActState,actor:LucasController,hover:String,buttons:Dictionar
 		if key!=_previous:
 			_trail = GEO.trace(_position,target(),state.has("gate"))
 	_previous = key
-	var stamp := str(key,_direction,_hover,GameOptions.values.pt,state.notes.size(),state.restored.size(),step,pan,show_trail)
+	var stamp := str(key,_direction,_hover,GameOptions.values.pt,state.notes.size(),state.restored.size(),step,pan,show_trail,state.map_pin())
 	if stamp!=_paint:
 		_paint = stamp
 		queue_redraw()
@@ -274,6 +291,27 @@ func _rose() -> void:
 	draw_line(pos+Vector2(span,-8),pos+Vector2(span,2),col,1.23)
 	L.line(self,pos+Vector2(span*.5,-11.),"%d m"%int(metres),16,col,R.TYPE,600,0,HORIZONTAL_ALIGNMENT_CENTER,false)
 
+func _draw_needle(point:Vector2) -> void:
+	if not point.is_finite():
+		return
+	var tip := project(point)
+	if not Rect2(Vector2.ZERO,AREA.size).has_point(tip):
+		return
+	var head := needle_head(tip)
+	var shadow := Color("3b2c1c4c")
+	draw_line(tip,tip+Vector2(28.,5.),shadow,3.,true)
+	draw_circle(tip+Vector2(28.,5.),9.,shadow,true,-1.,true)
+	draw_circle(tip,5.8,CREAM)
+	draw_circle(tip,3.6,Color("241f17"))
+	draw_line(tip,head,Color("392719"),4.5,true)
+	draw_line(tip,head,Color("f6dc9b"),1.95,true)
+	draw_circle(head,13.3,Color("342214"),true,-1.,true)
+	draw_circle(head,11.7,Color("ffdc87"),true,-1.,true)
+	draw_circle(head,9.7,Color("713619"),true,-1.,true)
+	draw_circle(head+Vector2(-.9,-1.7),8.2,Color("cb711c"),true,-1.,true)
+	draw_circle(head+Vector2(-2.,-3.),5.5,Color("edab32"),true,-1.,true)
+	draw_circle(head+Vector2(-3.2,-4.4),2.5,Color("fff5ba"),true,-1.,true)
+
 func _draw() -> void:
 	if not is_instance_valid(_actor) or not visible or _state==null:
 		return
@@ -300,6 +338,7 @@ func _draw() -> void:
 	draw_polyline(arrow,CREAM,4.8,true)
 	draw_colored_polygon(arrow,LAKE)
 	draw_line(at+dir*10.,at-dir*2.,Color("88e2d5"),1.68,true)
+	_draw_needle(_state.map_pin())
 	if _hover!="" and not _from_map:
 		var pt := project(GEO.xy(_hover))
 		var name_of := CaseFile.title(_hover)
@@ -310,4 +349,3 @@ func _draw() -> void:
 		draw_rect(tip,Color("192624"))
 		draw_rect(tip,Color("cfa469"),false,1.25,true)
 		L.line(self,mid+Vector2(0,6),name_of,19,CREAM,L.BODY,610,0)
-

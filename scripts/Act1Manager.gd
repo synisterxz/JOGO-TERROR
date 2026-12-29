@@ -732,6 +732,10 @@ func _native_check() -> void:
 		var map := get_viewport().get_texture().get_image()
 		ok = ok and map.save_png("user://ato-i-mapa.png")==OK
 	ok = ok and hud.desk.page=="map" and hud.desk.atlas.visible
+	hud.desk._mark_here(Vector2(-74.,19.))
+	ok = ok and case.map_pin().is_equal_approx(Vector2(-74.,19.))
+	if photos:
+		ok = await _capture_desk("alfinete") and ok
 	ok = ok and printed.places.size()==4 and printed.leaves.size()==4 and printed.envelope.visible
 	# --verify-act1 is isolated from the player's checkpoint. Exercise the
 	# actual imported sheet, the folded letter and the indoor plan in the PCK.
@@ -742,7 +746,7 @@ func _native_check() -> void:
 	if photos:
 		ok = await _capture_desk("envelope") and ok
 	hud.desk._act("turn_page")
-	ok = ok and hud.desk.verso
+	ok = ok and hud.desk.verso and not case.unread_back("trunk")
 	if photos:
 		ok = await _capture_desk("verso") and ok
 	for lead in ActState.ROUTE:
@@ -751,6 +755,9 @@ func _native_check() -> void:
 			break
 	player.position = Vector3(-4.35,1.56,-1.82)
 	hud.open("map")
+	ok = ok and not case.map_pin().is_finite()
+	hud.desk._mark_here(Vector2(-4.4,-8.5))
+	ok = ok and case.map_pins.size()==2 and case.map_pin().is_equal_approx(Vector2(-4.4,-8.5))
 	if photos:
 		ok = await _capture_desk("terreo") and ok
 		ok = ok and hud.desk.atlas._from_map
@@ -761,6 +768,16 @@ func _native_check() -> void:
 	ok = ok and hud.desk.reading and not hud.desk.verso
 	if photos:
 		ok = await _capture_desk("leitura") and ok
+	hud.open("journal","helena")
+	hud.desk._filter(1)
+	var before := case.unread_letters().size()
+	if photos:
+		ok = await _capture_desk("arquivo") and ok
+	hud.desk._act("next_letter")
+	ok = ok and before>0 and case.unread_letters().size()==before-1 and hud.desk.verso
+	if photos:
+		ok = await _capture_desk("novoverso") and ok
+	print("NOTEBOOK | map pins=",case.map_pins.size()," | unread before=",before," | unread now=",case.unread_letters().size())
 	hud.resume()
 	print("ACT I ", "PASS" if ok else "FAIL"," | trees=",trees," | targets=",targets.size()," | audio=",audio.streams.size()," | reels=",reel_count," | rooms=6 | plate=",hud.plate.size)
 	await shutdown()

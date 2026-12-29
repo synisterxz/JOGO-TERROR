@@ -1,6 +1,8 @@
 Echoes of Santa Mônica • Ato I — A Volta para Casa
 
-Sound recordings edited for the game. Source recordings are public domain, including PDSounds releases. HROgg was dedicated under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Trimming, layering, dynamics, equalization, speed changes and loop crossfades are specific to this edition. Clara’s Portuguese voice was generated with OpenAI Sound for this project. The new anonymous cassette, memory fragments and the well use the same fictional voice. Additional foley generated with OpenAI Sound includes the chair, hard-floor steps, roof, train, bell, bird, drawer, switchgear, TV, generator, upstairs movement and the leaking tap. No music.
+Sound recordings edited for the game. Source recordings are public domain, including PDSounds releases. HROgg was dedicated under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Trimming, layering, dynamics, equalization, speed changes and loop crossfades are specific to this edition. Clara’s Portuguese voice was generated with OpenAI Sound for this project. The new anonymous cassette, memory fragments and the well use the same fictional voice. Additional foley generated with OpenAI Sound includes the chair, hard-floor steps, roof, train, bell, bird, drawer, switchgear, TV, generator, upstairs movement and the leaking tap.
+
+Chave de casa — Original instrumental title music created with OpenAI Sound for Ecos de Santa Mônica. The master recording is kept in tools/masters/chave-de-casa.wav. A level-adjusted Ogg Vorbis arrangement with a short rest is used on the title screen. The music stops on entering the estate.
 
 American Crow — G McGrane
 https://commons.wikimedia.org/wiki/File:American_Crow.ogg
@@ -70,4 +72,3 @@ https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg
 
 Storm thunderbolts — stephan
 https://commons.wikimedia.org/wiki/File:Storm_thunderbolts.ogg
-

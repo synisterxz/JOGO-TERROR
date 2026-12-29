@@ -324,6 +324,16 @@ func handle(event: InputEvent) -> void:
 					_act(key,-step)
 			return
 		var button := _test(event.position)
+		if page=="map" and event.button_index==MOUSE_BUTTON_RIGHT:
+			var local:Vector2 = (event.position-anchor)/zoom-Atlas.AREA.position
+			if Rect2(Vector2.ZERO,Atlas.AREA.size).has_point(local):
+				atlas.refresh(case,player,hover,hot)
+				if atlas.needle_hit(local,case.map_pin()):
+					_act("erase_mark")
+					return
+				if button=="":
+					_mark_here(atlas.unproject(local))
+					return
 		if page=="map" and button=="":
 			var q:Vector2 = (event.position-anchor)/zoom
 			if atlas.belongs(q) and event.button_index==MOUSE_BUTTON_LEFT:
@@ -340,6 +350,9 @@ func handle(event: InputEvent) -> void:
 			_act(button,-1 if reverse else 1)
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode==KEY_N and page in ["journal","record"] and not zoom_photo:
+		_act("next_letter")
 		return
 	if reading or zoom_photo:
 		if event.is_action_pressed("pause_game") or event.keycode in [KEY_V,KEY_ENTER,KEY_E]:
@@ -383,6 +396,15 @@ func handle(event: InputEvent) -> void:
 			KEY_MINUS,KEY_KP_SUBTRACT: _act("out_map")
 			KEY_0,KEY_KP_0,KEY_HOME: _act("fit_map")
 			KEY_C: _act("locate")
+			KEY_G:
+				if event.shift_pressed or not case.map_pin().is_finite():
+					_mark_here(Geo.ground(player.position))
+				else:
+					_act("my_mark")
+				return
+			KEY_DELETE:
+				_act("erase_mark")
+				return
 			KEY_T:
 				if not case.has("inside"):
 					_act("trail")
@@ -467,6 +489,32 @@ func _flip(step: int) -> void:
 	_tone("paper")
 	queue_redraw()
 
+func _mark_here(point:Vector2) -> void:
+	hover = ""
+	atlas.dragging = false
+	if case.put_pin(point):
+		_prompt = 0.
+		_tone("switch",-16.)
+		changed.emit()
+	else:
+		_prompt = 2.5
+		_tone("rattle",-23.)
+	queue_redraw()
+
+func _next_letter() -> void:
+	var unread := case.unread_letters()
+	if unread.is_empty():
+		return
+	var large := reading
+	var id := unread[0]
+	present("journal",id)
+	_filter(1)
+	verso = true
+	reading = large
+	case.note_back(id)
+	changed.emit()
+	queue_redraw()
+
 func _act(key: String,dir := 1) -> void:
 	if puzzle and puzzle.archive and (key.begins_with("v") or key in ["undo","reset"]):
 		voice.stop()
@@ -482,6 +530,20 @@ func _act(key: String,dir := 1) -> void:
 			atlas.refresh(case,player,hover,hot)
 			atlas.focus_here()
 			_tone("switch",-21.)
+		"my_mark":
+			_prompt = 0.
+			atlas.refresh(case,player,hover,hot)
+			atlas.focus_pin(case.map_pin())
+			hover = ""
+			_tone("paper",-20.)
+		"erase_mark":
+			_prompt = 0.
+			hover = ""
+			if case.erase_pin():
+				_tone("paper",-16.)
+		"next_letter":
+			_next_letter()
+			return
 		"trail":
 			atlas.toggle_trail()
 			_tone("switch",-21.)
@@ -509,6 +571,8 @@ func _act(key: String,dir := 1) -> void:
 		"turn_page":
 			if selected in Letters.SIDES:
 				verso = not verso
+				if verso:
+					case.note_back(selected)
 				_tone("paper")
 		"zoom","view_print":
 			hover = ""
@@ -673,10 +737,15 @@ func _draw() -> void:
 		foot = text("Arrows   Move      E   Select      F   Reverse      T   Solo      L   Play all","Setas   Mover      E   Marcar      F   Inverter      T   Trecho      L   Ouvir tudo")
 	if page=="journal":
 		foot = text("1–4   Filter     W / S   Entry     A / D   Page     Tab   Close","1–4   Filtros     W / S   Registro     A / D   Página     Tab   Fechar")
+		if not case.unread_letters().is_empty():
+			foot += text("     N   Unread back","     N   Verso não lido")
 	if page=="record":
 		foot = text("Tab   File     M   Map     Esc   Put away","Tab   Caderno     M   Mapa     Esc   Guardar")
 	if page=="map":
-		foot = text("M   Fold map      + / −   Zoom      Arrows   Pan      Tab   Notes","M   Guardar mapa      + / −   Zoom      Setas   Mover      Tab   Anotações")
+		if case.map_pin().is_finite():
+			foot = text("Right click   Move pin      G   Find pin      Del   Remove      Arrows   Pan      M   Close","Botão direito   Mover alfinete      G   Ver alfinete      Del   Tirar      Setas   Mover      M   Fechar")
+		else:
+			foot = text("Right click   Place pin      G   Pin my position      Arrows   Pan      Tab   Notes      M   Close","Botão direito   Pôr alfinete      G   Marcar onde estou      Setas   Mover      Tab   Anotações      M   Fechar")
 	_word(Vector2(55,871),foot,19,ASH)
 	_word(Vector2(1519,871),case.time_label()+text("    /    ACT  I","    /    ATO  I"),20,GOLD,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT,510,1)
 
@@ -708,7 +777,11 @@ func _draw_reader() -> void:
 			_word(Vector2(330,858),_announcement,27,CREAM,L.ITALIC)
 
 func _index() -> void:
-	_heading(Vector2(54,199),text("Archive","Arquivo"),344,35)
+	_heading(Vector2(54,199),text("Archive","Arquivo"),192,35)
+	var unread := case.unread_letters().size()
+	if unread>0 and shelf in [0,1]:
+		var label := text("%d unread    N","%d por ler    N")%unread
+		_button("next_letter",Rect2(241,163,162,45),label,true,18)
 	_word(Vector2(459,195),"%02d"%entries.size(),22,GOLD,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 4:
 		var box := Rect2(52.+i*104.,219.,98.,43.)
@@ -742,9 +815,18 @@ func _index() -> void:
 			L.diamond(self,p,5.5,tint,lit)
 		var px := 21
 		var weight := 625 if lit else 520
-		while px>15 and L.face(L.BODY,weight,0).get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>333.:
+		var folded := case.unread_back(id)
+		var max_width := 309. if folded else 333.
+		while px>15 and L.face(L.BODY,weight,0).get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>max_width:
 			px -= 1
 		_word(p+Vector2(28,7),title,px,GOLD if lit else CREAM,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,weight)
+		if folded:
+			# A folded end of red ribbon marks a reverse still to read.
+			var t := Vector2(r.end.x-22,r.position.y+4)
+			var ribbon := PackedVector2Array([t+Vector2(-9,0),t+Vector2(9,0),t+Vector2(9,33),t+Vector2(0,26),t+Vector2(-9,33),t+Vector2(-9,0)])
+			draw_colored_polygon(ribbon,Color("853927"))
+			draw_polyline(ribbon,GOLD,1.25,true)
+			L.diamond(self,t+Vector2(0,12),3.2,GOLD,true)
 		if id in case.restored:
 			L.diamond(self,Vector2(r.end.x-12,p.y),4.,SEA,true)
 		draw_line(Vector2(r.position.x+4,r.end.y+1),r.end+Vector2(0,1),Color(ASH,.15),1.1)
@@ -953,7 +1035,18 @@ func _draw_map() -> void:
 	_button("fit_map",Rect2(x+66,706,123,53),level,false,19)
 	_button("in_map",Rect2(x+197,706,58,53),"+",false,26)
 	_button("locate",Rect2(x+271,706,222,53),text("Find me   C","Localizar   C"),false,19)
-	_word(Vector2(x+1,793),text("Wheel   Zoom   •   Drag   Pan   •   0   Fit","Roda   Zoom   •   Arraste   Mover   •   0   Ajustar"),18,ASH)
+	if _prompt>0.:
+		var area_hint := text("Place the pin within the house.","Marque um ponto dentro da casa.") if inside else text("Place the pin within the estate.","Marque um ponto dentro do sítio.")
+		_word(Vector2(x+1,793),area_hint,19,ALERT)
+	elif case.map_pin().is_finite():
+		var distance := ("%.1f m" if inside else "%.0f m")%case.map_pin().distance_to(here)
+		if GameOptions.values.pt:
+			distance = distance.replace(".",",")
+		var pin_word := text("My pin","Meu alfinete")
+		_button("my_mark",Rect2(x,768,302,43),pin_word+"   •   "+distance+"    G",true,18)
+		_button("erase_mark",Rect2(x+312,768,181,43),text("Remove   Del","Tirar   Del"),false,18)
+	else:
+		_word(Vector2(x+1,793),text("Wheel   Zoom   •   Drag   Pan   •   0   Fit","Roda   Zoom   •   Arraste   Mover   •   0   Ajustar"),18,ASH)
 
 func _outdoor_key(x: float) -> void:
 	var count := 0

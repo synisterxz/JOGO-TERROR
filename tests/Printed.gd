@@ -37,7 +37,7 @@ func _start() -> void:
 		output = OS.get_cmdline_user_args()[0]
 		root.mode = Window.MODE_WINDOWED
 		root.size = Vector2i(1024,576)
-	game = preload("res://scenes/Exterior.tscn").instantiate()
+	game = load("res://scenes/Exterior.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
 	p = game.player
@@ -79,19 +79,19 @@ func _start() -> void:
 	check(prop.thread.visible,"completed thread")
 	game.hud.overlay.hide()
 	await _snap("fio",2)
-	# Release the room only after the last offscreen render has completed.
-	# Mesa can still have the previous frame in flight at frame_post_draw.
+	# Leave the room through the same scene change the pause menu uses.
+	# The last capture resumes this coroutine from frame_post_draw.
+	await process_frame
 	if output!="":
-		root.disable_3d = true
-		game.house.mirror.enabled = false
-		game.hide()
-		await process_frame
-		await process_frame
-	await game.shutdown()
-	current_scene = null
-	game.queue_free()
-	await process_frame
-	await process_frame
+		game.hud.open("pause")
+		game.hud._selection("quit")
+		for frame in 6:
+			await process_frame
+		check(current_scene is Control and not is_instance_valid(game),"returned from the study")
+		if current_scene is Control:
+			current_scene.rain.stop()
+			current_scene.score.stop()
+	else:
+		await game.shutdown()
 	print("PRINTED TEST • ",checks," checks • ",bad," failures")
 	quit(1 if bad else 0)
-
