@@ -1,2 +1,2 @@
 # JOGO-TERROR
-Repositório do meu jogo de terro
+Jogo de terror psicológico focado em exploração, suspense e sobrevivência. Atualmente em desenvolvimento.
