@@ -4,7 +4,13 @@ O jogo já traz todos os sons. A instalação no Windows e a primeira importaç�
 
 ## Edição distribuída
 
-Os sons do cenário incluem gravações em domínio público e CC0, efeitos produzidos para este jogo, edição de campo e síntese. A voz ficcional de Clara em português foi criada com OpenAI Sound. A mesma voz é usada na fita anônima e no eco do poço. O catálogo e os créditos das gravações estão em [CREDITS.txt](../assets/audio/CREDITS.txt). A edição não usa música.
+Os sons do cenário incluem gravações em domínio público e CC0, efeitos produzidos para este jogo, edição de campo e síntese. A voz ficcional de Clara em português foi criada com OpenAI Sound. A mesma voz é usada na fita anônima e no eco do poço. O catálogo e os créditos das gravações estão em [CREDITS.txt](../assets/audio/CREDITS.txt).
+
+## Chave de casa
+
+O tema instrumental do menu foi criado para o jogo com OpenAI Sound. O piano e as cordas acompanham a chuva da tela de chegada. O arquivo de origem estéreo está em `tools/masters/chave-de-casa.wav`, com 54 segundos a 48 kHz. A cópia de jogo em `assets/music/chave-de-casa.ogg` ganhou 12 dB, uma entrada curta e uma cauda suave. Há 1,55 s antes da primeira nota e 2,45 s após o final. O ciclo de 58 segundos deixa a chuva soar sozinha entre as repetições.
+
+O controle **Música do menu** regula o canal `Music` entre 0 e 100% e começa em 70%. O volume geral continua valendo para todos os canais. A música termina na transição para a estrada. Ela não acompanha a pausa, o caderno nem as fitas do jogo.
 
 O arquivo `cassette.wav` tem exatamente 12 segundos, 576.000 amostras mono de 16 bits a 48 kHz. Há chuva sobre zinco, três batidas na madeira e a voz de Clara. O texto aparece também no caderno. Os 14 rolos de campo têm seis trechos cada. Somados, os rolos têm 5.476.800 amostras a 24 kHz, ou 228,2 segundos.
 
@@ -49,7 +55,7 @@ Em `assets/audio/reels/index.json`, cada unidade representa 0,1 s ou 2.400 amost
 
 ## Arquivos exatos
 
-Os caminhos abaixo são relativos a `res://assets/audio/`. Há 60 sons principais e 14 rolos.
+Os caminhos abaixo são relativos a `res://assets/audio/`. Há 60 sons principais e 14 rolos. O tema musical está na pasta `assets/music/`.
 
 ```text
 bell.wav

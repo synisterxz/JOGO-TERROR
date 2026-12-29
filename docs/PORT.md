@@ -8,14 +8,16 @@ O projeto em `project.godot` é a versão nativa. Os nomes JavaScript abaixo ser
 | TextureFactory.js | `assets/world/surfaces`, `assets/materials`, `tools/DetailBake.gd` e `tools/Props.gd` |
 | ReflectiveSurfaces.js | ReflectionProbes do ambiente, `scenes/Puddles.tscn`, `scripts/PlanarMirror.gd`, `shaders/rain_puddle.gdshader` e `shaders/mirror_dirty.gdshader` |
 | GPUParticles.js | `scenes/WeatherFX.tscn`, `scripts/WeatherFX.gd`, `shaders/WeatherPhysics.gdshader` e `shaders/WeatherSurface.gdshader` |
-| AudioEngine.js | `scripts/AudioManager.gd`, `default_bus_layout.tres`, `scripts/ReelArchive.gd` e `assets/audio` |
+| AudioEngine.js | `scripts/AudioManager.gd`, `default_bus_layout.tres`, `scripts/ReelArchive.gd`, `assets/audio` e `assets/music` |
 | Exterior.js | `scenes/Exterior.tscn` com `Homestead`, `Landscape` e `Roadside`. O layout em metros e as curvas do mapa ficam em `scripts/SitePlan.gd` |
 | Player.js e CollisionManager.js | `scenes/Player.tscn`, `scripts/PlayerController.gd`, `CameraJuice.gd`, `Flashlight.gd` e `InteractionSystem.gd` |
 | HUD.js | `scenes/MainMenu.tscn`, `scenes/HUD.tscn`, `scenes/Arrival.tscn`, `scripts/Letterpress.gd`, `FieldBook.gd`, `Investigation.gd` e `Reticle.gd` |
 
-## Interface e papelaria da edição 1.2
+## Interface e papelaria da edição 1.2.1
 
 A planta utiliza as paredes de `GroundPlan.gd` e as coordenadas de `ActState.ROOM_TARGETS`. No exterior, o caderno compartilha o levantamento topográfico com o painel do escritório. `Survey.gd` e `PocketAtlas.gd` projetam as duas vistas. `PrintedClues.gd` sincroniza os objetos impressos com o progresso restaurado.
+
+`ActState.gd` valida as marcas do jogador na propriedade e no térreo e associa os versos lidos aos documentos recolhidos. `Investigation.gd` coordena os comandos, os indicadores de leitura e a escolha do próximo verso. O menu toca a composição “Chave de casa” no canal Music. `GameOptions.gd` salva o volume escolhido.
 
 `RelicArt.gd` contém as molduras, ornamentos e gravuras comuns. `Correspondence.gd` controla a seleção de registros e os oito novos versos. `EvidencePage.gd` cuida da composição dos textos e do modo de leitura. `Instruments.gd` desenha os controles físicos e `Keepsakes.gd`, as peças do inventário.
 
@@ -42,7 +44,7 @@ d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235 assets/fonts/co
 
 ## Créditos
 
-As imagens de chegada, Cinzel, Cormorant Garamond e Manrope vieram da v1. A edição 1.2 acrescenta Caveat e Courier Prime do Google Fonts. As quatro cenas ficcionais do álbum e as nove gravuras de tinta foram criadas para o Ato I com OpenAI Image. A voz de Clara e parte dos efeitos foram gerados com OpenAI Sound. Atribuições de áudio estão em `assets/audio/CREDITS.txt`. As licenças do Godot e de terceiros estão em `assets/licenses`. Cada fonte tem sua licença OFL junto ao arquivo WOFF2 ou TTF.
+As imagens de chegada, Cinzel, Cormorant Garamond e Manrope vieram da v1. A edição 1.2 acrescenta Caveat e Courier Prime do Google Fonts. As quatro cenas ficcionais do álbum e as nove gravuras de tinta foram criadas para o Ato I com OpenAI Image. A voz de Clara, o tema de abertura e parte dos efeitos foram gerados com OpenAI Sound. Atribuições de áudio estão em `assets/audio/CREDITS.txt`. As licenças do Godot e de terceiros estão em `assets/licenses`. Cada fonte tem sua licença OFL junto ao arquivo WOFF2 ou TTF.
 
 ## Limites
 

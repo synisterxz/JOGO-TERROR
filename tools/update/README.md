@@ -1,13 +1,13 @@
-# Atualizador local do Ato I 1.2
+# Atualizador local do Ato I 1.2.1
 
-O Windows precisa apenas de `Atualizar.exe` e de uma edição original do jogo. Python e Go são usados exclusivamente na criação da atualização. Os dois programas distribuídos compartilham o mesmo código.
+Para jogar, basta o pacote `Atualizar-Ecos.zip` e uma edição original do jogo. Python e Go são usados exclusivamente na criação do atualizador.
 
-| Pacote | Entradas originais aceitas |
+| Versão anterior | Arquivos originais aceitos |
 |---|---|
-| `Atualizar-Ecos-1.2.zip` | `Echoes.exe` das duas edições antigas de quatro partes, `Ecos.exe` do Ato I 1.1 ou o ZIP de uma dessas versões |
-| `Atualizar-1.1-para-1.2.zip` | `Ecos.exe` ou ZIP do Ato I 1.1 |
+| Duas edições de quatro partes | `Echoes.exe`, ZIP completo ou `Ecos.zip.001` / `Ecos-101.zip.001` com os demais volumes |
+| Ato I 1.1 e 1.2 | `Ecos.exe`, ZIP completo ou primeiro volume `.001` com os demais volumes |
 
-Extraia o pacote da atualização em uma pasta nova. Abra `Atualizar.exe` e aponte para o jogo antigo. No caso de um ZIP dividido, mantenha todos os volumes juntos, com os nomes originais, e selecione o primeiro, terminado em `.001`. O programa monta uma cópia nova em `Ecos-1.2\Ecos.exe` junto ao atualizador. A pasta de origem e o perfil de Lucas permanecem intocados. A seleção também aceita o ZIP completo da edição anterior.
+Extraia o pacote da atualização em uma pasta nova. Abra `Atualizar.exe` e aponte para o jogo antigo. No caso de um ZIP dividido, mantenha todos os volumes juntos, com os nomes originais, e selecione o primeiro, terminado em `.001`. O programa monta uma cópia nova em `Ecos-1.2.1\Ecos.exe` junto ao atualizador. A pasta de origem e o perfil de Lucas permanecem intocados. A seleção também aceita o ZIP completo da edição anterior.
 
 ## Gerar a partir de exportações próprias
 
@@ -29,7 +29,7 @@ go build -trimpath -buildvcs=false -ldflags "-H windowsgui -s -w -buildid=" -o A
 if ($LASTEXITCODE -ne 0) { throw "Falha na compilação" }
 $Processo = Start-Process -FilePath .\Atualizar.exe -ArgumentList ("--teste " + '"' + $Antigo + '"') -Wait -PassThru
 if ($Processo.ExitCode -ne 0) { throw "Falha na aplicação" }
-$Gerado = (Get-FileHash .\Ecos-1.2\Ecos.exe -Algorithm SHA256).Hash
+$Gerado = (Get-FileHash .\Ecos-1.2.1\Ecos.exe -Algorithm SHA256).Hash
 if ($Gerado -ne (Get-FileHash $Novo -Algorithm SHA256).Hash) { throw "Resultado diferente" }
 Pop-Location
 Write-Output $Trabalho

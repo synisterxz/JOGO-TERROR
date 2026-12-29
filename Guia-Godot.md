@@ -1,15 +1,15 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · 1.2.0
+## Ato I · A Volta para Casa · 1.2.1
 
 Jogo de investigação em primeira pessoa para Windows x86-64. Lucas Mendes, restaurador de áudio de 28 anos, retorna ao sítio vinte anos depois da noite de 14 de novembro de 2006. Uma fita de doze segundos dá início ao percurso. O ato vai da estrada ao térreo. O andar superior e o porão têm estrutura física e acessos trancados.
 
 **Para jogar**, extraia o pacote do Windows e abra `Ecos.exe` em uma pasta nova. O menu **Opções** indica a versão instalada. Quem já tem o jogo pode usar o atualizador local. Consulte [LEIA-ME.md](LEIA-ME.md).
 
-**Para editar**, use o pacote completo do Godot, com `project.godot`, `assets` e `tools/masters`. O pacote menor de código serve para consulta e revisão. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
+**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.2.1.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
 
 ### 1 · Abrir e testar o projeto
 
-1. Extraia o diretório `Ecos-Ato-I-Godot` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
+1. Extraia o diretório `JOGO-TERROR-1.2.1` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
 2. No Gerenciador de Projetos do Godot 4.8 Standard, escolha **Importar** e selecione `project.godot`. Espere a primeira importação de imagens, sons, fontes e scripts acabar.
 3. Pressione **F5** para abrir o menu. A arte deve mostrar a casa sob chuva. Escolha **Iniciar jogo**. Ao testar novamente, use **Continuar** para retomar ou **Novo jogo** para reiniciar.
 4. Para ir direto ao ponto inicial durante a edição, abra `scenes/Exterior.tscn` e pressione **F6**. O controlador lê as entradas e grava pontos de retomada. Os testes em `tests/` usam modo de ensaio ou um diretório de teste separado.
@@ -39,9 +39,10 @@ Jogo de investigação em primeira pessoa para Windows x86-64. Lucas Mendes, res
 
 - **Chegada e pausa.** O medalhão da chave, as gravuras, o acabamento dourado e as molduras se repetem no título, nas opções e na ficha de progresso. Nos controles de brilho, volume e sensibilidade, arraste o indicador ou use as setas. O fundo escolhe entre as artes horizontal e vertical da v1.
 - **Mapa.** `scripts/Survey.gd` lê as alturas reais e traça as curvas de nível. A busca A* usa as trilhas de `SitePlan` e a passagem do portão. `PocketAtlas.gd` projeta posição, direção e 14 fitas numeradas. A medida em metros no painel é a distância direta. `GroundPlan.gd` mostra o térreo, o cômodo atual, o mobiliário e os acessos bloqueados. Use **M**, a roda do mouse ou **+** e **−**, arraste ou use as setas. **0** ajusta a folha, **C** localiza Lucas e **T** alterna a trilha exterior. **A** e **D** percorrem fitas acessíveis. **X** retoma o objetivo.
-- **Correspondência.** Oito documentos ganharam versos em português e inglês. `CaseFile.gd` conserva os registros principais. `Correspondence.gd` organiza títulos, categorias e versos. `EvidencePage.gd` separa letra cursiva, anotações e datilografia. Use **Tab** e **1** a **4** para ver tudo, cartas, fitas ou fotos. **F** vira o papel, **V** abre o leitor ou amplia a foto. **Esc** fecha primeiro a ampliação. Na bancada de fita, **F** continua invertendo o trecho.
+- **Alfinetes.** No mapa ou na planta, use o botão direito para marcar, mover ou retirar um ponto da folha. **G** centraliza a marca ou fixa a primeira na posição de Lucas. **Shift + G** renova a marca em Lucas. **Delete** remove a marca. As duas vistas são independentes.
+- **Correspondência.** Oito documentos ganharam versos em português e inglês. `CaseFile.gd` conserva os registros principais. `Correspondence.gd` organiza títulos, categorias e versos. `EvidencePage.gd` separa letra cursiva, anotações e datilografia. Use **Tab** e **1** a **4** para ver tudo, cartas, fitas ou fotos. **F** vira o papel, **V** abre o leitor ou amplia a foto. **Esc** fecha primeiro a ampliação. Na aba **Cartas**, a fita vermelha indica versos por ler. **N** ou o contador abre o próximo deles. Na bancada de fita, **F** continua invertendo o trecho.
 - **Objetos.** `Keepsakes.gd` e `Instruments.gd` desenham o envelope, as fichas, as fitas e os mecanismos. `PrintedClues.gd` posiciona os impressos em 3D. Ele acompanha a retirada do envelope, a posição de cada cartão e a linha de algodão no mapa da parede. O shader `printed_paper.gdshader` limita a luz direta sobre o papel a curta distância. O alcance das interações continua definido pela cena 3D.
-- **Progresso.** O nome do projeto, o local do arquivo salvo e a revisão 3 do formato permanecem os mesmos do Ato I 1.1. As cartas já recolhidas aparecem no caderno com seu novo verso.
+- **Progresso.** O nome do projeto, o local do arquivo salvo e a revisão 3 do formato permanecem os mesmos do Ato I 1.1. A seção opcional `paper` de `ActState.gd` guarda os alfinetes e os versos vistos. Partidas antigas conservam as cartas já recolhidas e começam sem marcas de leitura.
 
 ### 2 · Montar Exterior.tscn
 
@@ -136,7 +137,7 @@ As três configurações completas estão na raiz. As propriedades da atmosfera 
 
 | Local | Valores na edição entregue |
 |---|---|
-| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.2.0` |
+| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.2.1` |
 | Tela | viewport 1920 × 1080, tela cheia `mode=3`, `canvas_items`, proporção `expand`, HiDPI e VSync |
 | Renderização | `renderer/rendering_method="forward_plus"`, `rendering_device/driver.windows="vulkan"`, escala 3D `1.0`, `msaa_3d=2` (4×), TAA desligado |
 | Luz e reflexos | sombras direcionais e atlas local de 4096 px, filtros suaves nível 3, 8 posições no atlas de reflexos, resolução 256 |
@@ -144,7 +145,9 @@ As três configurações completas estão na raiz. As propriedades da atmosfera 
 | Neblina | `volumetric_fog_enabled=true`, densidade externa 0,018 e interna 0,003, comprimento 63 m, volume 128 × 128 × 64 |
 | Física | Jolt, 60 passos/s. Arquitetura na camada 1, jogador na 2, interações na 3 |
 | Som | `driver/mix_rate=48000`, `buses/default_bus_layout="res://default_bus_layout.tres"` |
-| Buses | Master com limitador a −1 dB, Ambience e Heartbeat a −3 dB, SFX e House a −1,5 dB |
+| Buses | Master com limitador a −1 dB, Ambience e Heartbeat a −3 dB, SFX e House a −1,5 dB, Music a −3,098 dB por padrão |
+
+A música de abertura `assets/music/chave-de-casa.ogg` toca em `MainMenu/Theme` e segue o controle **Música do menu** em **Opções**. A faixa original em WAV fica em `tools/masters`.
 
 A luz indireta usa o céu procedural, ReflectionProbes, SSAO e SSIL. SDFGI está desligado. O volume global é complementado por FogVolumes na mata, na estrada, no poço, no galpão, na alameda, na varanda e dentro da casa. Materiais ORM usam vermelho para oclusão, verde para rugosidade e azul para metalicidade. Folhas, tecido rasgado e teias usam recortes. Madeira molhada, carro, azulejos e pedras do poço recebem acabamento de verniz ou película de água.
 
@@ -168,7 +171,7 @@ $Teste = Start-Process -FilePath .\build\Ecos.exe -ArgumentList "--","--verify-a
 $Teste.ExitCode
 ```
 
-O diagnóstico abre o menu, passa pela estrada e pelo caderno e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As oito capturas `ato-i-*.png` documentam menu, estrada, mapa, envelope, verso, térreo, carta e leitor. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
+O diagnóstico abre o menu, passa pela estrada e pelo caderno e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As onze capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas e próximo verso. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
 
 ### 7 · Material de apoio
 

@@ -25,14 +25,14 @@ import (
 //go:embed ecos.delta
 var recipe []byte
 
-const title = "Ecos de Santa Mônica   •   Ato I   /   1.2"
+const title = "Ecos de Santa Mônica   •   Ato I   /   1.2.1"
 const maxZip = 190 * 1024 * 1024
 
 var badRecipe = errors.New("A atualização está incompleta. Baixe o ZIP da atualização novamente e extraia todos os arquivos.")
-var badOriginal = errors.New("Não reconheci esta edição do jogo. Escolha o executável original ou a primeira parte .001. Se o jogo foi alterado ou faltar algum arquivo, use o ZIP completo da versão 1.2.")
+var badOriginal = errors.New("Não reconheci esta edição do jogo. Escolha o executável original ou a primeira parte .001. Se o jogo foi alterado ou faltar algum arquivo, use o ZIP completo da versão 1.2.1.")
 var incomplete = errors.New("Não consegui ler o pacote do jogo. Deixe todas as partes antigas na mesma pasta, com os nomes originais, e selecione a .001. Você também pode selecionar o executável já extraído.")
 var blocked = errors.New("Não consegui gravar a nova cópia. Extraia a atualização em uma pasta sua, como Downloads, e deixe pelo menos 300 MB livres.")
-var exists = errors.New("Já existe conteúdo na pasta Ecos-1.2. Seus arquivos foram preservados. Extraia a atualização em outra pasta vazia para gerar uma nova cópia.")
+var exists = errors.New("Já existe conteúdo na pasta Ecos-1.2.1. Seus arquivos foram preservados. Extraia a atualização em outra pasta vazia para gerar uma nova cópia.")
 
 type version struct {
 	Size uint32
@@ -327,9 +327,9 @@ func message(text string, isError bool) {
 func choose(multiple bool) (string, error) {
 	var file [32768]uint16
 	filter := utf16.Encode([]rune("Jogo antigo (*.exe, *.001, *.zip)\x00*.exe;*.001;*.zip\x00Executável do jogo\x00*.exe\x00Primeira parte do jogo\x00*.001\x00Pacote do jogo\x00*.zip\x00\x00"))
-	tip := "Selecione o Ecos.exe ou a parte .001 do Ato I 1.1"
+	tip := "Selecione o executável ou o ZIP original da versão anterior"
 	if multiple {
-		tip = "Selecione o jogo anterior • Echoes.exe, Ecos.exe ou a parte .001"
+		tip = "Selecione o jogo anterior • Echoes.exe, Ecos.exe, ZIP ou parte .001"
 	}
 	header, _ := syscall.UTF16PtrFromString(tip)
 	req := openFileName{Filter: &filter[0], FilterIndex: 1, File: &file[0], MaxFile: uint32(len(file)), Title: header, Flags: 0x0208180c}
@@ -371,7 +371,7 @@ func run() int {
 	if err != nil {
 		return report(blocked)
 	}
-	folder := filepath.Join(filepath.Dir(me), "Ecos-1.2")
+	folder := filepath.Join(filepath.Dir(me), "Ecos-1.2.1")
 	var input string
 	if quiet {
 		input = os.Args[2]
@@ -388,7 +388,7 @@ func run() int {
 		return report(err)
 	}
 	if !quiet {
-		message("Ato I 1.2 pronto. Abra o novo jogo em\r\n\r\n"+filepath.Join(folder, "Ecos.exe")+"\r\n\r\nA versão anterior e os arquivos de progresso foram preservados.", false)
+		message("Ato I 1.2.1 pronto. Abra o novo jogo em\r\n\r\n"+filepath.Join(folder, "Ecos.exe")+"\r\n\r\nA versão anterior e os arquivos de progresso foram preservados.", false)
 	}
 	return 0
 }
