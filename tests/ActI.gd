@@ -43,7 +43,7 @@ func stand(point: Vector3, toward: Vector3) -> void:
 	p.enabled = true
 	await wait_ticks(3)
 
-func interact(id: String, board := false) -> void:
+func interact(id: String, board := false, solved_id := "") -> void:
 	if paused:
 		game.hud.resume()
 	var target: Area3D = game.targets[id]
@@ -71,13 +71,15 @@ func interact(id: String, board := false) -> void:
 		if paused:
 			check(false,"resume "+id)
 			game.hud.resume()
-	check(game.case.has(id),"take "+id)
+	check(game.case.has(solved_id if solved_id!="" else id),"take "+id)
+	if id in game.finds:
+		check(not game.finds[id].visible,"item was picked up "+id)
 	print("USED ",id," • ",game.case.goal())
 	steps += 1
 
 func archives(ids: Array) -> void:
 	for key in ids:
-		await interact(key)
+		await interact(key,key in ActState.FIELD_WORK)
 		game.hud.open("record",key)
 		desk._act("restore")
 		check(desk.puzzle!=null,"open archive "+key)
@@ -88,6 +90,28 @@ func archives(ids: Array) -> void:
 		check(desk.visible and desk.voice.playing,"replay "+key)
 		game.hud.resume()
 
+func doorway(enter: bool) -> void:
+	if enter:
+		await stand(Route.POINTS.front,game.DOOR)
+		p.cinematic_pose(.016,0.,0.)
+	else:
+		await stand(Vector3(.0,1.575,-1.538),game.targets.front.global_position)
+		check(p.inspect()=="front","can reach bolt from inside")
+		event(KEY_E)
+		await wait_ticks(66)
+		check(game.case.has("unlatched") and game.front.rotation.y>1.54,"unbolt")
+		p.cinematic_pose(.016,PI,0.)
+	Input.action_press("forward")
+	await wait_ticks(67 if enter else 77)
+	Input.action_release("forward")
+	await wait_ticks(112)
+	check(game.case.indoors()==enter and game.locked==enter,"crossing %s %s"%[enter,p.position])
+	check(game.house.active==enter and game.house.mirror.enabled==enter,"house effects")
+	check(game.case.sheet_key()==("floor" if enter else "site"),"map follows the player")
+	check(game.audio._zone==(EstateAudio.Space.HOUSE if enter else EstateAudio.Space.OUTSIDE),"room reverb")
+	check(slam_count==1,"only one slam")
+	print("THRESHOLD ",enter," at ",game.case.time_label()," after ",roundi(game.case.distance)," m, next ",game.case.marker())
+
 func _start() -> void:
 	ActState.practice = true
 	GameOptions.loaded = true
@@ -95,6 +119,8 @@ func _start() -> void:
 	root.add_child(game)
 	current_scene = game
 	p = game.player
+	for id in CaseFile.ARCHIVE + ["chapel","wash","stop"]:
+		check(id in game.finds and game.finds[id].visible,"initial prop "+id)
 	desk = game.hud.desk
 	game.storm._next = 1200.
 	game.door_slammed.connect(func(): slam_count += 1)
@@ -114,20 +140,37 @@ func _start() -> void:
 	event(KEY_ESCAPE)
 	await wait_ticks(3)
 	check(not paused,"map closes")
-	await interact("trunk")
-	await interact("radio",true)
-	await interact("tree")
+	check(game.case.goal()=="book","lodge comes first")
 	await interact("book")
+	check(game.case.missing("gate")=="" and not game.case.has("mail"),"short route")
+	await interact("gate",true)
+	await wait_ticks(157)
+	check(game.gate_left.rotation.y>1.4 and game.gate_right.rotation.y< -1.4,"swinging gate")
+	await interact("front")
+	await wait_ticks(64)
+	check(game.front.rotation.y>1.54,"front open")
+	await doorway(true)
+	check(game.front.collision_layer==1 and p.position.z<-.44,"first door slam")
+	check(game.ground(Vector3(-5,1.56,-12))=="tile","kitchen tile footstep")
+	check(not game.case.has("radio") and not game.case.has("well"),"house before outdoor errands")
+	for id in ["welcome","marks","clock","helena"]:
+		await interact(id,id=="clock")
+	check(game.case.marker()=="exit_house" and game.case.goal()=="chapel","route to exit")
+	await doorway(false)
+	check(game.get_node("Landscape").visible and game.get_node("Puddles").visible,"grounds shown")
+	check(game.case.marker()=="chapel" and game.case.reachable_reel("bridge"),"field open")
 	await archives(["bridge"])
 	await interact("chapel",true)
 	await archives(["cross"])
+	await interact("trunk")
+	await interact("radio",true)
+	await interact("tree")
 	await interact("wash",true)
 	await interact("stop",true)
+	for item in ["chapel","wash","stop"]:
+		check(item in game.case.inventory(),"carry "+item)
 	await archives(["beacon"])
-	for key in ["mail","gate"]:
-		await interact(key,true)
-	await wait_ticks(157)
-	check(game.gate_left.rotation.y>1.4 and game.gate_right.rotation.y< -1.4,"swinging gate")
+	await interact("mail",true)
 	await interact("shed")
 	await wait_ticks(68)
 	check(game.shed.rotation.y>1.65,"workshop")
@@ -143,9 +186,16 @@ func _start() -> void:
 		if is_instance_valid(bird) and bird.flock in [3,4,7] and bird.airborne:
 			bird_count += 1
 	check(bird_count>=4,"birds")
+	check(not game.estate.get_node("Winch").visible and not game.estate.get_node("Bucket").visible,"winch incomplete")
+	await interact("well",true,"rig")
+	check(game.estate.get_node("Winch").visible and game.estate.get_node("Bucket").visible,"assembled at well")
+	for item in ["chapel","wash","stop"]:
+		check(item not in game.case.inventory() and game.case.item_used(item),"mounted "+item)
 	await interact("well",true)
 	await wait_ticks(260)
 	check(game._awaiting_look,"window armed")
+	check(is_equal_approx(game.estate.get_node("WellRope").scale.y,.51),"wound rope")
+	check(is_equal_approx(game.estate.get_node("Bucket").position.y,.724),"bucket raised")
 	await stand(Route.POINTS.well,game.WINDOW)
 	var window_ticks := 0
 	for i in 190:
@@ -154,18 +204,10 @@ func _start() -> void:
 			window_ticks += 1
 	check(window_ticks>=20 and window_ticks<=25,"window flash %d"%window_ticks)
 	check(game.case.has("vista"),"window watched")
-	await interact("front")
-	await wait_ticks(64)
-	check(game.front.rotation.y>1.54,"front open")
-	p.cinematic_pose(.016,0.,0.)
-	Input.action_press("forward")
-	await wait_ticks(88)
-	Input.action_release("forward")
-	await wait_ticks(90)
-	check(slam_count==1 and game.locked and p.position.z<-.44,"door slam %s"%p.position)
-	check(game.front.collision_layer==1 and game.audio._zone==EstateAudio.Space.HOUSE,"locked door, indoor bus")
-	check(game.ground(Vector3(-5,1.56,-12))=="tile","kitchen tile footstep")
-	for id in ["welcome","marks","clock","album","hearth","album_wall","helena","recipe","seating","office_key","sink","fridge","splice_print","pantry","tin","station_print","bill","typewriter","map","press","recorder","drawer","inventory","breaker"]:
+	check(game.case.marker()=="front","return with key")
+	await doorway(true)
+	check(game.case.has("unlatched") and game.front.rotation.y>1.52,"door stays passable")
+	for id in ["album","hearth","album_wall","recipe","seating","office_key","sink","fridge","splice_print","pantry","tin","station_print","bill","typewriter","map","press","recorder","drawer","inventory","breaker"]:
 		await interact(id,id in BenchPuzzle.STOPS)
 	await wait_ticks(104)
 	check(game.house.energy and game.house.video_noise!=null,"CRT starts on its own")

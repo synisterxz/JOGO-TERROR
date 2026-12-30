@@ -45,8 +45,8 @@ const SIDES := {
 		"BETWEEN THE TICKETS\n\nLu,\n\nYou can have the window on the way there. I get it on the way back so I can see our house light come on.\n\nDon’t fold my ticket again.\n\nClara",
 		"ENTRE AS PASSAGENS\n\nLu,\n\nNa ida você vai na janela. Na volta sou eu, que é pra eu ver a luz da nossa casa acender.\n\nNão dobra mais a minha passagem.\n\nClara"],
 	"mail":[
-		"INSIDE THE LINING\n\nReis,\n\nI gave you a key to the box. The house key stays with me. Leave the sack at the lodge and wait until I am down there before you go. I will sign for all four of us.\n\nHenrique Mendes",
-		"POR DENTRO DO FORRO\n\nReis,\n\nA chave que lhe dei é da caixa. A da casa fica comigo. Deixe a sacola na guarita e espere eu descer antes de ir embora. Eu assino pelos quatro.\n\nHenrique Mendes"],
+		"INSIDE THE LINING\n\nReis,\n\nI gave you the shed key. The house key stays with me. Leave the sack at the lodge and wait until I am down there before you go. I will sign for all four of us.\n\nHenrique Mendes",
+		"POR DENTRO DO FORRO\n\nReis,\n\nA chave que lhe dei é do galpão. A da casa fica comigo. Deixe a sacola na guarita e espere eu descer antes de ir embora. Eu assino pelos quatro.\n\nHenrique Mendes"],
 	"helena":[
 		"ON THE OTHER SIDE OF THE NOTE\n\nLu,\n\nYour sister asked why I draw the sun on everything I write to you. I said it was so you’d know which side of the page goes up.\n\nShe laughed. She knows how to read now.\n\nSave her a seat.",
 		"DO OUTRO LADO DO BILHETE\n\nLu,\n\nSua irmã perguntou por que eu desenho um sol em tudo que escrevo pra você. Falei que era pra você saber de que lado segurar o papel.\n\nEla deu risada. Já aprendeu a ler.\n\nGuarda o lugar dela."],
@@ -55,7 +55,7 @@ const SIDES := {
 		"NA MARGEM DA RECEITA\n\nPara os dois,\n\nTirem os biscoitos assim que der pra sentir o cheiro da canela lá no corredor. Mesmo que pareçam branquinhos.\n\nA meia-lua pequena é de quem lavar a louça."]
 }
 const SOUND := ["radio","cassette","recorder"]
-const FILTERS := [["All","Tudo"],["Letters","Cartas"],["Tapes","Fitas"],["Photos","Fotos"]]
+const FILTERS := [["All","Tudo"],["Letters","Cartas"],["Finds","Achados"],["Photos","Fotos"]]
 
 static func name_for(id:String) -> String:
 	if id in NAMES:
@@ -91,4 +91,3 @@ static func content(id:String,back:bool,side_b:bool) -> Dictionary:
 		header = paragraphs[0]
 		paragraphs.remove_at(0)
 	return {"header":header,"body":paragraphs}
-

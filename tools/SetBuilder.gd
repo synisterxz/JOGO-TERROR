@@ -43,6 +43,15 @@ func begin(title: String) -> void:
 	for file in DirAccess.get_files_at(SURFACES):
 		if file.ends_with(".tres"):
 			mats[file.left(2).to_int()] = load(SURFACES+file)
+	# Legacy slot 26 is the cutout used by the old spider webs. Preserve
+	# that specific material at 72. Ropes, upholstery and books need cloth
+	# with uninterrupted coverage even when the camera is far away.
+	mats[72] = mats[26]
+	var canvas: ORMMaterial3D = mats[37].duplicate()
+	canvas.albedo_color = Color("d8caba")
+	canvas.cull_mode = BaseMaterial3D.CULL_DISABLED
+	canvas.resource_name = "Canvas"
+	mats[26] = canvas
 	for record in [
 		[60,8,.53,.31],[61,17,.91,.13],[62,12,.83,.2],[63,0,.66,.26],
 		[64,6,.46,.39],[65,13,.9,.19],[66,4,.88,.26],[67,1,.34,.3]

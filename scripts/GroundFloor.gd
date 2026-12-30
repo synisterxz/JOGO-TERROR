@@ -62,8 +62,20 @@ func bind(actor: LucasController, audio: EstateAudio, weather: StormController) 
 	storm = weather
 	mirror.bind(player,storm._env)
 
+func leave() -> void:
+	active = false
+	mirror.enabled = false
+	tension = 0.
+	watching = 0.
+	$Probes.hide()
+	$Fluorescent/Rim.light_energy = 0.
+	if is_instance_valid(video_noise):
+		video_noise.stream_paused = true
+
 func enter() -> void:
 	active = true
+	if is_instance_valid(video_noise):
+		video_noise.stream_paused = false
 	mirror.enabled = true
 	$Probes.show()
 	$Fluorescent/Rim.light_energy = .45

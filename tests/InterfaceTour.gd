@@ -135,5 +135,5 @@ func _roll() -> void:
 	print("INTERFACE TOUR • ","FAIL" if failed else "PASS")
 	desk._silence()
 	desk.rain.stop()
-	game.audio.stop_all()
+	await game.shutdown()
 	quit(1 if failed else 0)

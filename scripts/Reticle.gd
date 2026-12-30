@@ -2,7 +2,16 @@ class_name Reticle
 extends Control
 ## HUD animation freezes with physics. Only the separate FieldBook can advance
 ## while a player reads a letter or listens to a tape.
+const Kit := preload("res://scripts/FieldKit.gd")
+const RECEIPT_TIME := 4.75
+var found := ""
+var found_time := 0.
 var case: ActState
+
+func receive(id: String) -> void:
+	if id in CaseFile.ITEMS:
+		found = id
+		found_time = RECEIPT_TIME
 var goal_time := 0.
 var fade_to_black := 0.
 var custom := ""
@@ -44,6 +53,8 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(player) or get_tree().paused:
 		return
 	age += dt
+	if player.enabled and found_time>0.:
+		found_time = maxf(0.,found_time-dt)
 	custom_time = maxf(0.,custom_time-dt)
 	if age>=7.25:
 		goal_time = maxf(0.,goal_time-dt)
@@ -53,7 +64,13 @@ func _process(dt: float) -> void:
 		key = ""
 	var aimed := not player.focus.is_empty() and player.enabled
 	if aimed:
-		_prompt = "locked" if player.focus == "front" and locked else player.focus
+		_prompt = player.focus
+		if player.focus=="front" and locked:
+			_prompt = "exit_house"
+		elif player.focus=="well" and case and not case.has("rig"):
+			_prompt = "rig"
+		elif player.focus in ActState.FIELD_WORK and case and not case.has(player.focus):
+			_prompt = ActState.FIELD_WORK[player.focus]
 	_attention = move_toward(_attention,float(aimed),dt*8.6)
 	_cross = move_toward(_cross,float(player.enabled),dt*3.8)
 	_effort = move_toward(_effort,float(player.stamina < .999),dt*2.6)
@@ -67,7 +84,7 @@ const R := preload("res://scripts/RelicArt.gd")
 const L := preload("res://scripts/Letterpress.gd")
 const INTRO_KEYS := [
 	["WASD","Move","Mover"],["F","Flashlight","Lanterna"],["E","Interact","Interagir"],
-	["TAB","Notebook","Caderno"],["M","Map","Mapa"]]
+	["TAB","Notes","Caderno"],["I","Items","Itens"],["M","Map","Mapa"],["Q","Lead","Pista"]]
 
 func _prompts(alpha:float) -> void:
 	var placements:Array[float] = []
@@ -95,11 +112,57 @@ func _lead(alpha:float) -> void:
 	draw_rect(Rect2(-25.,-34.,3.,bounds.size.y),Color(L.BRONZE,alpha))
 	draw_rect(bounds.grow(-5.),Color(L.BRONZE,.35*alpha),false,1.,true)
 	R.corners(self,bounds.grow(-5),Color(L.BRONZE,.75*alpha),22.,false)
-	var tag := GameOptions.text("NEXT LEAD","PRÓXIMA PISTA") if case.pinned.is_empty() else GameOptions.text("MARKED REEL","FITA MARCADA")
+	var tag := GameOptions.text("NEXT LEAD","PRÓXIMA PISTA") if case.pinned.is_empty() else GameOptions.text("MARKED FIND","ACHADO MARCADO")
 	L.diamond(self,Vector2(6,-6),5.,Color(L.GOLD,alpha),true)
 	L.line(self,Vector2(23,0),tag,16,Color(L.GOLD,alpha),L.BODY,630,2,HORIZONTAL_ALIGNMENT_LEFT)
 	R.keycap(self,Vector2(wrap-13,-6),"M",alpha,15)
 	draw_multiline_string(face,Vector2(1,35),msg,HORIZONTAL_ALIGNMENT_LEFT,wrap,21,-1,Color(L.CREAM,alpha))
+
+func _receipt(alpha:float) -> void:
+	var panel := Rect2(-462.,0,462,125)
+	draw_rect(panel,Color(.012,.027,.033,.88*alpha))
+	draw_rect(panel.grow(-5.),Color(L.BRONZE,.47*alpha),false,1.,true)
+	R.corners(self,panel.grow(-5.),Color(L.GOLD,.82*alpha),19.,false)
+	draw_circle(Vector2(-399,62),41,Color(L.BRONZE,.6*alpha),false,1.15,true)
+	Kit.icon(self,found,Vector2(-399,62),67.,Color(L.GOLD,alpha))
+	var tag := GameOptions.text("ITEM FOUND","ITEM ENCONTRADO")
+	if found=="rig":
+		tag = GameOptions.text("ASSEMBLED","MONTAGEM CONCLUÍDA")
+	L.line(self,Vector2(-335,33),tag,15,Color(L.GOLD,alpha),L.BODY,620,1,HORIZONTAL_ALIGNMENT_LEFT)
+	R.keycap(self,Vector2(-32,27),"I",alpha,14)
+	var title := Kit.name_of(found)
+	var px := 28
+	while px>18 and L.face(L.ITALIC,630,0).get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>315:
+		px -= 1
+	L.line(self,Vector2(-335,67),title,px,Color(L.CREAM,alpha),L.ITALIC,630,0,HORIZONTAL_ALIGNMENT_LEFT)
+	var note := Kit.use_for(found)
+	px = 18
+	while px>15 and L.face(L.BODY,520,0).get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>315:
+		px -= 1
+	L.line(self,Vector2(-335,99),note,px,Color(L.CREAM,.95*alpha),L.BODY,520,0,HORIZONTAL_ALIGNMENT_LEFT)
+
+func _compass() -> void:
+	var north := Vector2.UP.rotated(player.global_rotation.y)
+	var gold := Color(L.GOLD,.78)
+	draw_circle(Vector2.ZERO,34.,Color(.012,.027,.033,.60),true,-1.,true)
+	draw_circle(Vector2.ZERO,31.,Color(L.BRONZE,.54),false,1.23,true)
+	for i in 16:
+		var f := north.rotated(i*TAU/16.)
+		draw_line(f*(23. if i%4==0 else 27.),f*31.,gold,1.,true)
+	var side := north.orthogonal()*4.6
+	draw_colored_polygon(PackedVector2Array([north*21.,side,-side]),Color("f1ac76"))
+	draw_colored_polygon(PackedVector2Array([-north*17.,side,-side]),Color(L.CREAM,.79))
+	draw_circle(Vector2.ZERO,2.35,L.GOLD)
+	L.line(self,north*42.+Vector2(0,5),"N",15,L.CREAM,L.TITLE,680,0)
+	if goal_time>.05 and case.marker() in SitePlan.PLACES:
+		var delta := SitePlan.point(case.marker())-player.position
+		var d := Vector2(delta.x,delta.z)
+		if d.length()>2.:
+			var bearing := d.normalized().rotated(player.global_rotation.y)
+			L.diamond(self,bearing*28.,4.2,Color("f5ce83"),true)
+			var metres := "%d m"%roundi(d.length())
+			R.ribbon(self,Rect2(-43,53,86,28),Color(.005,.014,.018,.73))
+			L.line(self,Vector2(0,73),metres,17,L.CREAM,L.BODY,610)
 
 func _battery(strength:float) -> void:
 	var low := strength<.18
@@ -172,6 +235,15 @@ func _draw() -> void:
 		var slide := 14.*(1.-a) if GameOptions.values.motion else 0.
 		draw_set_transform(Vector2(63.-slide,67.)*unit,0.,Vector2.ONE*unit)
 		_lead(a)
+	if player.enabled and case:
+		if found_time>0. and found!="":
+			var a := smoothstep(0.,.46,found_time)*smoothstep(0.,.2,RECEIPT_TIME-found_time)
+			var shift := 18.*(1.-a) if GameOptions.values.motion else 0.
+			draw_set_transform(Vector2(size.x-(39.-shift)*unit,33.*unit),0.,Vector2.ONE*unit)
+			_receipt(a)
+		elif not case.indoors() and (case.has("radio") or case.has("pier")):
+			draw_set_transform(Vector2(size.x-87.*unit,91.*unit),0.,Vector2.ONE*unit)
+			_compass()
 	if custom_time>0. or caption!="":
 		var body := custom if caption=="" else caption
 		var f := L.face(L.ITALIC,600,0)

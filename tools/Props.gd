@@ -1,7 +1,7 @@
 extends "res://tools/SetBuilder.gd"
 
 func props() -> void:
-	var web: ORMMaterial3D = mats[26].duplicate()
+	var web: ORMMaterial3D = mats[72].duplicate()
 	web.albedo_texture = load("res://assets/materials/web_cutout.png")
 	web.cull_mode = BaseMaterial3D.CULL_DISABLED
 	web.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -17,6 +17,7 @@ func props() -> void:
 	window.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mats[74] = window
 	var leather: ORMMaterial3D = mats[26].duplicate()
+	leather.resource_name = "Leather"
 	leather.clearcoat_enabled = true
 	leather.clearcoat = .33
 	leather.clearcoat_roughness = .52

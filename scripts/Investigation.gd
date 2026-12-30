@@ -27,6 +27,13 @@ const EDGE := Color("69563f")
 const SEA := Color("7ac1c0")
 const ALERT := Color("edb098")
 const LINES := 8
+const SLOTS := 12
+var bag_page := 0
+var bag_focus := ""
+const Work := preload("res://scripts/WorkArt.gd")
+const Kit := preload("res://scripts/FieldKit.gd")
+const Fingers := preload("res://scripts/WorkHands.gd")
+var hands := Fingers.new()
 var case: ActState
 var player: LucasController
 var audio: EstateAudio
@@ -118,6 +125,7 @@ func _play(key: String) -> void:
 	voice.play()
 
 func _silence() -> void:
+	hands.clear()
 	memory = false
 	zoom_photo = false
 	reading = false
@@ -156,11 +164,13 @@ func present(section: String, item := "") -> void:
 	mouse_default_cursor_shape = Control.CURSOR_ARROW
 	hot.clear()
 	if not rain.playing:
-		rain.stream = audio.streams.get("rain_indoors_muffled" if case.has("inside") else "rain_loop")
+		rain.stream = audio.streams.get("rain_indoors_muffled" if case.indoors() else "rain_loop")
 		if rain.stream:
 			rain.play()
 	hover = ""
 	list = 0
+	bag_page = 0
+	bag_focus = ""
 	offset = 0
 	_animating = false
 	_clock_tick = -1
@@ -264,6 +274,8 @@ func _process(dt: float) -> void:
 	# Paper and lettering stay cached between input events. Only the tape
 	# heads and transport need a continuous draw while the game is paused.
 	var moving := voice.playing or not _sequence.is_empty()
+	if hands.tick(dt):
+		queue_redraw()
 	var clock := int(case.elapsed)
 	_last += dt
 	if (moving and _last>=1./30.) or moving!=_animating or _clock_tick!=clock or (prompt_live and _prompt==0.):
@@ -281,6 +293,8 @@ func _test(p: Vector2) -> String:
 
 func handle(event: InputEvent) -> void:
 	if not visible:
+		return
+	if puzzle and hands.handle(self,event):
 		return
 	if page=="map" and event is InputEventMouseButton and not event.pressed:
 		atlas.dragging = false
@@ -316,6 +330,8 @@ func handle(event: InputEvent) -> void:
 				atlas.magnify(-step,q-Atlas.AREA.position if atlas.belongs(q) else Atlas.FIT)
 				hover = ""
 				queue_redraw()
+			elif page=="bag":
+				_bag_turn(step)
 			elif page=="journal":
 				_flip(step)
 			elif puzzle:
@@ -378,6 +394,12 @@ func handle(event: InputEvent) -> void:
 		if page=="journal" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
 			_filter(int(event.keycode)-int(KEY_1))
 			return
+	if event.is_action_pressed("inventory"):
+		if page=="bag":
+			_act("close")
+		else:
+			present("bag")
+		return
 	if event.is_action_pressed("map"):
 		if page=="map":
 			_act("close")
@@ -389,6 +411,23 @@ func handle(event: InputEvent) -> void:
 			_act("close")
 		else:
 			present("journal",selected if selected in case.notes else "")
+		return
+	if page=="bag":
+		match event.keycode:
+			KEY_A,KEY_PAGEUP: _bag_turn(-1)
+			KEY_D,KEY_PAGEDOWN: _bag_turn(1)
+			KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_W,KEY_S:
+				var move_by := 1 if event.keycode==KEY_RIGHT else (-1 if event.keycode==KEY_LEFT else (-2 if event.keycode in [KEY_UP,KEY_W] else 2))
+				var contents := case.inventory(true)
+				if not contents.is_empty():
+					var i := contents.find(hover.trim_prefix("item_") if hover.begins_with("item_") else bag_focus)
+					i = posmod(i+move_by,contents.size()) if i>=0 else bag_page*SLOTS
+					bag_page = i/SLOTS
+					bag_focus = contents[i]
+					hover = ""
+					queue_redraw()
+			KEY_ENTER,KEY_KP_ENTER,KEY_E:
+				_act(hover if hover.begins_with("item_") else "item_"+bag_focus)
 		return
 	if page=="map":
 		match event.keycode:
@@ -405,8 +444,11 @@ func handle(event: InputEvent) -> void:
 			KEY_DELETE:
 				_act("erase_mark")
 				return
+			KEY_1,KEY_2,KEY_3:
+				if case.has("helena") and case.has("clock") and not case.indoors():
+					_act("part_"+Kit.PARTS[event.keycode-KEY_1])
 			KEY_T:
-				if not case.has("inside"):
+				if not case.indoors():
 					_act("trail")
 			KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT:
 				if atlas.step>0:
@@ -416,7 +458,7 @@ func handle(event: InputEvent) -> void:
 					atlas.dragging = false
 					queue_redraw()
 					return
-	if page=="map" and not case.has("inside") and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D,KEY_X]:
+	if page=="map" and not case.indoors() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D,KEY_X]:
 		if event.keycode==KEY_X:
 			_act("unpin")
 		else:
@@ -520,6 +562,9 @@ func _act(key: String,dir := 1) -> void:
 		voice.stop()
 		solo = -1
 	match key:
+		"bag_prev","bag_next":
+			_bag_turn(-1 if key=="bag_prev" else 1)
+			return
 		"in_map","out_map":
 			atlas.magnify(1 if key=="in_map" else -1)
 			_tone("paper",-24.)
@@ -613,10 +658,12 @@ func _act(key: String,dir := 1) -> void:
 			_tone("rattle")
 		"reset":
 			if puzzle:
+				hands.clear()
 				puzzle.reset()
 				_tone("reload")
 		"undo":
 			if puzzle:
+				hands.clear()
 				puzzle.undo()
 				_tone("switch")
 		"hint":
@@ -627,24 +674,34 @@ func _act(key: String,dir := 1) -> void:
 			if key.begins_with("shelf_"):
 				_filter(key.trim_prefix("shelf_").get_slice("_",0).to_int())
 				return
-			if key.begins_with("item_") and key.trim_prefix("item_") in case.notes:
-				present("journal",key.trim_prefix("item_"))
+			if key.begins_with("item_"):
+				var item_id := key.trim_prefix("item_")
+				if case.has(item_id) and item_id in case.notes:
+					present("journal",item_id)
+				elif case.has(item_id) and item_id in CaseFile.ITEMS:
+					bag_focus = item_id
+					queue_redraw()
 				return
 			if key.begins_with("v") and puzzle:
 				var i := key.substr(1).to_int()
+				hands.pouring(puzzle,i)
 				puzzle.press(i,dir)
+				if puzzle.mode==BenchPuzzle.Mode.WINCH and puzzle.assembled():
+					puzzle.selected = 6
 				_bad = false
 				if puzzle.mode==BenchPuzzle.Mode.AUDIO:
 					_sequence.clear()
 					voice.stop()
 					_announcement = ""
 				_tone(puzzle.audio_cue,-6. if puzzle.mode==BenchPuzzle.Mode.AUDIO else -14.)
-			elif key.begins_with("track_") and page=="map":
-				var id := key.trim_prefix("track_")
+			elif (key.begins_with("track_") or key.begins_with("part_")) and page=="map":
+				var id := key.trim_prefix("track_").trim_prefix("part_")
 				if case.has(id):
 					present("journal",id)
 				elif case.can_pin(id):
 					case.pinned = "" if case.pinned==id or dir<0 else id
+					if key.begins_with("part_"):
+						atlas.focus_lead(case)
 					_tone("switch")
 			elif key.begins_with("n_"):
 				_flip(key.substr(2).to_int()-offset)
@@ -718,7 +775,7 @@ func _draw() -> void:
 	if pending!="" and not puzzle:
 		_button("work",Rect2(524,49,193,53),text("Bench   B","Bancada   B"),true,20)
 	_tab("journal",735.,202.,text("Notes","Anotações"),page in ["journal","record"])
-	_tab("bag",946.,191.,text("Inventory","Inventário"),page=="bag")
+	_tab("bag",946.,191.,text("Inventory   I","Inventário   I"),page=="bag")
 	_tab("map",1148.,170.,text("Map   M","Mapa   M"),page=="map")
 	_button("close",Rect2(1343,49,180,53),text("Close   Esc","Fechar   Esc"),false,20)
 	draw_line(Vector2(52,132),Vector2(1524,132),EDGE,1.4,true)
@@ -728,7 +785,9 @@ func _draw() -> void:
 		"bag": _draw_bag()
 		"record","journal": _draw_record()
 	draw_line(Vector2(52,833),Vector2(1524,833),EDGE,1.)
-	var foot := text("Click to adjust  •  Right click reverses  •  Enter to confirm","Clique para ajustar  •  Botão direito inverte  •  Enter confirma") if puzzle else text("Tab   Notebook      M   Map      Esc   Return","Tab   Caderno      M   Mapa      Esc   Voltar")
+	var foot := text("Click to adjust  •  Right click reverses  •  Enter to confirm","Clique para ajustar  •  Botão direito inverte  •  Enter confirma") if puzzle else text("Tab   Notes     I   Inventory     M   Map     Esc   Return","Tab   Anotações     I   Inventário     M   Mapa     Esc   Voltar")
+	if puzzle and puzzle.mode in [BenchPuzzle.Mode.PUMP,BenchPuzzle.Mode.WINCH,BenchPuzzle.Mode.ABACUS,BenchPuzzle.Mode.SAMPLES,BenchPuzzle.Mode.ORDER,BenchPuzzle.Mode.POUR]:
+		foot = text("Drag or click     A / D   Choose     E   Use     Z   Undo     Enter   Check","Arraste ou clique     A / D   Escolher     E   Usar     Z   Desfazer     Enter   Conferir")
 	if puzzle and puzzle.ledger:
 		foot = text("Arrows   Move      E   Select      Z   Undo      Enter   Check","Setas   Mover      E   Selecionar      Z   Desfazer      Enter   Conferir")
 	if puzzle and puzzle.picture:
@@ -739,6 +798,8 @@ func _draw() -> void:
 		foot = text("1–4   Filter     W / S   Entry     A / D   Page     Tab   Close","1–4   Filtros     W / S   Registro     A / D   Página     Tab   Fechar")
 		if not case.unread_letters().is_empty():
 			foot += text("     N   Unread back","     N   Verso não lido")
+	if page=="bag":
+		foot = text("A / D   Page      Arrows   Item      Enter   Open note      I   Close","A / D   Página      Setas   Item      Enter   Ler anotação      I   Fechar")
 	if page=="record":
 		foot = text("Tab   File     M   Map     Esc   Put away","Tab   Caderno     M   Mapa     Esc   Guardar")
 	if page=="map":
@@ -809,6 +870,8 @@ func _index() -> void:
 			draw_rect(Rect2(p-Vector2(12,11),Vector2(25,23)),tint,false,1.3)
 			draw_polyline(PackedVector2Array([p+Vector2(-9,5),p+Vector2(-4,-2),p+Vector2(1,2),p+Vector2(4,-1),p+Vector2(9,5)]),tint,1.4,true)
 			draw_circle(p+Vector2(4,-5),2.,tint)
+		elif id in CaseFile.ARCHIVE:
+			Kit.icon(self,id,p,33.,tint)
 		elif Letters.tag(id) in [1,2]:
 			A.etch(self,Objects.symbol(id) if Letters.tag(id)==2 else A.Mark.LETTERS,Rect2(p-Vector2(17,16),Vector2(34,32)),tint)
 		else:
@@ -930,45 +993,81 @@ func _album_entry() -> void:
 	A.brass_clip(self,Vector2(1423,164))
 
 
+func _bag_turn(step: int) -> void:
+	var items := case.inventory(true)
+	var pages := maxi(1,ceili(float(items.size())/SLOTS))
+	if pages>1:
+		bag_page = posmod(bag_page+step,pages)
+		bag_focus = items[bag_page*SLOTS]
+		hover = ""
+		hot.clear()
+		_tone("paper",-20.)
+		queue_redraw()
+
 func _draw_bag() -> void:
-	_heading(Vector2(58,211),text("Personal effects","Pertences"),784.,39)
-	var items := case.inventory()
+	_heading(Vector2(58,211),text("Personal effects","Pertences"),666.,39)
+	var items := case.inventory(true)
+	var pages := maxi(1,ceili(float(items.size())/SLOTS))
+	bag_page = clampi(bag_page,0,pages-1)
+	var current := hover.trim_prefix("item_") if hover.begins_with("item_") else bag_focus
+	var start := bag_page*SLOTS
 	_word(Vector2(917,204),"%02d"%items.size()+text("  ITEMS","  ITENS"),18,GOLD,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT,580,1)
 	draw_line(Vector2(57,230),Vector2(918,230),EDGE,1.15,true)
-	A.etch(self,A.Mark.KEY,Rect2(487,261,399,387),Color(GOLD,.093))
-	if items.size()<5:
-		A.etch(self,A.Mark.TAPE,Rect2(119,484,235,185),Color(GOLD,.12))
-	for row in items.size():
-		var id:String = items[row]
+	A.etch(self,A.Mark.KEY,Rect2(487,261,399,387),Color(GOLD,.082))
+	if items.is_empty():
+		Kit.icon(self,"radio",Vector2(491.,408.),162.,Color(GOLD,.48))
+		_center(Vector2(491.,553.),text("There’s nothing in my pockets yet.","Ainda não tenho nada nos bolsos."),33,CREAM,L.ITALIC)
+		_center(Vector2(491.,604.),text("Look for the ledger at the lodge.","Procure o diário na guarita."),22,GOLD)
+	for row in mini(SLOTS,items.size()-start):
+		var id:String = items[start+row]
 		var x := 55.+float(row%2)*438.
-		var y := 244.+floorf(row/2.)*63.
-		var box := Rect2(x,y,425.,60.)
+		var y := 246.+floorf(row/2.)*80.
+		var box := Rect2(x,y,425.,75.)
 		var available := id in case.notes
-		var key := "item_"+id
-		var mark := hover==key and available
-		if available:
-			hot[key] = box
+		var used := case.item_used(id)
+		var mark := current==id
+		hot["item_"+id] = box
 		draw_rect(box,Color("664a2b87") if mark else Color("08131689"))
-		draw_line(box.position+Vector2(0,60),box.end,Color(GOLD,.31),1.1,true)
-		var art := Objects.symbol(id)
-		if id=="well":
-			art = A.Mark.KEY
-		A.etch(self,art,Rect2(x+8,y+5,56,50),GOLD)
-		var words := CaseFile.choose(CaseFile.ITEMS[id])
+		draw_line(box.position+Vector2(0,75),box.end,Color(GOLD,.31),1.1,true)
+		if mark:
+			A.corners(self,box.grow(-3.),Color(GOLD,.86),13.,false)
+		var tint := GOLD if mark or not used else ASH
+		Kit.icon(self,id,Vector2(x+41,y+37),52,tint)
+		var words := Kit.name_of(id)
 		var px := 21
-		while px>16 and L.face(L.BODY,530,0).get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>309:
+		while px>16 and L.face(L.BODY,565,0).get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>311:
 			px -= 1
-		_word(Vector2(x+80,y+37),words,px,GOLD if mark else CREAM,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,530)
+		_word(Vector2(x+80,y+32),words,px,GOLD if mark else (ASH if used else CREAM),L.BODY,HORIZONTAL_ALIGNMENT_LEFT,565)
+		var label := text("Used","Usado") if used else (text("Keepsake","Lembrança") if id in CaseFile.ARCHIVE and id not in ActState.FIELD_WORK else text("Collected","Recolhido"))
 		if available:
-			L.diamond(self,Vector2(box.end.x-20.,y+30),4.,GOLD,mark)
-	_word(Vector2(57,791),text("Select a marked item to read its entry.","Clique no item marcado para abrir a anotação."),19,ASH)
+			label += text("    /    Read note","    /    Ler anotação")
+			L.diamond(self,Vector2(box.end.x-20.,y+37),4.,GOLD,mark)
+		_word(Vector2(x+80,y+57),label,16,ASH if used else SEA,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,530)
+	if pages>1:
+		_button("bag_prev",Rect2(56,746,181,53),text("Previous   A","Anterior   A"),false,19)
+		_button("bag_next",Rect2(737,746,181,53),text("Next   D","Próxima   D"),false,19)
+		_center(Vector2(485,779),"%02d    /    %02d"%[bag_page+1,pages],21,GOLD,A.TYPE)
+	elif not items.is_empty():
+		_word(Vector2(57,781),text("Point at an item to inspect it. Select a diamond to read its note.","Passe o mouse sobre um item. Clique no losango para ler a anotação."),19,ASH)
 	var slip := Rect2(969,179,538,344)
 	A.paper(self,slip,Color("f3e3bd"),1)
 	A.brass_clip(self,Vector2(1410.,177.))
-	_word(Vector2(1005,241),text("Next lead","Próxima pista"),35,A.CARMINE,L.TITLE)
-	draw_line(Vector2(1006,263),Vector2(1468,263),Color(A.PEN,.45),1.24,true)
-	_paragraph(case.guidance(),Rect2(1007,285,453,153),32,A.INDIGO,A.HAND)
-	A.flourish(self,Vector2(1241.,479.),106.,Color(A.PEN,.66))
+	if current in items:
+		_word(Vector2(1008,239),text("FIELD REGISTER","REGISTRO DE CAMPO"),17,A.CARMINE,A.TYPE,HORIZONTAL_ALIGNMENT_LEFT,570,2)
+		_word(Vector2(1465,239),"Nº %02d"%(items.find(current)+1),17,A.PEN,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
+		Kit.icon(self,current,Vector2(1238.,327.),118.,A.INDIGO)
+		_center(Vector2(1238.,418.),Kit.name_of(current),31,A.CARMINE,L.ITALIC)
+		var purpose := Kit.use_for(current)
+		var size_px := 21
+		while size_px>17 and L.face(L.BODY,500,0).get_string_size(purpose,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px).x>459.:
+			size_px -= 1
+		_center(Vector2(1238.,462.),purpose,size_px,A.PEN,L.BODY)
+		A.flourish(self,Vector2(1241.,484.),76.,Color(A.PEN,.66))
+	else:
+		_word(Vector2(1005,241),text("Next lead","Próxima pista"),35,A.CARMINE,L.TITLE)
+		draw_line(Vector2(1006,263),Vector2(1468,263),Color(A.PEN,.45),1.24,true)
+		_paragraph(case.guidance(),Rect2(1007,285,453,153),32,A.INDIGO,A.HAND)
+		A.flourish(self,Vector2(1241.,479.),106.,Color(A.PEN,.66))
 	var x := 970.
 	var strength := player.lamp.charge
 	var col := SEA if strength>.18 else ALERT
@@ -977,7 +1076,7 @@ func _draw_bag() -> void:
 	draw_rect(Rect2(x,606,540,4),DIM)
 	draw_rect(Rect2(x,606,540.*strength,4),col)
 	L.diamond(self,Vector2(x+540.*strength,608.),4.6,CREAM,true)
-	_word(Vector2(x,655),text("Restored tapes","Fitas restauradas")+"    %02d / 14"%case.restored.size(),21,CREAM)
+	_word(Vector2(x,655),text("Field finds","Achados do sítio")+"    %02d / 14"%case.found_count(),21,CREAM)
 	_word(Vector2(1509,655),"%.2f km"%(case.distance/1000.),21,CREAM,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(x,685.),Vector2(1510,685.),EDGE,1.,true)
 	A.keycap(self,Vector2(x+17,742.),"R")
@@ -985,7 +1084,7 @@ func _draw_bag() -> void:
 
 
 func _draw_map() -> void:
-	var inside := case.has("inside")
+	var inside := case.indoors()
 	var region := Atlas.AREA
 	A.paper(self,region.grow(6.),Color("efdfb8"),2,true)
 	draw_rect(region.grow(2),Color("5e4b2d"),false,1.4)
@@ -997,7 +1096,7 @@ func _draw_map() -> void:
 	_word(Vector2(1517,205),"II  /  II" if inside else "I  /  II",19,ASH,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(x,228.),Vector2(1518.,228.),EDGE,1.3,true)
 	var following := not inside and case.pinned!=""
-	var line := text("MARKED REEL","FITA MARCADA") if following else text("NEXT LEAD","PRÓXIMA PISTA")
+	var line := text("MARKED FIND","ACHADO MARCADO") if following else text("NEXT LEAD","PRÓXIMA PISTA")
 	L.diamond(self,Vector2(x+6,255),5.3,ALERT,true)
 	_word(Vector2(x+22,262),line,17,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,650,3)
 	_paragraph(case.guidance(),Rect2(x,279,491,123),25,CREAM)
@@ -1013,7 +1112,10 @@ func _draw_map() -> void:
 		if diff.length()<1.3:
 			where = text("Here","Aqui")
 		_word(Vector2(x,419),label+"   •   "+where,23,MUTE,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,590)
-		_word(Vector2(1516,418),text("Direct","Em linha reta"),18,ASH,L.BODY,HORIZONTAL_ALIGNMENT_RIGHT)
+		var detail := text("Direct","Em linha reta")
+		if not inside and atlas.show_trail and atlas.trail_length()>diff.length()+2.:
+			detail = text("Trail   %d m","Trilha   %d m")%ceili(atlas.trail_length())
+		_word(Vector2(1516,418),detail,18,ASH,L.BODY,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(x,438),Vector2(1517,438),Color(EDGE,.88),1.)
 	var dot := Vector2(x+11,468)
 	draw_colored_polygon(PackedVector2Array([dot+Vector2(1,-12),dot+Vector2(-8,7),dot+Vector2(1,3),dot+Vector2(9,7)]),SEA)
@@ -1026,7 +1128,10 @@ func _draw_map() -> void:
 		var room := Plan.title(MAP.room(player.position))
 		_word(Vector2(x,528),text("CURRENT ROOM","CÔMODO ATUAL"),17,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,640,2)
 		_word(Vector2(x,568),room,32,CREAM,L.ITALIC)
-		_paragraph(text("The doors to the upper floor and the basement are locked.","As portas do andar superior e do porão estão trancadas."),Rect2(x,594,489,88),21,ASH)
+		var advice := text("Use E at the front door to release the bolt. You can come back inside at any time.","Use E na porta da frente para soltar o ferrolho. Você pode entrar de novo a qualquer hora.")
+		if case.has("unlatched"):
+			advice = text("The front door is open. The upstairs and basement doors are locked.","A porta da frente está aberta. O andar superior e o porão continuam trancados.")
+		_paragraph(advice,Rect2(x,594,489,88),21,ASH)
 	else:
 		_button("trail",Rect2(x+303,448,190,42),text("Trail   T","Trilha   T"),atlas.show_trail,18)
 		_outdoor_key(x)
@@ -1049,26 +1154,50 @@ func _draw_map() -> void:
 		_word(Vector2(x+1,793),text("Wheel   Zoom   •   Drag   Pan   •   0   Fit","Roda   Zoom   •   Arraste   Mover   •   0   Ajustar"),18,ASH)
 
 func _outdoor_key(x: float) -> void:
-	var count := 0
-	for id in CaseFile.ARCHIVE:
-		if case.has(id):
-			count += 1
-	var reel := hover.trim_prefix("track_") if hover.begins_with("track_") else ""
-	var label := text("REELS FOUND","FITAS RECOLHIDAS")+"    %02d / 14"%count
-	var tip := text("Select a number to mark a tape. Collect the tapes before entering the house.","Marque uma fita pelo número. Recolha as fitas antes de entrar na casa.")
-	if reel in CaseFile.ARCHIVE:
-		label = CaseFile.title(reel)
-		if case.has(reel):
-			tip = text("Repaired. Click to open the recording.","Restaurada. Clique para abrir a gravação.") if reel in case.restored else text("Collected. Click to open your notes.","Recolhida. Clique para abrir as anotações.")
-		elif not case.reachable_reel(reel):
-			tip = text("Open the iron gate to reach this recording.","Abra o portão de ferro para chegar até esta fita.")
-		elif reel==case.pinned:
+	var entry := hover.trim_prefix("track_") if hover.begins_with("track_") else ""
+	var work := case.has("helena") and case.has("clock") and not case.has("rig")
+	var label := text("FIELD FINDS","ACHADOS DO SÍTIO")+"    %02d / 14"%case.found_count()
+	var tip := text("Select a number to see the route. You can return to the grounds after entering the house.","Marque um número para ver a trilha. Você pode voltar ao quintal depois de entrar na casa.")
+	if entry in CaseFile.ARCHIVE:
+		label = CaseFile.title(entry)
+		if case.has(entry):
+			tip = text("Collected. Open the journal to inspect it.","Achado guardado. Clique para abrir o caderno.")
+		elif not case.reachable_reel(entry):
+			tip = text("Open the gate to reach this place.","Abra o portão para chegar até lá.")
+		elif entry==case.pinned:
 			tip = text("Click again to follow the story lead.","Clique de novo para voltar à pista principal.")
 		else:
-			tip = text("Click to mark this reel. Follow the red circle.","Clique para marcar a fita. Siga o círculo vermelho.")
-	_word(Vector2(x,527),label,19,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,630,1)
-	_paragraph(tip,Rect2(x,545,493,77),20,ASH)
-	_button("cycle",Rect2(x,628,219,51),text("Next reel   D","Outra fita   D"),false,19)
+			tip = text("Click to mark this find. Follow the red circle.","Clique para marcar o achado. Siga o círculo vermelho.")
+	elif work:
+		var number := 0
+		for id in Kit.PARTS:
+			if case.has(id):
+				number += 1
+		label = text("WINCH PARTS","PEÇAS DO GUINCHO")+"    %d / 3"%number
+		if hover.begins_with("part_"):
+			var part := hover.trim_prefix("part_")
+			label = SitePlan.PLACES[part][2 if GameOptions.values.pt else 3]+"   •   "+Kit.name_of(part)
+	var px := 19
+	while px>15 and L.face(L.BODY,630,1).get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>492.:
+		px -= 1
+	_word(Vector2(x,524),label,px,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,630,1)
+	if work:
+		for i in 3:
+			var id:String = Kit.PARTS[i]
+			var key := "part_"+id
+			var r := Rect2(x+i*167.,539,159,73)
+			hot[key] = r
+			var tint := SEA if case.has(id) else (GOLD if hover==key or case.goal()==id else CREAM)
+			_panel(r,Color("483723") if hover==key else Color("091419ba"),Color(tint,.66 if case.goal()==id or hover==key else .36))
+			Kit.icon(self,id,r.position+Vector2(79.,22.),39.,tint)
+			_word(r.position+Vector2(12,24),str(i+1),15,tint,A.TYPE)
+			_center(r.position+Vector2(79.,62.),SitePlan.PLACES[id][2 if GameOptions.values.pt else 3],17,tint)
+			if case.has(id):
+				var a := r.position+Vector2(136.,21.)
+				draw_polyline(PackedVector2Array([a+Vector2(-7,-1),a+Vector2(-2,5),a+Vector2(8,-6)]),SEA,2.6,true)
+	else:
+		_paragraph(tip,Rect2(x,541,493,77),20,ASH)
+	_button("cycle",Rect2(x,628,219,51),text("Next find   D","Outro achado   D"),false,19)
 	_button("unpin",Rect2(x+229,628,264,51),text("Story lead   X","Pista principal   X"),case.pinned=="",19)
 
 
@@ -1102,6 +1231,17 @@ func _draw_puzzle() -> void:
 		if m.mode==BenchPuzzle.Mode.TUNER:
 			status = text("Signal","Sinal")+"     %d %%"%roundi(m.clarity()*100.)
 		_word(Vector2(993,559),status,21,ASH)
+	if not m.archive and (m.id in CaseFile.ITEMS or m.id in ActState.FIELD_WORK.values()):
+		var field_id:Variant=ActState.FIELD_WORK.find_key(m.id)
+		var pickup:String=str(field_id) if field_id!=null else m.id
+		if m.note in Work.HINTS:
+			_word(Vector2(992.,452.),CaseFile.choose(Work.HINTS[m.note]),19,ALERT)
+		else:
+			var ready:=m.valid()
+			Kit.icon(self,pickup,Vector2(1026.,436.),61.,SEA if ready else GOLD)
+			var msg:=text("READY","PRONTO") if ready else text("REWARD","RECOMPENSA")
+			_word(Vector2(1073.,428.),msg,15,SEA if ready else ASH,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,660,2)
+			_word(Vector2(1073.,456.),Kit.name_of(pickup),21,SEA if ready else GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,590)
 	var has_audio := m.id in ["chapel","radio","recorder","tv"] or m.archive
 	_button("hint",Rect2(989,591,257,56),text("Hint   H","Dica   H"),m.help>0)
 	_button("undo",Rect2(1257,591,265,56),text("Undo   Z","Desfazer   Z"))
@@ -1112,6 +1252,8 @@ func _draw_puzzle() -> void:
 		_button("listen",Rect2(1257,657,265,56),text("Stop   L","Parar   L") if voice.playing else text("Listen   L","Ouvir   L"))
 	_button("ok",Rect2(989,730,533,61),text("Confirm      Enter","Confirmar      Enter"),true,24)
 	match m.mode:
+		BenchPuzzle.Mode.ABACUS,BenchPuzzle.Mode.SAMPLES,BenchPuzzle.Mode.PUMP,BenchPuzzle.Mode.WINCH:
+			Work.draw(self,m,hands)
 		BenchPuzzle.Mode.LEDGER:
 			_ledger(m)
 		BenchPuzzle.Mode.THREAD:
@@ -1129,10 +1271,13 @@ func _draw_puzzle() -> void:
 				var r := Rect2(p-Vector2(77.,box_height),Vector2(154.,box_height))
 				var key := "v"+str(i)
 				hot[key] = r.grow(13.)
-				var filled : float = float(m.digits[i])/BenchPuzzle.CAPACITY[i]
+				var amount:=float(m.digits[i])
+				if hands.flow_age<1. and hands.before.size()==3:
+					amount = lerpf(float(hands.before[i]),amount,smoothstep(0.,1.,hands.flow_age))
+				var filled : float = amount/BenchPuzzle.CAPACITY[i]
 				Faceplates.canister(self,r,filled,m.token(i),hover==key or m.selected==i,m.from==i)
 				_center(p+Vector2(0.,72.),"%d L"%BenchPuzzle.CAPACITY[i],26,GOLD)
-			_center(Vector2(500,731),text("Select source, then destination","Escolha origem e destino"),21,ASH)
+			_center(Vector2(500,731),text("Drag a can onto another, or select both in order.","Arraste uma lata até outra ou selecione as duas em ordem."),21,ASH)
 		BenchPuzzle.Mode.ORDER:
 			_place_cards(m)
 		BenchPuzzle.Mode.AUDIO:
@@ -1145,9 +1290,10 @@ func _draw_puzzle() -> void:
 					var p := center+Vector2((v-8.5)*6.41,-21.)
 					draw_line(p-Vector2(0.,amp),p+Vector2(0.,amp),SEA,2.1)
 				_center(Vector2(center.x,377.),m.token(m.digits[i]) if i<m.digits.size() else "—",26,GOLD)
-			_center(Vector2(500.,309.),text("ORDER ON THE TAPE","ORDEM NA FITA"),18,ASH)
+			_center(Vector2(500.,309.),text("CLARA’S SOUND GAME","BRINCADEIRA DA CLARA"),18,ASH)
 		_:
 			_dials(m)
+	Work.transit(self,m,hands)
 
 func _cell(i: int,r: Rect2,m: BenchPuzzle) -> void:
 	var key := "v"+str(i)
@@ -1236,7 +1382,7 @@ func _dials(m: BenchPuzzle) -> void:
 		if i<m.labels.size():
 			_center(p+Vector2(0.,139.),str(m.labels[i]),21,ASH)
 	if not tuning:
-		_center(Vector2(500.,727.),text("Choose a wheel, then use W or S to turn it.","Selecione um disco e gire com W ou S."),19,ASH)
+		_center(Vector2(500.,727.),text("Drag a wheel up or down, or turn it with W / S.","Arraste um disco para cima ou para baixo ou gire com W / S."),19,ASH)
 
 func _draw_reel(m: BenchPuzzle) -> void:
 	var b := m.reel

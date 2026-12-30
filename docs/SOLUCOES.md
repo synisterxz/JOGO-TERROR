@@ -4,10 +4,16 @@
 
 ## Estrada e portão
 
-1. Examine o envelope na traseira do carro. Use o rádio na lateral e faça coincidir as ondas em **93,7 MHz**, ganho **6**.
-2. Passe à esquerda da árvore. Na guarita, procure o diário do carteiro. Abra o mapa para localizar a capela, a lavanderia e o ponto de ônibus.
-3. Na capela, ouça de novo com L. Repita **sino, pássaro, chuva, trem**. Na lavanderia, todos os tubos devem fazer parte de uma única linha contínua entre entrada e saída. Duas dicas mostram o caminho em dourado.
-4. No ponto, use o horário do penúltimo ônibus, **16h10**. Volte à caixa de correio à esquerda do portão.
+1. O envelope e o rádio do carro são opcionais. Para ganhar a bússola, faça coincidir as ondas em **93,7 MHz**, ganho **6**.
+2. Passe à esquerda da árvore e procure o diário na guarita. A sequência de carimbos é **4, 7, 2**. Abra o cadeado do portão, receba a chave da casa e aguarde a passagem ficar livre.
+3. Siga pela alameda e suba a varanda. Abra a porta com **E**, entre e aguarde o vento fechar a porta.
+
+## O bilhete e as três peças
+
+1. Examine as marcas no batente esquerdo da escada. À direita da entrada, ajuste o relógio em **02h14** e pegue a chave. Consulte o livro vermelho no estar para ler o bilhete de Helena.
+2. Use **E** na porta da frente pelo lado de dentro. Ao sair, escolha **1**, **2** ou **3** no mapa. A ordem de coleta é livre.
+3. Na **capela**, escute com L e repita **sino, pássaro, chuva, trem** para levar a corda do sino. Na **lavanderia**, forme uma linha única entre entrada e saída com todos os tubos para soltar a roldana de latão. Duas dicas mostram o caminho em dourado.
+4. No **ponto de ônibus**, use o horário da penúltima saída, **16h10**, para encontrar a manivela de ferro. Volte à caixa de correio junto ao portão. Arraste as etiquetas da mesma coluna para trocar de lugar.
 
 | Parada | Lugar | Entrega |
 |---:|---|---|
@@ -16,16 +22,16 @@
 | 3 | Lavanderia | Vestido |
 | 4 | Guarita | Pagamento |
 
-A sequência de carimbos é **4, 7, 2**. Depois de abrir o cadeado, espere as folhas do portão terminarem de se mover.
+A rota de entrega revela a chave do galpão.
 
 ## Galpão e energia externa
 
 Abra a porta do galpão. Pegue as pilhas e leia o esquema da bancada. Os números das três latas indicam a capacidade, que permanece constante.
 
 1. Para medir quatro litros, transfira de 8 para 5, de 5 para 3, de 3 para 8, de 5 para 3, de 8 para 5, de 5 para 3 e de 3 para 8.
-2. A ficha da **escola** libera a linha leste. Ajuste as rodas da esquerda para a direita até chegar a **4, 7, 8**.
-3. O **pluviômetro** libera a linha norte. Numere as nove lâmpadas por linha, da esquerda para a direita. A partir do estado inicial, aperte **1, 3, 4, 6, 8, 9** uma vez cada.
-4. O registro da **bomba** libera a linha oeste. Conecte todos os tubos, inclusive os cantos, sem deixar pontas soltas. Use o segundo nível de dica para conferir individualmente as curvas.
+2. Na **escola**, arraste as contas até deixar **4, 7 e 8** à esquerda, de cima para baixo. Leve a régua ao relé leste. Ajuste as rodas da esquerda para a direita até chegar a **4, 7, 8**.
+3. No **pluviômetro**, ordene as amostras em **16, 27, 42, 57 e 73 mm**. Leve os contatos de cobre ao relé norte. Numere as nove lâmpadas por linha, da esquerda para a direita. A partir do estado inicial, aperte **1, 3, 4, 6, 8, 9** uma vez cada.
+4. Na **bomba**, partindo do início, baixe a alavanca, levante e baixe de novo. Feche o registro quando o ponteiro chegar a **5**. Leve o volante ao relé oeste. Conecte todos os tubos, inclusive os cantos, sem deixar pontas soltas. Use o segundo nível de dica para conferir individualmente as curvas.
 5. Abra o armário do galpão com **6, 1, 8**. O fusível encontrado é exclusivo do gerador. À direita do motor, preencha a folha de inspeção no poste.
 
 | Horário | Circuito | Corrente |
@@ -36,23 +42,25 @@ Abra a porta do galpão. Pegue as pilhas e leia o esquema da bancada. Os número
 | 18h55 | Postes | 1 A |
 | 19h10 | Poço | 5 A |
 
-Ajuste o gerador em **2, 2, 0, 5**. No poço, olhe para o fundo. Após reiniciar o mecanismo, gire o primeiro disco duas vezes para a frente. Pule o segundo. Gire o terceiro três vezes e o quarto duas vezes para a frente. Ao recuperar a chave, volte o olhar para a janela da casa.
+Ajuste o gerador em **2, 2, 0, 5**. No **poço**, aperte **E**. Arraste a roldana para cima, a corda para a esquerda e a manivela para a direita. Dê uma volta completa no sentido horário ou use a tecla de ação no tambor até preencher as 12 marcas. Confirme com **Enter**.
 
-## Antes de atravessar a porta
+Olhe para o fundo do poço e use **E** de novo. Após reiniciar o mecanismo, gire o primeiro disco duas vezes para a frente. Pule o segundo. Gire o terceiro três vezes e o quarto duas vezes para a frente. Ao recuperar a chave, volte o olhar para a janela da casa.
 
-O mapa mostra **14 fitas numeradas**. Três têm anotações úteis para os relés. A restauração das 14 é opcional. No lado de fora, A e D passam pelas fitas acessíveis. X retoma o objetivo da história. Após entrar, Lucas pode trabalhar nas fitas já recolhidas.
+## Achados opcionais e gravações
+
+O mapa mostra **14 pontos numerados**. Escola, pluviômetro e bomba fornecem itens para os relés. Os outros onze guardam lembranças da família. As gravações de todos os pontos podem ser restauradas à parte, inclusive depois do final. Fora da casa, A e D passam pelos achados acessíveis. X retoma o objetivo da história. A bússola do píer também indica o norte se você deixou o rádio de lado.
 
 Abra uma ficha com Tab, escolha a gravação e pressione R. Cada fita tem seis trechos. Use T para ouvir um deles e L para escutar o conjunto. Selecione dois para trocar. Inverta com F ou o botão direito. Ao final, as seis setas devem apontar para a direita. H indica a próxima correção e o segundo nível mostra a ordem.
 
-## Térreo
+## De volta ao térreo
 
-1. Examine as marcas no batente esquerdo da escada. À direita da entrada, ajuste o relógio em **02h14**.
-2. No estar, restaure a foto sobre a lareira e a da parede perto da sala de jantar. Para a primeira, alinhe o degrau e o beiral. Para a segunda, desloque as oito faixas usando as linhas da mesa e da janela. Consulte o livro vermelho de Helena.
+1. Volte pela porta da frente com a chave do quadro. Se já resolveu algum enigma da casa na primeira visita, siga para o próximo.
+2. No estar, restaure a foto sobre a lareira e a da parede perto da sala de jantar. Para a primeira, alinhe o degrau e o beiral. Para a segunda, desloque as oito faixas usando as linhas da mesa e da janela. A foto da sala de jantar mostra a posição dos pratos.
 3. Leia a receita e organize os cartões da mesa. Na linha superior, coloque **Helena e Henrique**. Na inferior, **Clara e Lucas**. Pegue a chave no lugar de Lucas.
 4. Na cozinha, reconstrua a foto perto da geladeira, usando a fita verde e os veios da mesa como referência. Na despensa, organize de cima para baixo **Cravo com Helena**, **Açúcar com Henrique**, **Farinha com Clara**, **Canela com Lucas**. A combinação da lata é **0, 2, 1, 4, 0, 6**. Pegue o primeiro fusível.
 5. Na lateral direita, ao fundo do corredor, complete a fotografia do trem. Clara fica à esquerda e os trilhos seguem para a direita. Em ambas as fotos com rotação, F vira a peça selecionada. Duas dicas numeram as peças e marcam as invertidas em vermelho.
 6. No escritório, alcance o lado de trás da mesa e abra a gaveta com a chave do jantar para pegar o segundo fusível. Leia a conta, o papel da máquina e os recortes. Una os alfinetes na ordem **Escola, Galpão, Poço, Plataforma, Capela, Portão, Casa**. Ajuste o gravador em **3, 8, 5**.
-7. O quadro secundário fica na parede leste do corredor depois da escada. Instale os dois fusíveis e ligue os 30 contatos em uma única linha. H duas vezes mostra o traçado. Aperte Enter quando todas as ligações estiverem fechadas.
+7. O quadro secundário fica na parede leste do corredor depois da escada. Use a chave que veio no balde, instale os dois fusíveis e ligue os 30 contatos em uma única linha. H duas vezes mostra o traçado. Aperte Enter quando todas as ligações estiverem fechadas.
 8. Volte ao estar. A TV já estará ligada. Sintonize em **7, 2, 6, 4**. Vá ao banheiro e fique de frente para o centro do vidro, a um ou dois passos da pia. Depois do evento, olhe para a porta e aguarde o som na escada.
 
-O ato termina ali. A tela final permite continuar examinando o térreo ou voltar ao menu.
+O ato termina ali. A tela final permite continuar examinando o térreo e o exterior ou voltar ao menu.

@@ -39,6 +39,14 @@ static func operate(model: BenchPuzzle) -> bool:
 				model.press(item,-1)
 		return model.valid()
 	match model.id:
+		"rig":
+			for slot in [1,3,0,4,2,5]:
+				model.press(slot)
+			for step in 12:
+				model.press(6)
+		"prime":
+			for slot in [0,0,0,1]:
+				model.press(slot)
 		"fuel":
 			for cup in [0,1,1,2,2,0,1,2,0,1,1,2,2,0]:
 				model.press(cup)
@@ -51,7 +59,7 @@ static func operate(model: BenchPuzzle) -> bool:
 		"chapel":
 			for key in [0,1,2,3]:
 				model.press(key)
-		"seating":
+		"seating","measure":
 			for i in model.solution.size():
 				if model.digits[i]!=model.solution[i]:
 					model.press(i)

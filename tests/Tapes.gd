@@ -35,8 +35,9 @@ func click(item: String, reverse := false) -> void:
 	var event := InputEventMouseButton.new()
 	event.position = desk.anchor+desk.hot[item].get_center()*desk.zoom
 	event.button_index = MOUSE_BUTTON_RIGHT if reverse else MOUSE_BUTTON_LEFT
-	event.pressed = true
-	desk.handle(event)
+	for down in [true,false]:
+		event.pressed = down
+		desk.handle(event)
 
 func snap(name_of: String) -> void:
 	if snaps=="":
@@ -138,4 +139,3 @@ func _test() -> void:
 		await process_frame
 	print("TAPES TEST • ",checks," checks • ",samples," PCM samples • ",errors," failures")
 	quit(1 if errors else 0)
-

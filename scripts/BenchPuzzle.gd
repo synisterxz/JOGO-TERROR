@@ -2,10 +2,10 @@ class_name BenchPuzzle
 extends RefCounted
 ## The puzzle engine does not depend on UI nodes. Mouse, keyboard and the QA
 ## walkthrough all operate the same mechanisms. Snapshots contain moves only.
-enum Mode { DIAL, ORDER, PIPE, LIGHTS, POUR, TUNER, GEAR, AUDIO, SPLICE, PRINT, LEDGER, THREAD }
+enum Mode { DIAL, ORDER, PIPE, LIGHTS, POUR, TUNER, GEAR, AUDIO, SPLICE, PRINT, LEDGER, THREAD, ABACUS, SAMPLES, PUMP, WINCH }
 const SOUNDS := ["bell","bird","tin_rain","train"]
 const CAPACITY := [8,5,3]
-const STOPS := ["radio","chapel","wash","stop","mail","gate","fuel","east","north","west","ceramic","survey","generator",
+const STOPS := ["measure","prime","abacus","rig","radio","chapel","wash","stop","mail","gate","fuel","east","north","west","ceramic","survey","generator",
 	"well","clock","album","album_wall","station_print","splice_print","seating","pantry","tin","map","recorder","breaker","tv"]
 const WALK := {
 	"wash":[4,3,0,1,2,3,7,6,5,4,8,9,10,11],
@@ -39,6 +39,28 @@ func _init(key: String, saved: Dictionary = {}) -> void:
 	id = key
 	archive = key in CaseFile.ARCHIVE
 	match key:
+		"abacus":
+			mode = Mode.ABACUS
+			digits = [1,3,5]
+			solution = [4,7,8]
+			labels = ["3 + 1","9 − 2","4 × 2"]
+		"measure":
+			mode = Mode.SAMPLES
+			digits = [4,0,2,1,3]
+			solution = [0,1,2,3,4]
+			labels = ["16","27","42","57","73"]
+		"prime":
+			mode = Mode.PUMP
+			w = 2
+			digits = [0,0,0]
+			solution = [1,5,1]
+			limit = [2,10,2]
+		"rig":
+			mode = Mode.WINCH
+			w = 7
+			# Zero is empty. Loose slots 0..2 map to cord, pulley and crank.
+			digits = [0,0,0,0]
+			solution = [2,1,3,12]
 		"radio":
 			mode = Mode.TUNER
 			digits = [8,9,3]
@@ -197,7 +219,15 @@ func _compatible(saved: Dictionary) -> bool:
 			Mode.SPLICE:
 				if n>=12 or n%6 in used: return false
 				used.append(n%6)
-			Mode.ORDER:
+			Mode.WINCH:
+				if i<3 and n!=0 and n!=solution[i]:
+					return false
+				if i==3 and (n>solution[3] or (n!=0 and 0 in v.slice(0,3))):
+					return false
+			Mode.PUMP:
+				if n>=limit[i] or (i==2 and n>0 and (v[0]!=1 or v[1]!=5)):
+					return false
+			Mode.ORDER,Mode.SAMPLES:
 				if n>=start.size() or n in used: return false
 				used.append(n)
 			Mode.LIGHTS:
@@ -287,10 +317,74 @@ func reset() -> void:
 
 func undo() -> void:
 	from = -1
+	note = ""
 	if not history.is_empty():
 		digits = history.pop_back()
 		moves = maxi(moves-1,0)
 	update_flow()
+
+func assembled() -> bool:
+	return mode==Mode.WINCH and digits.slice(0,3)==solution.slice(0,3)
+
+func set_beads(row: int,count: int) -> void:
+	if mode!=Mode.ABACUS or row<0 or row>=digits.size():
+		return
+	selected = row
+	var value := clampi(count,0,9)
+	if value==digits[row]:
+		return
+	_store()
+	digits[row] = value
+	audio_cue = "switch"
+
+func _pump(i: int) -> void:
+	if valid():
+		return
+	_store()
+	if i==0:
+		digits[0] = 1-digits[0]
+		digits[1] += 2 if digits[0]==1 else 1
+		audio_cue = "water_drip" if digits[0]==1 else "switch"
+		if digits[1]>8:
+			digits[1] = 0
+			digits[0] = 0
+			audio_cue = "rattle"
+			note = "safety"
+	elif digits[1]==5 and digits[0]==1:
+		digits[2] = 1
+		audio_cue = "bolt"
+	else:
+		digits[1] = 0
+		digits[0] = 0
+		note = "pressure"
+		audio_cue = "rattle"
+
+func _mount(i:int,dir:int) -> void:
+	if i==6:
+		from = -1
+		if not assembled():
+			note = "incomplete"
+			audio_cue = "rattle"
+			return
+		var n := clampi(digits[3]+dir,0,12)
+		if n!=digits[3]:
+			_store()
+			digits[3] = n
+			audio_cue = "bolt" if n==12 else "switch"
+		return
+	if i<3:
+		if i+1 in digits.slice(0,3):
+			return
+		from = -1 if i==from else i
+		return
+	if from<0 or from+1!=solution[i-3]:
+		audio_cue = "rattle"
+		note = "mismatch"
+		return
+	_store()
+	digits[i-3] = from+1
+	audio_cue = "reload"
+	from = -1
 
 func press(i: int,dir := 1) -> void:
 	if i<0 or i>=w*h:
@@ -299,18 +393,24 @@ func press(i: int,dir := 1) -> void:
 	note = ""
 	audio_cue = "switch"
 	match mode:
+		Mode.ABACUS:
+			set_beads(i,int(digits[i])+dir)
+		Mode.PUMP:
+			_pump(i)
+		Mode.WINCH:
+			_mount(i,dir)
 		Mode.DIAL,Mode.TUNER,Mode.GEAR:
 			_store()
 			digits[i] = posmod(int(digits[i])+dir,limit[i])
 			if mode==Mode.GEAR and i+1<digits.size():
 				var ratio := 2 if id=="generator" else (-1 if id=="well" else 1)
 				digits[i+1] = posmod(int(digits[i+1])+dir*ratio,limit[i+1])
-		Mode.ORDER,Mode.POUR:
+		Mode.ORDER,Mode.SAMPLES,Mode.POUR:
 			if from<0:
 				from = i
 				return
 			if from!=i:
-				if mode==Mode.ORDER:
+				if mode in [Mode.ORDER,Mode.SAMPLES]:
 					_store()
 					var value: int = digits[i]
 					digits[i] = digits[from]
@@ -407,6 +507,8 @@ func token(index: int) -> String:
 		return str(digits[index])+" L"
 	if mode==Mode.AUDIO:
 		return ["Sino","Pássaro","Chuva","Trem"][index] if GameOptions.values.pt else ["Bell","Bird","Rain","Train"][index]
+	if mode==Mode.SAMPLES:
+		return labels[digits[index]]+" mm"
 	if mode==Mode.ORDER:
 		return ["Lucas","Clara","Helena","Henrique"][digits[index]]
 	if id=="radio" and index==0:
@@ -414,6 +516,8 @@ func token(index: int) -> String:
 	return str(digits[index])
 
 func guide() -> String:
+	if mode==Mode.WINCH and assembled():
+		return GameOptions.text("Take up the slack. Drag the handle clockwise for one full turn, or select the drum and press E for each notch.","Retire a folga da corda. Arraste a manopla uma volta no sentido horário ou selecione o tambor e aperte E a cada entalhe.")
 	if ledger:
 		return ledger.guide(help)
 	if picture:
@@ -431,11 +535,15 @@ func guide() -> String:
 	return CaseFile.choose(INSTRUCTIONS[id])
 
 const INSTRUCTIONS := {
+	"rig":["Fit the three parts from Helena’s note. Drag a piece to its matching socket or select the two in turn.","Encaixe as três peças do bilhete de Helena. Arraste cada uma até o encaixe correspondente ou selecione as duas em sequência."],
+	"prime":["Pump the lever down and up. Close the handwheel when the needle reaches the green band. The safety valve releases excess pressure.","Baixe e levante a alavanca. Feche o registro quando a agulha entrar na faixa verde. A válvula de segurança alivia o excesso."],
+	"measure":["Drag the collector tubes into order, from least rain to most. The brass scale shows millimetres.","Arraste os tubos do menor para o maior volume de chuva. A escala de latão indica os milímetros."],
+	"abacus":["Slide each row of beads to show the result of the sum. The beads on the left count.","Arraste as contas de cada fileira até obter o resultado da operação. Conte as bolinhas à esquerda."],
 	"radio":["The envelope in the trunk mentions a frequency and a gain mark. Tune in, then lock the signal.","O envelope no porta-malas menciona uma frequência e uma marca de ganho. Sintonize e fixe o sinal."],
 	"chapel":["Recreate Clara’s four remembered sounds in order. You can play the old tape again.","Repita na ordem os quatro sons que Clara guardou. Você pode ouvir de novo a fita antiga."],
 	"wash":["Rotate the elbows. Get water from the left inlet to the low right drain through every pipe.","Gire os cotovelos. Leve a água da entrada esquerda até a saída à direita, embaixo, usando todos os canos."],
 	"stop":["The bus passed at 06:10, then every 150 minutes. Enter the next to last departure before service ended at 18:40.","O ônibus passava às 06h10 e depois a cada 150 minutos. Digite o penúltimo horário antes do fim do serviço às 18h40."],
-	"gate":["The new lock takes three numbers. Each envelope had a stamp. Follow the postman’s route.","O cadeado novo aceita três números. Cada envelope tinha um carimbo. Siga a rota do carteiro."],
+	"gate":["Turn the combination wheels. Antônio wrote three words on the last page of his ledger.","Gire os discos do cadeado. Antônio escreveu os números na última página do diário da guarita."],
 	"east":["Recover the three readings from the school. Turning a wheel also advances the next one.","Recupere as três leituras da escola. Girar um disco também avança o seguinte."],
 	"north":["Turn on every lamp. A tap changes that lamp and its immediate neighbours above, below and to either side.","Acenda todas as lâmpadas. Cada toque inverte o estado da lâmpada e das vizinhas na horizontal e na vertical."],
 	"west":["Use every segment to lead pressure through the entire pump line. No pipe can be left open.","Use todos os segmentos para levar a pressão por toda a linha da bomba. Não deixe uma ponta aberta."],
@@ -451,11 +559,15 @@ const INSTRUCTIONS := {
 	"tv":["The reel in the study has four settings for this old VHS deck. Bring the image into focus.","O rolo do escritório contém quatro ajustes para esse aparelho de VHS. Estabilize a imagem."],
 }
 const HINTS := {
+	"rig":["The round support at the top is for the pulley. Wind the cord on its drum.","O suporte redondo no alto recebe a roldana. A corda se enrola no tambor."],
+	"prime":["Pushing down adds two divisions. Lifting adds one more. Five divisions seal the pipe.","Baixar soma duas divisões. Subir acrescenta uma. O cano veda com cinco divisões."],
+	"measure":["The first tube holds 16 mm. The tube with 42 mm stays in the middle.","A primeira amostra tem 16 mm. A de 42 mm fica no centro."],
+	"abacus":["Read the signs carefully. Add in the top row, subtract in the middle and multiply in the last.","Leia os sinais. Some na primeira linha, subtraia na segunda e multiplique na última."],
 	"radio":["The first two wheels are the whole frequency and its decimal. Start at 93 MHz. The third is the sixth mark.","O primeiro disco é a frequência inteira. O segundo é o decimal. Comece em 93 MHz. O terceiro é a sexta marca."],
 	"chapel":["Start with the bell and the bird. Rain is before the train.","Comece com o sino e o passarinho. A chuva vem antes do trem."],
 	"wash":["Follow a snake across the grid. The first row has water flowing all the way to the right.","Faça um caminho em zigue-zague. Na primeira linha a água vai toda para a direita."],
 	"stop":["Count back 2 hours and 30 minutes from the last departure.","Volte duas horas e trinta minutos a partir do último horário."],
-	"gate":["Read the three receipts in this order. Bus, chapel, washhouse.","Leia os três canhotos nesta ordem. Ponto, capela, lavanderia."],
+	"gate":["His message to Helena says four, seven, two. Read from left to right.","Na mensagem a Helena, ele escreveu quatro, sete, dois. Leia da esquerda para a direita."],
 	"east":["Start on the left. The sum is 4 and the difference is 7. Leave the multiplication until last.","Comece à esquerda. A soma dá 4 e a diferença dá 7. Deixe a multiplicação por último."],
 	"north":["Start at the top corners. A second press undoes a first press. The order of presses is irrelevant.","Comece nos cantos superiores. Apertar duas vezes anula a mudança. A ordem dos toques não importa."],
 	"west":["Go down to the bottom of the first column, then all the way up the second. Snake through the remainder.","Desça a primeira coluna inteira. Suba toda a segunda. Faça um zigue-zague no restante."],
@@ -471,11 +583,15 @@ const HINTS := {
 	"tv":["Channel, horizontal, vertical, then tracking. The first is seven and the last is four.","Canal, horizontal, vertical e rastreio. O primeiro é sete e o último é quatro."],
 }
 const ANSWERS := {
+	"rig":["Pulley at the top, cord on the left, crank on the right. Then rotate the drum.","Roldana em cima, corda à esquerda, manivela à direita. Depois gire o tambor."],
+	"prime":["Reset. Down, up, down. Close the handwheel on the right.","Reinicie. Baixe, levante e baixe. Feche o registro à direita."],
+	"measure":["The readings run 16, 27, 42, 57 and 73 mm.","As medidas são 16, 27, 42, 57 e 73 mm."],
+	"abacus":["Set 4, 7 and 8 beads on the left, from the top down.","De cima para baixo, deixe 4, 7 e 8 contas à esquerda."],
 	"radio":["Tune to 93.7 MHz with the RF gain on 6.","Ajuste em 93,7 MHz e ganho RF em 6."],
 	"chapel":["Bell, bird, rain, train. Confirm after the fourth sound.","Sino, pássaro, chuva e trem. Confirme após o quarto som."],
 	"wash":["All pipes connected. Confirm the line.","Encaixes completos. Confirme a ligação."],
 	"stop":["The second to last bus was at 16:10. Enter 1, 6, 1, 0.","O penúltimo ônibus saiu às 16h10. Digite 1, 6, 1, 0."],
-	"gate":["The three stamps read 4, 7 and 2.","Os carimbos são 4, 7 e 2."],
+	"gate":["Set the lock to 4, 7, 2.","Ajuste o cadeado em 4, 7, 2."],
 	"east":["Set 4, then 7, then 8. Fix the wheels in order, starting at the left.","Acerte 4, depois 7, depois 8. Gire na ordem, da esquerda para a direita."],
 	"north":["Reset. Count 1 to 9 by rows. Tap 1, 3, 4, 6, 8 and 9 once.","Reinicie. Conte de 1 a 9 por linhas. Toque uma vez em 1, 3, 4, 6, 8 e 9."],
 	"west":["The entire west line is sealed. Confirm.","A linha oeste está fechada. Confirme."],

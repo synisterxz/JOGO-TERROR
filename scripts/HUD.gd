@@ -30,7 +30,10 @@ func setup(lucas: LucasController, sound: EstateAudio, state: ActState) -> void:
 	case = state
 	_automated = _automated or ActState.practice
 	overlay.player = player
+	if overlay.case and overlay.case.item_found.is_connected(overlay.receive):
+		overlay.case.item_found.disconnect(overlay.receive)
 	overlay.case = state
+	state.item_found.connect(overlay.receive)
 	desk.bind(state,player,sound)
 	if not _automated:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -66,8 +69,12 @@ func _input(event: InputEvent) -> void:
 			book.back()
 		else:
 			open("pause")
+	elif event.is_action_pressed("remind") and not book.visible and player.enabled:
+		overlay.objective(7.)
 	elif event.is_action_pressed("journal") and not book.visible and player.enabled:
 		open("journal")
+	elif event.is_action_pressed("inventory") and not book.visible and player.enabled:
+		open("bag")
 	elif event.is_action_pressed("map") and not book.visible and player.enabled:
 		open("map")
 	else:
@@ -93,7 +100,7 @@ func open(page: String, id := "") -> void:
 	else:
 		if page=="ending":
 			book.chapter_times = case.chapters()
-			book.summary = "%s    •    %02d / 14   "%[case.time_label(),case.restored.size()]+GameOptions.text("REELS RESTORED","FITAS RESTAURADAS")
+			book.summary = "%s    •    %02d / 14   "%[case.time_label(),case.found_count()]+GameOptions.text("FIELD FINDS","ACHADOS DO SÍTIO")
 		book.open(page)
 		if page=="pause":
 			checkpoint.emit()

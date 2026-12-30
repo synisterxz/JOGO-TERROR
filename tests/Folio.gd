@@ -134,7 +134,10 @@ func _maps() -> void:
 	actor.position = Vector3(-4.35,1.56,-1.82)
 	hud.open("map")
 	await present("terreo")
-	check(panel._from_map and panel.target()==ActState.ROOM_TARGETS.album,"room objective")
+	check(panel._from_map and panel.target()==ActState.ROOM_TARGETS.helena,"room objective")
+	state.mark("helena")
+	panel.refresh(state,actor,"",desk.hot)
+	check(state.goal()=="chapel" and panel.target()==ActState.ROOM_TARGETS.exit_house,"lead through front door")
 	key(KEY_PLUS)
 	key(KEY_PLUS)
 	key(KEY_C)
@@ -285,4 +288,3 @@ func _letters() -> void:
 	GameOptions.values.pt = true
 	hud.open("bag")
 	await present("inventario")
-

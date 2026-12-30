@@ -24,9 +24,14 @@ static func trace(a:Vector2,b:Vector2,gate_open:bool) -> PackedVector2Array:
 	if not _ways:
 		_ways = AStar2D.new()
 		var ids := {}
-		for trail in _routes:
+		for route_index in _routes.size():
 			var prev := -1
-			for pt in trail:
+			for pt in _routes[route_index]:
+				# The paved road is visible beneath the fallen tree, but
+				# walking routes must use the open west shoulder instead.
+				if route_index==0 and pt.y>113.01 and pt.y<135.99:
+					prev = -1
+					continue
 				# Coincident control points denote junctions, never join a
 				# neighbouring path on the other side of the fence.
 				var key := Vector2i((pt*100.).round())
@@ -37,6 +42,8 @@ static func trace(a:Vector2,b:Vector2,gate_open:bool) -> PackedVector2Array:
 				if prev>=0 and prev!=idx:
 					_ways.connect_points(prev,idx)
 				prev = idx
+		_ways.connect_points(ids[Vector2i(-400,8400)],ids[Vector2i(-300,8100)])
+		_ways.connect_points(ids[Vector2i(600,13600)],ids[Vector2i(400,13000)])
 		# These broad paths meet on the road mesh but their survey points
 		# are one metre apart, near the gate and below the porch.
 		_ways.connect_points(ids[Vector2i(-100,5100)],ids[Vector2i(-100,5200)])
@@ -60,18 +67,24 @@ static func trace(a:Vector2,b:Vector2,gate_open:bool) -> PackedVector2Array:
 static func _nearest_on_same_side(q:Vector2) -> int:
 	var best := _ways.get_closest_point(q)
 	var side := q.y-MAP.GATE.y
-	if side*(_ways.get_point_position(best).y-MAP.GATE.y)>=0.:
+	if side*(_ways.get_point_position(best).y-MAP.GATE.y)>=0. and not _crosses_log(q,_ways.get_point_position(best)):
 		return best
 	var distance := INF
 	for candidate in _ways.get_point_ids():
 		var p := _ways.get_point_position(candidate)
-		if side*(p.y-MAP.GATE.y)<0.:
+		if side*(p.y-MAP.GATE.y)<0. or _crosses_log(q,p):
 			continue
 		var d := q.distance_squared_to(p)
 		if d<distance:
 			distance = d
 			best = candidate
 	return best
+
+static func _crosses_log(a:Vector2,b:Vector2) -> bool:
+	if (a.y-124.86)*(b.y-124.86)>=0.:
+		return false
+	var x := lerpf(a.x,b.x,(124.86-a.y)/(b.y-a.y))
+	return x> -3.09 and x<16.5
 
 static func forest() -> Array[Vector3]:
 	if not _trees.is_empty():
@@ -175,4 +188,3 @@ static func landscape(c:CanvasItem,origin:Vector2,ratio:Vector2,detail:=1.) -> v
 		var t := gate+Vector2(9*signf(v.x-gate.x)*detail,0)
 		c.draw_line(v,t,Color("763928a8"),1.43*detail,true)
 		c.draw_dashed_line(v+Vector2(0,3),t+Vector2(0,3),Color("7639288b"),1.15*detail,5.*detail)
-

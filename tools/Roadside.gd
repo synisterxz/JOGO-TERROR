@@ -12,6 +12,7 @@ func bake() -> void:
 	garage()
 	grid()
 	landmarks()
+	wayside()
 	finish("res://scenes/Roadside.tscn")
 
 func wheel(p: Vector3,size: float,side: float) -> void:
@@ -122,30 +123,55 @@ func arrival() -> void:
 	hit("radio",Vector3(0,.885,-.42),Vector3(2.25,1.39,2.34),3.)
 	hit("trunk",Vector3(0,.818,2.07),Vector3(1.97,.95,.98))
 	group("Fallen",Vector3(4.7,0,124.86))
-	var a := Vector3(-6.98,.757,.579)
-	var b := Vector3(6.67,.445,-.137)
-	tube(11,a,b,.77,.35,W,14)
-	tube(0,a-R*.007,a-R*.023,.616,-1,W,14)
-	tube(11,b,b+R*5.3+U*.72,.37,.08)
-	solid(U*.712,Vector3(14.,1.496,1.297))
-	for i in 26:
-		var u := R.rotated(F,i*2.4)
-		tube(33,a,a+u*rand(1.,2.46)+F*rand(-1.,1.),rand(.18,.32),.037,W,6)
-		var v := a.lerp(b,rand(.26,1.1))
-		var q := v+Vector3(rand(.75,2.77),rand(.38,2.48),rand(-2.91,2.91))
-		tube(11,v,q,.107,.038,W,6)
-		var tip := q+Vector3(.833,.51,rand(-.84,.86))
-		tube(33,q,tip,.04,.007,W,5)
-		face(35,tip,R.rotated(U,rand(.1,2.6))*1.748,U*1.356,W,0.)
+	# The old tree took the wire with it. Keep the left shoulder walkable.
+	var a := Vector3(-6.79,.722,.32)
+	var b := Vector3(6.67,.402,-.16)
+	tube(11,a,b,.773,.359,W,16)
+	tube(0,a-R*.006,a-R*.026,.644,-1,W,16)
+	tube(11,b-R*.115,b+R*4.9-U*.274,.375,.102,W,9)
+	solid(Vector3(-.06,.674,.08),Vector3(13.72,1.427,1.37))
+	solid(Vector3(8.97,.302,-.16),Vector3(4.57,.703,.623))
+	var debris := RandomNumberGenerator.new()
+	debris.seed = 51103
+	orb(10,a+R*.401-U*.559,Vector3(.93,.702,1.201),Color("655039"),11,6)
+	for i in 8:
+		var v := R.rotated(F,i*TAU/8.)*.727+F*(.832 if i%2 else -.779)
+		var fork := a+R*.356+v
+		var tip := fork+v*.391+R*debris.randf_range(-.39,.54)
+		if i==1 or i==2:
+			tip.x += .482
+			tip.y -= .231
+		else:
+			tip.y = -.188
+		tube(11,a+R*.477,fork,.196,.112,W,7)
+		tube(11,fork-v*.046,tip,.129,.037,W,6)
+	for i in 9:
+		var t := .41+i*.069
+		var v := a.lerp(b,t)
+		var side := -1. if i%2==0 else 1.
+		var q := v+Vector3(.62,debris.randf_range(.26,.85),side*debris.randf_range(.49,.99))
+		var tip := q+Vector3(debris.randf_range(.63,1.22),debris.randf_range(.19,.86),side*.516)
+		tube(11,v,q,.166,.079,W,7)
+		tube(11,q-(q-v)*.08,tip,.091,.026,W,6)
+		if i%3==0:
+			tube(1,tip,tip+(tip-q)*.045,.026,.018,W,5)
+			continue
+		var leaf_axis := (tip-q)*1.32
+		var width := leaf_axis.cross(U).normalized()*1.38
+		face(34,q+leaf_axis*.46,width,leaf_axis,Color("cbb589"),0.)
+		var fork := q.lerp(tip,.29)
+		var end := fork+Vector3(.499,.76,-side*.41)
+		tube(11,fork,end,.048,.011,W,5)
+		face(35,fork+(end-fork)*.67,-width*.923,(end-fork)*1.46,Color("bfc5a8"),0.)
 	hit("tree",Vector3(0,.881,.68),Vector3(12.,1.427,1.038))
 	group("RouteSigns")
 	road_sign("SANTA MÔNICA",Vector3(-.18,0,129.18),2.7,.27)
-	road_sign("BOSQUE SUL",Vector3(1.2,0,107.),2.2,-.3)
+	road_sign("BOSQUE SUL",Vector3(2.84,0,117.2),2.2,-.3)
 	road_sign("GUARITA",Vector3(-6.08,0.,83.59),1.86,.24)
 	road_sign("GALPÃO   •   L",Vector3(2.,0.,52.4),2.36,-.26)
-	road_sign("POÇO   •   O",Vector3(-5.,0.,51.5),2.15,.34)
+	road_sign("POÇO   •   O",Vector3(-6.,0.,54.5),2.15,.34)
 	road_sign("ENTRADA",Vector3(-5.2,0.,60.43),2.12,PI)
-	for i in 5:
+	for i in 6:
 		var p := Vector3(10.3,0,134.-16*i)
 		var q := p-F*16.
 		var h := 1.65 if i==1 else 5.36
@@ -156,7 +182,10 @@ func arrival() -> void:
 		for s: float in [-1.,0.,1.]:
 			var cable := p+U*h+R*s
 			drum(42,cable,.079,.115,W,10)
-			chain(cable,q+R*s+U*y,1.98 if i==0 or i==1 else 1.17,18,.016)
+			if i<5:
+				chain(cable,q+R*s+U*y,1.89 if i==0 or i==1 else 1.17,18,.016)
+			if i==5:
+				chain(cable,Vector3(2.81+s*.18,4.97,54.3),.96,18,.016)
 	mist("RainAndLight",Vector3(5,.48,129),Vector3(14,2.59,16),.035)
 
 func guardhouse() -> void:
@@ -218,7 +247,14 @@ func postal_box(id: String,p: Vector3, number: String) -> void:
 	box(23,Vector3(0,1.373,.275),Vector3(.43,.044,.031))
 	text(number,Vector3(0,1.194,.281),.082,CREAM)
 	knob(Vector3(.189,1.104,.301))
-	hit(id,Vector3(0,1.236,.171),Vector3(.92,1.19,.687))
+	# The mechanic's three courier lockers have a small tray on the right.
+	box(2,Vector3(.434,1.022,.034),Vector3(.554,.044,.431))
+	beam(18,Vector3(.294,.949,.053),Vector3(.613,1.005,.053),.047,.049)
+	box(19,Vector3(.555,1.053,.247),Vector3(.319,.037,.025))
+	push(Vector3(.533,1.045,.067),.19)
+	find_mesh(id)
+	pop()
+	hit(id,Vector3(.11,1.236,.171),Vector3(1.278,1.19,.687))
 	drum(20,U*1.744,.113,.167,W,12,.064)
 	bulb("Locator",Vector3(.21,1.97,.441),Color("eb994b"),.96,4.5)
 	pop()
@@ -395,7 +431,10 @@ func garage() -> void:
 	tube(70,Vector3(.408,.696,.583),Vector3(.408,.696,.597),.029)
 	bulb("LED",Vector3(.408,.723,.674),Color("7ee07d"),.61,1.11)
 	group("OverheadLights")
-	for x in [Vector3(-2.464,0,46.5),Vector3(3.47,0,54.3),Vector3(-5.579,0,59.9),Vector3(84.396,0,10.65)]:
+	box(2,Vector3(2.81,4.823,54.3),Vector3(.694,.112,.134))
+	for i in range(-1,2):
+		drum(42,Vector3(2.81+i*.18,4.928,54.3),.057,.132,W,10,.042)
+	for x in [Vector3(-5.739,0,46.5),Vector3(2.81,0,54.3),Vector3(-5.579,0,59.9),Vector3(84.396,0,10.65)]:
 		tube(2,x,x+U*5.24,.13,.09)
 		solid(x+U*2.54,Vector3(.205,5.17,.205))
 		var top: Vector3 = x+U*4.82+R*(1.31 if x.x<0 else -1.31)
@@ -442,7 +481,9 @@ func archive(id: String, p: Vector3, title: String, index: int) -> void:
 	crate(O,.756,0.)
 	box(7,Vector3(0,.459,.384),Vector3(.419,.142,.019))
 	text("SM    /    %02d"%index,Vector3(0,.46,.397),.068,CREAM)
-	cassette(Vector3(.16,.662,.218),-.19)
+	push(Vector3(.097,.657,.106),-.19)
+	find_mesh(id)
+	pop()
 	papers(Vector3(-.117,.664,.097),4,.126)
 	box(17,Vector3(.014,1.097,-.299),Vector3(.071,.914,.087))
 	road_sign(title,Vector3(0,1.337,-.297),1.73,0.,false)
@@ -638,3 +679,200 @@ func landmarks() -> void:
 	for i in 12:
 		drum(36,Vector3(rand(-.57,.57),.914,rand(.217,.627)),.037,rand(.146,.294))
 	archive("cross",Vector3(-1.16,0,1.322),"PROMESSA",14)
+
+
+# A separate surface for each recoverable prop. Keep the parent cabinet,
+# its collision and its journal target intact after the player takes it.
+func find_mesh(id: String) -> void:
+	var wall := batches
+	batches = {}
+	keepsake(id)
+	var model := mesh_from_batches()
+	batches = wall
+	save_res(model,"Find_"+id)
+	var node := MeshInstance3D.new()
+	node.name = "Find_"+id
+	node.mesh = model
+	node.layers = 9
+	node.set_meta("find",id)
+	add(node)
+
+# Distinct keepsakes occupy the lit staging area. Reel restoration is available
+# in Lucas's journal. A cassette no longer replaces every physical finding.
+func keepsake(id: String) -> void:
+	var amber := Color("edc38b")
+	match id:
+		"chapel":
+			for i in 5:
+				ring(26,U*(.016+i*.027),.117,.015,amber,16)
+			for s:float in [-1.,1.]:
+				beam(37,U*.01+R*s*.12,U*.157+R*s*.12,.044,.036)
+			tube(26,U*.139+F*.112,F*.162+U*.054,.016,-1.,amber)
+			orb(19,F*.162+U*.033,Vector3(.027,.032,.025),W,9,5)
+		"wash":
+			drum(19,U*.049,.128,.089,W,22)
+			for s:float in [.014,.084]:
+				drum(20,U*s,.146,.023,W,24)
+			drum(18,U*.102,.111,.016,W,20)
+			for i in 6:
+				var q := R.rotated(U,i*PI/3.)
+				beam(20,U*.118,U*.118+q*.131,.027,.017)
+				drum(17,U*.103+q*.126,.009,.012,W,8)
+			drum(19,U*.119,.043,.042,W,12)
+			drum(23,U*.142,.021,.005,W,12)
+		"stop":
+			var x := Vector3(-.083,.03,.116)
+			var y := Vector3(.051,.03,-.058)
+			beam(18,x,y,.058,.047)
+			drum(17,x,.065,.059,W,8)
+			drum(20,x+U*.036,.041,.021,W,8)
+			box(23,x+U*.048,Vector3(.036,.008,.036))
+			drum(19,y+U*.074,.026,.191,W,10)
+			tube(1,y+U*.172-R*.04,y+U*.172+R*.101,.042)
+			tube(19,y+U*.172+R*.092,y+U*.172+R*.106,.043)
+		"rain":
+			box(18,U*.021,Vector3(.303,.043,.153))
+			for i in 4:
+				var q := R*(i-1.5)*.072
+				box(19,q+U*.103,Vector3(.046,.134,.017),Color("ffb895"))
+				drum(20,q+U*.052+F*.04,.019,.022,W,9)
+				tube(17,q+U*.136,q+U*.136+F*.021,.009)
+		"pump":
+			tube(18,O,U*.136,.045,.027)
+			ring(7,U*.161,.126,.018,W,12)
+			for i in 3:
+				tube(7,U*.151,U*.156+R.rotated(U,i*TAU/3.)*.131,.016)
+		"school":
+			box(1,U*.057,Vector3(.38,.114,.081))
+			box(19,U*.059+F*.042,Vector3(.366,.101,.007))
+			for i in 19:
+				var h := .068 if i%3==0 else .038
+				box(23,Vector3(-.171+i*.019,.103-h*.5,.047),Vector3(.003,h,.003))
+			for s:float in [-1.,1.]:
+				tube(20,R*.171*s+U*.029+F*.043,R*.171*s+U*.029+F*.052,.009)
+		"station":
+			box(36,U*.016,Vector3(.27,.028,.129),amber)
+			for i in 5:
+				drum(23,U*.031+R*(i-2)*.041,.007,.003)
+			tube(18,Vector3(-.109,.066,.069),Vector3(.109,.054,-.005),.016)
+			tube(19,Vector3(-.109,.066,.069),Vector3(.113,.112,-.005),.016)
+		"camp":
+			drum(23,U*.024,.091,.048)
+			drum(74,U*.139,.067,.19)
+			drum(19,U*.251,.109,.064,amber,14,.048)
+			for s:float in [-1.,1.]:
+				tube(17,R*.076*s+U*.063,R*.076*s+U*.228,.009)
+			orb(68,U*.124,Vector3(.023,.041,.023),amber)
+		"glass":
+			drum(15,U*.074,.083,.148,amber,11,.103)
+			drum(29,U*.149,.097,.014)
+			for i in 4:
+				var h := U*(.29+.056*sin(i*1.13))
+				face(32,U*.14+h*.5,R.rotated(U,i*.814)*.39,h,W,0.)
+		"bridge":
+			for i in 4:
+				ring(26,U*(.018+i*.026),.107,.017,amber,12)
+			tube(26,F*.117+U*.076,F*.117+R*.16+U*.028,.013)
+		"hive":
+			drum(74,U*.113,.083,.226)
+			drum(19,U*.092,.078,.175,amber)
+			drum(28,U*.226,.089,.028)
+			box(36,F*.083+U*.107,Vector3(.115,.066,.003),CREAM)
+		"wreck":
+			beam(48,-R*.129+U*.026,R*.115+U*.026,.029,.021)
+			for s:float in [-1.,1.]:
+				ring(48,R*s*.129+U*.021,.039,.012,W,8)
+		"beacon":
+			box(18,U*.084,Vector3(.231,.167,.091))
+			tube(48,Vector3(-.076,.136,0),Vector3(-.137,.428,0),.006)
+			for i in 4:
+				box(23,Vector3(-.046,.054+i*.022,.046),Vector3(.097,.009,.008))
+			tube(20,Vector3(.065,.103,.043),Vector3(.065,.103,.067),.033)
+		"pier":
+			drum(19,U*.041,.111,.08)
+			drum(36,U*.083,.099,.008)
+			tube(7,U*.093-F*.074,U*.093+F*.074,.013,.004)
+			ring(20,U*.048-F*.142,.032,.008)
+		"mill":
+			ring(20,U*.03,.094,.031,W,12)
+			for i in 8:
+				var v := R.rotated(U,i*PI/4)
+				beam(19,U*.034,U*.034+v*.144,.056,.039)
+		"kiln":
+			drum(42,U*.105,.135,.206,CREAM,18,.119)
+			ring(42,U*.203,.128,.017)
+			drum(10,U*.207,.111,.007)
+			drum(42,U*.044,.142,.042)
+		"cross":
+			for i in 17:
+				var a := R.rotated(U,i*TAU/17.)*.108+U*.018
+				orb(1 if i%4 else 19,a,Vector3(.018,.016,.021),W,7,4)
+			box(19,F*.128+U*.017,Vector3(.023,.017,.119))
+			box(19,F*.157+U*.017,Vector3(.078,.017,.023))
+
+func route_board(p: Vector3,yaw: float,arrows: Array) -> void:
+	push(p,yaw)
+	tube(2,-U*.23,U*2.14,.093,.077,W,8)
+	solid(U*.98,Vector3(.18,2.16,.17))
+	drum(28,U*2.168,.111,.109,W,8,.031)
+	for i in arrows.size():
+		var side: float = arrows[i][0]
+		var q := Vector3(.27*side,1.88-i*.407,.123)
+		var head := q+R*side*.939
+		var paint: Color = [Color("4a6a68"),Color("864539"),Color("9c7649")][i]
+		box(2,q,Vector3(1.932,.363,.069))
+		box(73,q+F*.038,Vector3(1.92,.339,.009),paint)
+		# Arrowhead, reflective edging and two brass bolts.
+		for s:float in [-1.,1.]:
+			beam(36,q+F*.044+U*s*.144-R*.916,q+F*.044+U*s*.144+R*.916,.009,.005,CREAM)
+			beam(36,head+F*.046-R*side*.184+U*s*.091,head+F*.046-R*side*.063,.024,.013,CREAM)
+			tube(19,q+R*s*.9+F*.042,q+R*s*.9+F*.056,.012)
+		text(arrows[i][1],q+F*.052-R*side*.076,.161,CREAM,0.,0.,DISPLAY)
+	tube(19,F*.077+U*.806,F*.104+U*.806,.087)
+	tube(36,F*.106+U*.806,F*.109+U*.806,.055,-1,CREAM)
+	pop()
+
+func wayside() -> void:
+	group("Crossroads")
+	# On the way back from the house Lucas faces south, so west is on his right.
+	route_board(Vector3(1.68,0,78.1),PI,[[1.,"CAPELA"],[-1.,"PONTO  7"],[-1.,"LAVANDERIA"]])
+	route_board(Vector3(-.03,0,106.4),.21,[[-1.,"GUARITA"],[-1.,"CASA"]])
+	route_board(Vector3(-8.29,.84,4.61),PI-.26,[[1.,"POÇO"],[-1.,"GALPÃO"],[-1.,"PORTÃO"]])
+	route_board(Vector3(77.27,0,12.34),.32,[[1.,"ESCOLA"],[1.,"LINHA  L"],[-1.,"CASA"]])
+	route_board(Vector3(-25.5,0,45.67),-.37,[[-1.,"BOMBA"],[1.,"CASA"]])
+	route_board(Vector3(20.83,3.8,-113.26),-.14,[[1.,"ESCOLA"],[-1.,"PLATAFORMA"],[-1.,"CHUVA"]])
+	route_board(Vector3(-121.74,-1.7,-23.72),-.18,[[1.,"ESTUFA"],[1.,"BOMBA"]])
+	# Children's swing. The crossbar, eyes, two ropes and seat are one rigid assembly.
+	group("Swing",Vector3(5.8,0,14.12),-.36)
+	for side: float in [-1.,1.]:
+		var q := R*side*1.51
+		for dir: float in [-1.,1.]:
+			tube(2,q+F*dir*.855-U*.14,q+U*3.27,.112,.089,W,9)
+			solid(q+U*.85+F*dir*.57,Vector3(.153,1.73,.224))
+		beam(1,q+U*1.476+F*.558,q+U*1.476-F*.558,.089,.102)
+		var eye := U*3.119+R*side*.487
+		ring(18,eye,.128,.024,W,10,false)
+		tube(26,eye,Vector3(side*.487,.64+side*.064,.083),.022)
+		orb(26,Vector3(side*.487,.626+side*.064,.083),Vector3(.048,.04,.048))
+	tube(2,Vector3(-1.73,3.169,0),Vector3(1.73,3.169,0),.125)
+	push(Vector3(0,.621,.082),0.,.035,.132)
+	block(7,O,Vector3(1.199,.098,.389))
+	box(36,U*.051,Vector3(.074,.006,.233),CREAM)
+	pop()
+	group("WaysideLamps")
+	# Storm lanterns stay warm before the mains are restored.
+	for p in [Vector3(-6.52,0,112.98),Vector3(1.34,0,66.71),Vector3(.49,0,38.94),Vector3(-.31,0,15.01),
+			Vector3(-18.77,0,42.31),Vector3(78.13,0,10.73)]:
+		push(p)
+		solid(U*.724,Vector3(.181,1.55,.18))
+		box(2,U*.447,Vector3(.139,1.113,.132))
+		box(18,U*1.025,Vector3(.286,.094,.277))
+		drum(19,U*1.127,.124,.132,W,10,.082)
+		drum(74,U*1.329,.096,.304)
+		orb(68,U*1.273,Vector3(.036,.069,.036))
+		for i in 4:
+			var r := R.rotated(U,i*T)*.1
+			tube(18,r+U*1.13,r+U*1.49,.013)
+		drum(18,U*1.514,.166,.127,W,9,.062)
+		bulb("Wick",F*.102+U*1.329,Color("ffb25b"),1.68,5.69)
+		pop()

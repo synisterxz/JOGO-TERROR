@@ -14,7 +14,7 @@ const TABLES := {
 		],
 		"answer":[3,2,0,3,2,0,1,1],
 		"clue":["The three stamped stops came before the return to the lodge. The tickets go to the bus stop, the first visit. The chapel follows it. Payment was collected last. The dress never went to the chapel.","As três entregas com carimbo vieram antes da volta à guarita. As passagens vão para o ponto, a primeira parada. A capela vem em seguida. O pagamento ficou por último. O vestido não passou pela capela."],
-		"hint":["Put the dress on the washhouse row. The lodge is last and has no stamp. Only the first three numbers open the gate.","O vestido fica na linha da lavanderia. A guarita é a última e não tem carimbo. Só os três primeiros números abrem o portão."]
+		"hint":["Put the dress on the washhouse row. The lodge is last and has no stamp. The fourth envelope holds a key.","O vestido fica na linha da lavanderia. A guarita é a última e não tem carimbo. O quarto envelope guarda uma chave."]
 	},
 	"survey":{
 		"heading":[["CIRCUIT","CIRCUITO"],["CURRENT","CORRENTE"]],
@@ -76,4 +76,3 @@ func guide(level: int) -> String:
 			rows.append(str(table.rows[i])+"    "+label(table.answer[i*2],0)+"   •   "+label(table.answer[i*2+1],1))
 		return "\n".join(rows)
 	return CaseFile.choose(table.hint if level==1 else table.clue)
-

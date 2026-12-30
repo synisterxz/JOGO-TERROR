@@ -1,10 +1,11 @@
 class_name PocketAtlas
 extends Control
 ## A clipped movable drawing, not a scaled screenshot. The pointer, map
-## render and reel hot spots all use the same world-to-page conversion.
+## render and item hot spots all use the same world-to-page conversion.
 const R := preload("res://scripts/RelicArt.gd")
 const L := preload("res://scripts/Letterpress.gd")
 const GEO := preload("res://scripts/Survey.gd")
+const Kit := preload("res://scripts/FieldKit.gd")
 const PLAN := preload("res://scripts/GroundPlan.gd")
 const AREA := Rect2(53,160,934,640)
 const FIT := Vector2(467,320)
@@ -111,8 +112,8 @@ func needle_hit(local:Vector2,point:Vector2) -> bool:
 
 func focus_lead(state:ActState) -> void:
 	# While the whole site fits, leave it in place. When magnified, show
-	# where a newly selected tape actually is, even across the estate.
-	if step==0 or state.has("inside"):
+	# where a newly selected object actually is, even across the estate.
+	if step==0 or state.indoors():
 		return
 	var marker := state.marker()
 	if marker in SitePlan.PLACES:
@@ -138,6 +139,12 @@ func toggle_trail() -> void:
 	_paint = ""
 	queue_redraw()
 
+func trail_length() -> float:
+	var d := 0.
+	for i in range(1,_trail.size()):
+		d += _trail[i-1].distance_to(_trail[i])
+	return d
+
 func target() -> Vector2:
 	if _from_map:
 		return ActState.ROOM_TARGETS.get(_goal,_position)
@@ -147,13 +154,18 @@ func refresh(state:ActState,actor:LucasController,hover:String,buttons:Dictionar
 	_state = state
 	_actor = actor
 	_goal = state.marker()
-	_from_map = state.has("inside")
+	_from_map = state.indoors()
 	_hover = hover.trim_prefix("track_") if hover.begins_with("track_") else ""
+	if hover.begins_with("part_"):
+		_hover = hover.trim_prefix("part_")
 	_direction = GEO.ground(-actor.global_basis.z).normalized()
 	_position = GEO.ground(actor.position)
 	var key := str(_goal,_from_map,_position,state.has("gate"))
 	if not _from_map:
-		for id in CaseFile.ARCHIVE:
+		var locations := CaseFile.ARCHIVE.duplicate()
+		if state.has("helena") and state.has("clock"):
+			locations.append_array(Kit.PARTS)
+		for id in locations:
 			var point := project(GEO.xy(id))
 			var rect := Rect2(point-Vector2(16,16),Vector2(32,32)).intersection(Rect2(Vector2.ZERO,AREA.size))
 			if rect.has_area() and Rect2(Vector2.ZERO,AREA.size).has_point(point):
@@ -212,6 +224,7 @@ func _earth() -> void:
 	var k := factor()
 	var unit := distance_scale()
 	GEO.landscape(self,project(Vector2.ZERO),Vector2.ONE*unit,k)
+	_topography(unit)
 	if show_trail and _trail.size()>1:
 		var points := PackedVector2Array()
 		for v in _trail:
@@ -242,7 +255,15 @@ func _earth() -> void:
 		var tint := RED if place==_goal else R.PEN
 		if absf(offset.x)>25.:
 			draw_line(p,p+delta*.37,Color(R.PEN,.86),1.16,true)
-		if not place in PLATES or place=="chapel":
+		if place in Kit.PARTS and _state.has("helena") and _state.has("clock"):
+			var obtained := _state.has(place)
+			var ring := LAKE if obtained else (RED if place==_goal or place==_hover else MOSS)
+			draw_circle(p,16.1,CREAM)
+			draw_circle(p,14.25,ring,true,-1.,true)
+			Kit.icon(self,place,p,22.,CREAM)
+			if obtained:
+				_tick(p+Vector2(11,-10))
+		elif not place in PLATES or place=="chapel":
 			L.diamond(self,p,5.5,tint,true)
 			L.diamond(self,p,2.,CREAM,true)
 		_name(p+delta,name_of,17 if step==0 else 20,tint,L.BODY,660)
@@ -251,9 +272,56 @@ func _earth() -> void:
 		_name(gen+Vector2(61,8),GameOptions.text("Generator","Gerador"),18,R.PEN,L.ITALIC)
 		L.diamond(self,gen,4.,R.CARMINE,true)
 	for id in CaseFile.ARCHIVE:
-		_reel(id)
+		_find(id)
 
-func _reel(id:String) -> void:
+func _tick(top: Vector2) -> void:
+	draw_circle(top,6.2,CREAM)
+	draw_polyline(PackedVector2Array([top+Vector2(-3,-.5),top+Vector2(-1,2),top+Vector2(3,-2.5)]),LAKE,2.,true)
+
+func _topography(unit: float) -> void:
+	var water := project(GEO.xy("pier")+Vector2(0,-5))
+	draw_circle(water,unit*5.15,Color("56847eaa"),true,-1.,true)
+	draw_circle(water,unit*5.15,Color(LAKE,.86),false,1.3,true)
+	if step>=2:
+		for i in range(-3,4):
+			var dy := i*1.15
+			var w := sqrt(21.-dy*dy)
+			draw_line(water+Vector2(-w,dy)*unit,water+Vector2(w,dy)*unit,Color(CREAM,.73),1.13,true)
+		var pier := Rect2(water+Vector2(-1.13,-2.)*unit,Vector2(2.26,7.4)*unit)
+		draw_rect(pier,CREAM)
+		draw_rect(pier,R.PEN,false,1.23,true)
+		var bridge := project(GEO.xy("bridge"))
+		for sign_x:float in [-1.,1.]:
+			draw_line(bridge+Vector2(sign_x*1.8,-4.22)*unit,bridge+Vector2(sign_x*1.8,4.22)*unit,MOSS,2.,true)
+		for j in range(-4,5):
+			draw_line(bridge+Vector2(-1.75,j)*unit,bridge+Vector2(1.75,j)*unit,R.PEN,1.14,true)
+		for loc in ["book","school","wash","stop","station"]:
+			var pt := project(GEO.xy(loc))
+			var sz := Vector2(9.,6.)*unit if loc in ["station","school"] else Vector2(6.,4.)*unit
+			var footprint := Rect2(pt-sz*.5,sz)
+			draw_rect(footprint,Color("c0a475"))
+			draw_rect(footprint,R.PEN,false,1.35,true)
+			draw_line(pt-Vector2(sz.x*.5,0),pt+Vector2(sz.x*.5,0),R.PEN,1.15,true)
+	var left := project(Vector2(-2.1,125.18))
+	var right := project(Vector2(16.,124.7))
+	draw_line(left,right,CREAM,4.6,true)
+	draw_line(left,right,Color("79462b"),3.1,true)
+	for d in [-1.,1.]:
+		draw_line(left+Vector2(1.,0.),left+Vector2(-.92,d*1.37)*unit,Color("79462b"),1.76,true)
+	if step>0:
+		_name(right+Vector2(51,-13),GameOptions.text("Fallen tree","Tronco caído"),17,R.CARMINE,L.ITALIC,600)
+		_name(project(Vector2(-37,-106)),GameOptions.text("North ridge","Serra Norte"),26,Color(MOSS,.87),R.HAND,570)
+		_name(project(Vector2(82,65))+Vector2(0,-21),GameOptions.text("Iron fence","Cerca de ferro"),21,Color(MOSS,.8),R.HAND,540)
+		var a := project(Vector2(-13.63,23.9))
+		var b := project(Vector2(5.8,14.12))
+		for pt:Vector2 in [a,b]:
+			draw_circle(pt,3.25,R.PEN,true,-1.,true)
+			draw_circle(pt,5.7,R.PEN,false,1.14,true)
+		if step>=3:
+			_name(a+Vector2(-42.,-13.),GameOptions.text("Old oak","Carvalho"),18,MOSS,L.ITALIC,670)
+			_name(b+Vector2(46.,16.),GameOptions.text("Swing","Balanço"),18,MOSS,L.ITALIC,670)
+
+func _find(id:String) -> void:
 	var p := project(GEO.xy(id))
 	var collected := _state.has(id)
 	var accessible := _state.reachable_reel(id)
@@ -263,12 +331,14 @@ func _reel(id:String) -> void:
 	draw_circle(p+Vector2(1.7,2.5),radius+1.,Color("39271a69"))
 	draw_circle(p,radius+1.2,CREAM)
 	draw_circle(p,radius,tint,not accessible or collected or lit,-1. if not accessible or collected or lit else 1.9,true)
-	L.line(self,p+Vector2(.3,5.2),"%02d"%(CaseFile.ARCHIVE.find(id)+1),15 if radius<15. else 17,CREAM if not accessible or collected or lit else tint,L.BODY,780,0,HORIZONTAL_ALIGNMENT_CENTER,false)
+	var paint := CREAM if not accessible or collected or lit else tint
+	if step>=2:
+		Kit.icon(self,id,p,24.,paint)
+	else:
+		L.line(self,p+Vector2(.3,5.2),"%02d"%(CaseFile.ARCHIVE.find(id)+1),15 if radius<15. else 17,paint,L.BODY,780,0,HORIZONTAL_ALIGNMENT_CENTER,false)
 	if collected:
-		var top := p+Vector2(radius*.68,-radius*.85)
-		draw_circle(top,6.2,CREAM)
-		draw_polyline(PackedVector2Array([top+Vector2(-3,-.5),top+Vector2(-1,2),top+Vector2(3,-2.5)]),LAKE,2.,true)
-	if step>=3 and not lit:
+		_tick(p+Vector2(radius*.68,-radius*.85))
+	if (step>=3 or (step>=1 and id in ActState.FIELD_WORK)) and not lit:
 		var sign_y := 1. if id in ["wreck","beacon","pier","cross","school","glass","kiln"] else -1.
 		_name(p+Vector2(0.,sign_y*30.),SitePlan.PLACES[id][2 if GameOptions.values.pt else 3],18,R.PEN,L.ITALIC,700)
 
@@ -324,11 +394,11 @@ func _draw() -> void:
 	var dest := project(target())
 	var at := project(_position)
 	if (_from_map and _goal in ActState.ROOM_TARGETS) or (not _from_map and _goal in SitePlan.PLACES):
-		var radius := 20. if _goal in CaseFile.ARCHIVE else 15.
+		var radius := 20. if _goal in CaseFile.ARCHIVE or _goal in Kit.PARTS else 15.
 		draw_circle(dest,radius+1.3,CREAM,false,3.,true)
 		draw_circle(dest,radius,RED,false,3.2,true)
 		draw_arc(dest,radius+4.,-.8,4.,36,Color(RED,.7),1.65,true)
-		if not _goal in CaseFile.ARCHIVE:
+		if _goal not in CaseFile.ARCHIVE and _goal not in Kit.PARTS:
 			L.diamond(self,dest,6.7,RED,true)
 			L.diamond(self,dest,2.1,CREAM,true)
 	var dir := _direction
@@ -341,7 +411,9 @@ func _draw() -> void:
 	_draw_needle(_state.map_pin())
 	if _hover!="" and not _from_map:
 		var pt := project(GEO.xy(_hover))
-		var name_of := CaseFile.title(_hover)
+		if not Rect2(Vector2.ZERO,AREA.size).has_point(pt):
+			return
+		var name_of := Kit.name_of(_hover) if _hover in Kit.PARTS else CaseFile.title(_hover)
 		var width := L.face(L.BODY,610,0).get_string_size(name_of,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+34
 		var mid := pt+Vector2(0,49 if pt.y<67 else -49)
 		mid.x = clampf(mid.x,width*.5+7.,AREA.size.x-width*.5-7.)

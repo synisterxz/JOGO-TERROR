@@ -30,6 +30,7 @@ const FILM := ["engine","bucket","window","slam","ending"]
 var case := ActState.new()
 var printed := preload("res://scripts/PrintedClues.gd").new()
 var targets := {}
+var finds := {}
 var cut := ""
 var age := 0.
 var locked := false
@@ -79,6 +80,8 @@ func _ready() -> void:
 	for node in $Perches.get_children():
 		if node is StormCrow:
 			_bind_crow(node)
+	for model: MeshInstance3D in $Roadside.find_children("Find_*","MeshInstance3D",true,false):
+		finds[model.get_meta("find")] = model
 	for area: Area3D in find_children("*","Area3D",true,false):
 		var id := str(area.get_meta("action",area.name))
 		targets[id] = area
@@ -228,13 +231,9 @@ func _restore() -> void:
 	$Estate/Master.hide()
 	$Roadside/PowerLED.visible = case.has("generator")
 	if case.has("well"):
-		$Estate/Bucket.position.y = .724
+		_raise_bucket(1.)
 		_awaiting_look = not case.has("vista")
 	if case.has("inside"):
-		_inside()
-		front.rotation.y = 0.
-		bolt.position.x = .179
-		storm.indoor = 1.
 		if case.has("chair"):
 			house.shift_seat(true)
 		house.reveal_key(case.has("seating") and not case.has("office_key"))
@@ -251,15 +250,26 @@ func _restore() -> void:
 		else:
 			case.flags.erase("turned")
 			case.flags.erase("mirror")
-	elif case.has("front"):
-		_front = 1.
-		front.rotation.y = 1.588
-		_enable("front",false)
+	if case.has("front"):
+		var opened := not case.has("inside") or case.has("unlatched")
+		_front = 1. if opened else 0.
+		front.rotation.y = _front*1.588
+		bolt.position.x = 0. if opened else .179
+		_enable("front",not opened)
+	if case.indoors():
+		_inside()
+		storm.indoor = 1.
 	hud.say("restore")
 	hud.overlay.objective()
 
 func _refresh() -> void:
 	printed.sync(case)
+	for part in [$Estate/Winch,$Estate/WellRope,$Estate/Bucket]:
+		part.visible = case.has("rig")
+	if not case.has("well"):
+		_raise_bucket(0.)
+	for id in finds:
+		finds[id].visible = not case.has(id)
 	var next := case.goal()
 	if _progress!=next:
 		_progress = next
@@ -318,8 +328,7 @@ func _use(id: String) -> void:
 		hud.say(CLOSED[id])
 		return
 	if id=="front" and locked:
-		audio.at("bolt",DOOR,-4.,"House",7.,1.12)
-		hud.say("bolt")
+		_unbolt()
 		return
 	if id=="battery":
 		if not case.has(id):
@@ -337,6 +346,15 @@ func _use(id: String) -> void:
 			return
 		if not house.mirror.can_witness():
 			hud.overlay.notify(GameOptions.text("Face the centre of the mirror.","Fique de frente para o centro do espelho."))
+		return
+	# The well and three field stations each share one physical interaction
+	# point with their follow-on task or their optional notebook recording.
+	if id in ActState.FIELD_WORK and not case.has(id):
+		hud.open("puzzle",ActState.FIELD_WORK[id])
+		return
+	if id=="well" and not case.has("rig"):
+		if _required("rig"):
+			hud.open("puzzle","rig")
 		return
 	if case.has(id) and id in CaseFile.RECORDS:
 		hud.open("record",id)
@@ -359,9 +377,6 @@ func _use(id: String) -> void:
 			audio.at("door_creak",shed.position,-4.,"House",15.,.892)
 			hud.say("dark",4.1)
 		"front":
-			if not case.has("vista"):
-				_begin("window")
-				return
 			case.mark("front")
 			_enable("front",false)
 			audio.at("door_creak",DOOR,-1.83,"House",18.,.69,.019)
@@ -386,9 +401,16 @@ func _solve(id: String) -> void:
 		hud.desk._listen()
 		checkpoint()
 		return
+	var at: Variant = ActState.FIELD_WORK.find_key(id)
+	if at!=null:
+		case.mark(id)
+		id = str(at)
 	case.mark(id)
 	_equipment("switch")
 	match id:
+		"rig":
+			audio.at("bolt",WELL,-2.,"House",12.,.83)
+			hud.say("fitted",4.)
 		"gate":
 			_enable("gate",false)
 			$Estate/Latch.hide()
@@ -477,9 +499,11 @@ func _animate(dt: float) -> void:
 	if case.has("shed") and _shed<1.:
 		_shed = minf(1.,_shed+dt/.944)
 		shed.rotation.y = 1.693*smoothstep(0.,1.,_shed)
-	if case.has("front") and not locked and _front<1.:
+	if case.has("front") and (not case.has("inside") or case.has("unlatched")) and _front<1.:
 		_front = minf(1.,_front+dt/.982)
 		front.rotation.y = 1.588*smoothstep(0.,1.,_front)
+		if _front>=1.:
+			front.collision_layer = 1
 	if _rock_time>=0. and _rock_time<17.:
 		_rock_time += dt
 		var fade := exp(-_rock_time*.157)*(1.-smoothstep(13.,17.,_rock_time))
@@ -492,44 +516,83 @@ func _animate(dt: float) -> void:
 	if _radio:
 		_radio.volume_db = -27. if case.has("radio") else -11.
 
+func _show_grounds(on: bool) -> void:
+	# Expose the yard before the door starts to move. Never show a blank
+	# backdrop through an open door, even on a reload in the entrance hall.
+	for obj:Node3D in [$Estate/Facade,$Landscape,$Roadside,$Perches,$Atmosphere/PorchProbe,
+			$Atmosphere/YardProbe,$Puddles]:
+		obj.visible = on
+
 func _inside() -> void:
 	locked = true
+	case.set_indoors(true)
 	hud.locked()
 	house.enter()
 	audio.set_space(EstateAudio.Space.HOUSE)
-	$Estate/Facade.hide()
-	$Estate/Oaks.hide()
-	$Estate/Grasses.hide()
-	$Landscape.hide()
-	$Roadside.hide()
-	$Perches.hide()
-	$Atmosphere/PorchProbe.hide()
-	$Atmosphere/YardProbe.hide()
-	$Puddles.hide()
-	_enable("front",true)
+	audio.set_shelter(0.)
+	var open := case.has("unlatched")
+	_show_grounds(open or cut=="slam")
+	_enable("front",not open)
 	$Estate/Targets/front.position.z = -.134
-	if is_instance_valid(_motor):
-		_motor.stop()
-	if is_instance_valid(_radio):
-		_radio.stop()
+	for emitter in [_radio,_motor]:
+		if is_instance_valid(emitter):
+			emitter.stream_paused = true
+
+func _unbolt() -> void:
+	if case.has("unlatched"):
+		return
+	case.mark("unlatched")
+	_show_grounds(true)
+	bolt.position.x = 0.
+	front.collision_layer = 0
+	_enable("front",false)
+	audio.at("bolt",DOOR,-4.,"House",7.,1.12)
+	audio.at("door_creak",DOOR,-5.,"House",14.,1.14)
+	_front = 0.
+	hud.say("bolt")
+	checkpoint()
+
+func _outside() -> void:
+	locked = false
+	case.set_indoors(false)
+	house.leave()
+	hud.overlay.locked = false
+	_show_grounds(true)
+	audio.set_space(EstateAudio.Space.OUTSIDE)
+	audio.set_shelter(1.)
+	for emitter in [_radio,_motor]:
+		if is_instance_valid(emitter):
+			emitter.stream_paused = false
+	_refresh()
+	hud.overlay.objective(7.)
+	checkpoint()
 
 func _watch(p: Vector3) -> void:
-	if locked or cut!="":
+	if cut!="":
 		return
-	if _awaiting_look and case.has("well"):
+	if locked:
+		if case.has("unlatched") and _front>.71 and p.z>.21 and p.z<2. and absf(p.x)<1.06:
+			_outside()
+		return
+	if _awaiting_look and case.has("well") and not case.has("vista"):
 		var aim := -player.lens.global_basis.z.dot(player.lens.global_position.direction_to(WINDOW))
-		if aim>.909 and p.distance_to(WELL)<53. and p.z>4.:
+		if (aim>.909 and p.distance_to(WELL)<53. and p.z>4.) or (_under_roof(p) and absf(p.x)<1.47):
 			_begin("window")
 			return
 	if _rock_time<0. and p.z<6.26 and p.z>.31 and absf(p.x-3.13)<5.736:
 		_rock_time = 0.
 		_shock = .358
 	if case.has("front") and _front>.83 and p.z<-.599 and p.z> -1.82 and absf(p.x)<.767:
-		_begin("slam")
-		front.collision_layer = 0
-		_shock = .56
-		case.mark("inside")
-		_inside()
+		if not case.has("inside"):
+			_begin("slam")
+			front.collision_layer = 0
+			_shock = .56
+			_inside()
+		else:
+			_inside()
+			_refresh()
+			hud.overlay.objective(7.)
+			checkpoint()
 		return
 	if not case.has("lodge_seen") and p.distance_to(SitePlan.point("book"))<8.:
 		case.mark("lodge_seen")
@@ -543,7 +606,9 @@ func _watch(p: Vector3) -> void:
 			hud.say("outside",3.)
 
 func _slam() -> void:
+	_front = 0.
 	front.rotation.y = 0.
+	_show_grounds(false)
 	front.collision_layer = 1
 	audio.at("door_slam",DOOR,-1.25,"House",19.,.95,.028)
 	storm.rattle(.88)
@@ -605,6 +670,12 @@ func _window_shot() -> void:
 		_finish_shot()
 		hud.say("seen")
 
+func _raise_bucket(amount: float) -> void:
+	var height := .12+amount*.604
+	$Estate/Bucket.position.y = height
+	$Estate/WellRope.scale.y = 1.764-height-.53
+	$Estate/Winch.rotation.x = -amount*.604/.116
+
 func _shot_tick(dt: float) -> void:
 	age += dt
 	var t := age
@@ -617,7 +688,7 @@ func _shot_tick(dt: float) -> void:
 			_window_shot()
 		"bucket":
 			var amt := smoothstep(0.,1.31,t)
-			$Estate/Bucket.position.y = .12+amt*.604
+			_raise_bucket(amt)
 			$Estate/Master.position.y = .208+amt*.719
 			if t>1.28 and not _fired:
 				_fired = true
@@ -704,7 +775,9 @@ func _native_check() -> void:
 		for obj in group.get_children():
 			if obj is MultiMeshInstance3D and obj.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				trees += obj.multimesh.instance_count
-	ok = ok and trees==2795
+	ok = ok and trees>2000 and trees==$Landscape.get_meta("trees",0) and $Landscape.has_node("Serra/WellApron")
+	ok = ok and $Landscape.get_meta("avenue",0)==28 and finds.size()==17 and not $Estate/Winch.visible
+	ok = ok and case.goal()=="book" and not case.has("radio")
 	var parts := ["trunk","radio","book","gate","fuel","survey","generator","well","front","marks","helena",
 		"recipe","tin","drawer","breaker","tv","mirror","upstairs","basement","back"]
 	for key in parts:
@@ -754,6 +827,8 @@ func _native_check() -> void:
 		if lead=="helena":
 			break
 	player.position = Vector3(-4.35,1.56,-1.82)
+	_inside()
+	ok = ok and case.marker()=="exit_house" and house.active and locked
 	hud.open("map")
 	ok = ok and not case.map_pin().is_finite()
 	hud.desk._mark_here(Vector2(-4.4,-8.5))
@@ -779,6 +854,52 @@ func _native_check() -> void:
 		ok = await _capture_desk("novoverso") and ok
 	print("NOTEBOOK | map pins=",case.map_pins.size()," | unread before=",before," | unread now=",case.unread_letters().size())
 	hud.resume()
+	# The release self-check uses the real latch, threshold and notebook
+	# handlers. Travel and animation time are skipped between checks.
+	player.position = Vector3(0.,1.561,-1.5)
+	_use("front")
+	_animate(1.1)
+	player.position = Vector3(0.,1.561,.82)
+	_watch(player.position)
+	ok = ok and not locked and not house.active and case.has("unlatched") and $Landscape.visible
+	ok = ok and case.marker()=="chapel" and case.map_pin().is_equal_approx(Vector2(-74.,19.))
+	hud.open("map")
+	hud.desk._act("part_stop")
+	ok = ok and case.marker()=="stop"
+	if photos:
+		ok = await _capture_desk("pecas") and ok
+	for id in ["stop","chapel","wash","mail","shed","schematic","fuel"]:
+		case.mark(id)
+	_refresh()
+	ok = ok and not finds.stop.visible and not finds.wash.visible and not finds.chapel.visible and finds.pump.visible
+	hud.open("bag")
+	ok = ok and case.inventory().has("chapel") and case.item_used("gate")
+	if photos:
+		hud.desk.bag_focus = "wash"
+		ok = await _capture_desk("inventario") and ok
+	var boards := 0
+	for id in ["abacus","measure","prime","rig"]:
+		var bench := BenchPuzzle.new(id)
+		bench.press(0)
+		if id=="rig":
+			bench.press(4)
+		if id=="measure":
+			bench.press(1)
+		case.boards[id] = bench.snapshot()
+		hud.open("puzzle",id)
+		if hud.desk.puzzle.snapshot()==bench.snapshot() and bench.moves>0:
+			boards += 1
+	if photos:
+		ok = await _capture_desk("guincho") and ok
+	ok = ok and boards==4
+	hud.resume()
+	case.mark("rig")
+	_refresh()
+	ok = ok and $Estate/Winch.visible and case.item_used("wash") and not case.inventory().has("wash")
+	player.position = Vector3(0.,1.561,-1.2)
+	_watch(player.position)
+	ok = ok and case.indoors() and house.active and locked and cut=="" and front.rotation.y>1.53
+	print("FIELD | finds=",finds.size()," | boards=",boards," | re-entry=",case.indoors()," | winch=",$Estate/Winch.visible)
 	print("ACT I ", "PASS" if ok else "FAIL"," | trees=",trees," | targets=",targets.size()," | audio=",audio.streams.size()," | reels=",reel_count," | rooms=6 | plate=",hud.plate.size)
 	await shutdown()
 	get_tree().quit(0 if ok else 1)

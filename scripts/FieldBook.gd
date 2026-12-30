@@ -17,8 +17,8 @@ const X := 440.0
 const DUO := [
 	["Move", "Mover", "W A S D"], ["Look", "Olhar", "MOUSE"],
 	["Sprint", "Correr", "SHIFT"], ["Crouch", "Agachar", "CTRL  /  C"],
-	["Interact", "Interagir", "E"], ["Flashlight", "Lanterna", "F"],
-	["Replace battery", "Trocar pilha", "R"], ["Notebook / Map", "Caderno / Mapa", "TAB  /  M"],
+	["Interact / Lead", "Interagir / Pista", "E  /  Q"], ["Flashlight", "Lanterna", "F"],
+	["Replace battery", "Trocar pilha", "R"], ["Notes / Bag / Map", "Caderno / Itens / Mapa", "TAB  /  I  /  M"],
 	["Pause", "Pausar", "ESC  /  P"], ["Full screen", "Tela cheia", "F11"]
 ]
 const SETTINGS := [
@@ -111,7 +111,7 @@ func _display(next: String, focus := "") -> void:
 			_button("back","Cancel","Cancelar",549)
 			_button("new_game","Start over","Recomeçar",638)
 		"ending":
-			_button("stay","Explore the ground floor","Explorar o térreo",588)
+			_button("stay","Keep exploring","Continuar explorando",588)
 			_button("quit","Main menu","Menu principal",669)
 	_arrange()
 	var first := _buttons[0]
@@ -217,12 +217,12 @@ func _draw() -> void:
 			Art.etch(self,Art.Mark.TAPE,Rect2(356,518,168,119),Color(gold,.74))
 			if saved_game:
 				var place := GameOptions.text("On the road","Na estrada")
-				if saved_game.has("inside"):
+				if saved_game.indoors():
 					place = GameOptions.text("Ground floor","Térreo da casa")
 				elif saved_game.has("gate"):
 					place = GameOptions.text("The grounds","Quintal do sítio")
 				Letterpress.line(self,Vector2(X,690),place+"   /   "+saved_game.time_label(),23,gold,Art.TYPE,570,1)
-				Letterpress.line(self,Vector2(X,735),"%02d  /  14    "%saved_game.restored.size()+GameOptions.text("Restored recordings","Fitas restauradas"),21,Letterpress.FOG)
+				Letterpress.line(self,Vector2(X,735),"%02d  /  14    "%saved_game.found_count()+GameOptions.text("Field finds","Achados do sítio"),21,Letterpress.FOG)
 			else:
 				_prose([GameOptions.text("The homecoming","A volta para casa")],720)
 		"options":

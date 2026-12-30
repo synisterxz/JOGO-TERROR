@@ -1,26 +1,41 @@
 class_name ActState
 extends RefCounted
 ## Save plain data, never serialized Nodes, audio objects or executable code.
+signal item_found(id: String)
+
 static var folder := "user://"
 const FILE := "santa-monica-act1.json"
 const BACKUP := "santa-monica-act1.previous"
 const TEMP := "santa-monica-act1.writing"
 const REVISION := 3
 const PREREQUISITES := {
-	"chapel":["book","radio"], "stop":["book"], "wash":["book"],
-	"mail":["stop","chapel","wash"],"gate":["mail"],
+	"gate":["book"],"front":["gate"],
+	"chapel":["helena","clock"],"stop":["helena","clock"],"wash":["helena","clock"],
+	"mail":["stop","chapel","wash"],"shed":["mail"],
 	"fuel":["schematic"],"ceramic":["schematic","east","north","west"],
 	"east":["schematic","school"],"north":["schematic","rain"],"west":["schematic","pump"],
-	"survey":["east","north","west"],"generator":["fuel","ceramic","survey"],"well":["generator"],"front":["well"],
+	"survey":["east","north","west"],"generator":["fuel","ceramic","survey"],
+	"rig":["chapel","wash","stop","generator"],"well":["rig"],
 	"tin":["recipe","marks","clock","pantry"],"seating":["recipe","helena","album","album_wall"],
 	"drawer":["office_key"],"map":["station_print","splice_print"],"recorder":["bill","press","typewriter","map","splice_print"],
-	"breaker":["tin","drawer"],"tv":["breaker","recorder"],"mirror":["tv"]
+	"breaker":["well","vista","tin","drawer"],"tv":["breaker","recorder"],"mirror":["tv"]
 }
-const ROUTE := ["radio","book","chapel","wash","stop","mail","gate","shed","schematic",
-	"fuel","school","east","rain","north","pump","west","ceramic","survey","generator","well","vista",
-	"front","inside","marks","clock","album","helena","album_wall","recipe","seating","office_key","splice_print","pantry","tin","drawer",
-	"bill","typewriter","press","station_print","map","recorder","breaker","tv","mirror","turned","end"]
+# Radio tuning is optional. Only the lodge and gate precede the first visit.
+# "inside" records that visit, "outside_again" is the current side of the door.
+const ROUTE := ["book","gate","front","inside","marks","clock","helena",
+	"chapel","wash","stop","mail","shed","schematic","fuel","school","east","rain","north","pump","west",
+	"ceramic","survey","generator","rig","well","vista","album","album_wall","recipe","seating","office_key",
+	"splice_print","pantry","tin","drawer","bill","typewriter","press","station_print","map","recorder",
+	"breaker","tv","mirror","turned","end"]
+const FIELD_WORK := {"school":"abacus","pump":"prime","rain":"measure"}
+const INSTALLED_AT := {
+	"gate":"front","clock":"tin","mail":"shed","chapel":"rig","wash":"rig","stop":"rig",
+	"fuel":"generator","ceramic":"generator","east":"ceramic","west":"ceramic","north":"ceramic",
+	"office_key":"drawer","well":"breaker","tin":"breaker","drawer":"breaker","rig":"well",
+	"school":"east","pump":"west","rain":"north","survey":"generator","pantry":"tin","map":"recorder"
+}
 const ROOM_TARGETS := {
+	"exit_house":Vector2(0.,-.19),
 	"pantry":Vector2(-5.744,-16.33),
 	"album":Vector2(-6.145,-3.47),"album_wall":Vector2(-3.04,-5.89),
 	"station_print":Vector2(1.97,-15.082),"splice_print":Vector2(-2.398,-14.204),
@@ -33,6 +48,8 @@ const ROOM_TARGETS := {
 	"turned":Vector2(2.16,-8.11),"end":Vector2(0.,-5.02)
 }
 const GUIDANCE := {
+	"exit_house":["Use the front door to return to the grounds.","Use a porta da frente para voltar ao quintal."],
+	"rig":["Fit the pulley, cord and crank onto the frame at the well.","Monte a roldana, a corda e a manivela no cavalete do poço."],
 	"survey":["Complete the inspection sheet on the post to the right of the outdoor generator.","Confira o teste de carga no poste à direita do gerador externo."],
 	"pantry":["Match the labels on the list in the kitchen pantry, above the cinnamon tin.","Organize as etiquetas da lista na despensa da cozinha, acima da lata de canela."],
 	"album":["Restore the family print above the living room fireplace.","Restaure a foto de família sobre a lareira na sala de estar."],
@@ -41,30 +58,30 @@ const GUIDANCE := {
 	"splice_print":["Check the photograph beside the kitchen doorway, near the fridge.","Examine o retrato ao lado da passagem da cozinha, perto da geladeira."],
 	"map":["Examine the pinboard behind Henrique’s study desk.","Estude o mapa de alfinetes atrás da escrivaninha de Henrique."],
 	"radio":["Check the car radio. The envelope at the rear has the settings.","Confira o rádio do carro. Os ajustes estão no envelope, atrás do carro."],
-	"book":["Pass the fallen tree on the left. Find the postman’s ledger in the lodge.","Contorne a árvore pela esquerda e procure o diário do carteiro na guarita."],
-	"chapel":["Find three stamps in the South Woods. The chapel is to the west.","Busque os três carimbos do Bosque Sul. A capela fica a oeste."],
-	"wash":["Check the washhouse, near the south edge of the woods.","Investigue a lavanderia, perto do limite sul do bosque."],
-	"stop":["Search the bus shelter along the east road.","Procure no ponto de ônibus da estrada leste."],
-	"mail":["Sort the post in the mailbox left of the iron gate.","Ordene as cartas na caixa à esquerda do portão de ferro."],
-	"gate":["Set the three stamps on the gate’s brass padlock.","Acerte os três carimbos no cadeado de latão."],
-	"shed":["Follow the eastern path to the shed. The torch will help.","Siga pela trilha leste até o galpão. Use a lanterna."],
+	"book":["Go left around the fallen tree. The gate code is in the lodge ledger.","Contorne o tronco pela esquerda. O diário na guarita dá o código do portão."],
+	"chapel":["Find the bell cord at the chapel, west of the lodge.","Procure a corda do sino na capela, a oeste da guarita."],
+	"wash":["Recover the pulley from the washhouse on the south path.","Recupere a roldana na lavanderia da trilha sul."],
+	"stop":["Find the crank under the bus timetable on the eastern road.","Procure a manivela sob os horários de ônibus na estrada leste."],
+	"mail":["Sort the letters left of the gate for the shed key. Approach from the lodge.","Pelo lado da guarita, ordene as cartas na caixa do portão. A chave do galpão está lá."],
+	"gate":["Use the numbers from the lodge to unlock the gate.","Abra o portão com os números do diário da guarita."],
+	"shed":["Use the postman’s key at the shed east of the house.","Use a chave do carteiro no galpão a leste da casa."],
 	"schematic":["Check the workbench at the back of the shed.","Leia o manual na bancada ao fundo do galpão."],
 	"fuel":["Measure fuel in the cans on the right side of the shed.","Meça o combustível nas latas à direita no galpão."],
-	"school":["Read the school field log to calibrate the east relay.","Leia a ficha na escola para ajustar o relé leste."],
+	"school":["Solve the sums on the school abacus to calibrate the east relay.","Resolva as contas no ábaco da escola para calibrar o relé leste."],
 	"east":["Set the east line using the sums on the blackboard.","Ajuste a linha leste com as contas da lousa."],
-	"rain":["Check the gauges west of the northern platform.","Examine o pluviômetro a oeste da plataforma."],
+	"rain":["Arrange the rain samples west of the platform to recover the north contacts.","Ordene as amostras do pluviômetro a oeste da plataforma e retire os contatos da linha norte."],
 	"north":["Rearm the nine lamps at the north line.","Rearme as nove lâmpadas na linha norte."],
-	"pump":["Find the pump inspection sheet west of the well.","Procure o registro da bomba a oeste do poço."],
+	"pump":["Prime the cistern pump to free the west valve.","Acione a bomba da cisterna para liberar a válvula oeste."],
 	"west":["Seal the circuit at the west line.","Feche o circuito da linha oeste."],
 	"ceramic":["Take the outdoor fuse from the locker on the shed’s left wall.","Pegue o fusível externo no armário da parede esquerda do galpão."],
 	"generator":["Start the external generator, just east of the shed.","Ligue o gerador externo, ao lado leste do galpão."],
-	"well":["Visit the dry well in the clearing west of the avenue. Look down.","Vá ao poço seco na clareira a oeste da alameda. Olhe para baixo."],
+	"well":["Look into the well. Free the gears to retrieve the panel key.","Olhe para dentro do poço. Destrave as engrenagens para buscar a chave do quadro."],
 	"vista":["Look up at Clara’s window on the upper floor of the house.","Olhe para a janela de Clara no segundo andar da casa."],
-	"front":["Use the master key at the front door. Entering closes the outdoor route.","Use a chave mestra na porta da frente. A entrada encerra a exploração externa."],
+	"front":["Take the avenue to the house. The key from the gate opens the front door.","Suba a alameda até a casa. Use a chave do portão na porta da frente."],
 	"inside":["Walk across the threshold.","Atravesse a porta principal."],
 	"marks":["Find the last pencil mark on the left staircase post.","Veja a última marca a lápis no batente esquerdo da escada."],
-	"clock":["Check the pendulum clock on the right of the entrance.","Examine o relógio de pêndulo à direita da entrada."],
-	"helena":["Find Helena’s note inside the red book in the living room.","Encontre o bilhete de Helena no livro vermelho da sala de estar."],
+	"clock":["Check the clock by the entrance. Its key fits the field boxes.","Veja o relógio à direita da entrada. A chave dele abre as caixas do bosque."],
+	"helena":["Open the red book in the living room. Helena listed the missing parts.","Abra o livro vermelho na sala de estar. Helena anotou as peças que faltam."],
 	"recipe":["Read the recipe book on the dining room sideboard.","Leia o livro de receitas no aparador da sala de jantar."],
 	"seating":["Put the place cards back on the dining table.","Recoloque os cartões na mesa de jantar."],
 	"office_key":["Pick up the brass key from Lucas’s place at the table.","Pegue a chave de latão no lugar de Lucas à mesa."],
@@ -74,7 +91,7 @@ const GUIDANCE := {
 	"typewriter":["Check the paper in the typewriter.","Examine o papel na máquina de escrever."],
 	"press":["Read the clippings on the east wall of the study.","Leia os recortes na parede leste do escritório."],
 	"recorder":["Recover the three tracks of Henrique’s tape recorder.","Recupere as três pistas do gravador de Henrique."],
-	"breaker":["Install both fuses beyond the stairs, on the east wall of the corridor.","Instale os dois fusíveis depois da escada, na parede leste do corredor."],
+	"breaker":["Unlock the panel past the stairs with the well key. Connect both fuses.","Abra o quadro depois da escada com a chave do poço e ligue os dois fusíveis."],
 	"tv":["Tune the television in the living room.","Sintonize a TV da sala de estar."],
 	"mirror":["Stand in front of the cracked mirror in the bathroom.","Fique de frente para o espelho trincado no banheiro."],
 	"turned":["Turn around. Look back towards the bathroom door.","Vire-se. Olhe de volta para a porta do banheiro."],
@@ -99,8 +116,20 @@ var transient := false
 var map_pins := {}
 var read_backs:Array[String] = []
 
+func indoors() -> bool:
+	return has("inside") and not has("outside_again")
+
+func set_indoors(active: bool) -> void:
+	if active:
+		if not has("inside"):
+			mark("inside")
+		flags.erase("outside_again")
+		pinned = ""
+	elif has("inside"):
+		flags.outside_again = true
+
 func sheet_key() -> String:
-	return "floor" if has("inside") else "site"
+	return "floor" if indoors() else "site"
 
 static func point_is_valid(sheet:String,point:Vector2) -> bool:
 	if not point.is_finite():
@@ -172,6 +201,7 @@ func has(id: String) -> bool:
 	return bool(flags.get(id,false))
 
 func mark(id: String) -> void:
+	var new_item := id in CaseFile.ITEMS and not has(id)
 	if id=="gate" and not has("gate"):
 		gate_time = elapsed
 	if id=="inside" and not has("inside"):
@@ -181,6 +211,8 @@ func mark(id: String) -> void:
 		pinned = ""
 	if id in CaseFile.RECORDS and id not in notes:
 		notes.push_front(id)
+	if new_item:
+		item_found.emit(id)
 
 func missing(id: String) -> String:
 	for need in PREREQUISITES.get(id,[]):
@@ -189,10 +221,21 @@ func missing(id: String) -> String:
 	return ""
 
 func reachable_reel(id: String) -> bool:
-	return id in CaseFile.ARCHIVE and not has("inside") and (has("gate") or SitePlan.point(id).z>63.)
+	return id in CaseFile.ARCHIVE and not indoors() and (has("gate") or SitePlan.point(id).z>63.)
 
 func can_pin(id: String) -> bool:
-	return reachable_reel(id) and not has(id)
+	if has(id) or indoors():
+		return false
+	if id in ["chapel","wash","stop"]:
+		return has("gate") and missing(id)==""
+	return reachable_reel(id)
+
+func found_count() -> int:
+	var n := 0
+	for id in CaseFile.ARCHIVE:
+		if has(id):
+			n += 1
+	return n
 
 func cycle_pin(dir: int) -> void:
 	var ids := [""]
@@ -209,14 +252,33 @@ func goal() -> String:
 			return key
 	return "end"
 
+func crosses_threshold(id: String) -> bool:
+	if id in ["front","inside","end","exit_house"]:
+		return false
+	return indoors() != (id in ROOM_TARGETS)
+
 func guidance(id := "") -> String:
 	var chosen := goal() if id=="" else id
+	if id=="" and chosen=="end" and has("end"):
+		return GameOptions.text("The front door is open. Explore the house and the grounds freely.","A porta da frente está aberta. Explore a casa e o sítio à vontade.")
+	if crosses_threshold(chosen):
+		if not indoors():
+			return GameOptions.text("Return to the house through the front door.","Volte à casa pela porta da frente.")
+		if chosen in ["chapel","wash","stop"]:
+			return GameOptions.text("Go out the front door. Recover the three winch parts beyond the gate.","Saia pela porta da frente. Busque as três peças do guincho do outro lado do portão.")
+		return CaseFile.choose(GUIDANCE.exit_house)
 	if id=="" and chosen==pinned and chosen in CaseFile.ARCHIVE:
 		return CaseFile.title(chosen)
 	return CaseFile.choose(GUIDANCE[chosen]) if chosen in GUIDANCE else CaseFile.title(chosen)
 
 func marker() -> String:
 	var id := goal()
+	if id=="end" and has("end"):
+		return ""
+	if crosses_threshold(id):
+		return "exit_house" if indoors() else "front"
+	if id=="rig":
+		return "well"
 	if id=="survey":
 		return "generator"
 	if id in ["schematic","ceramic","fuel"]:
@@ -227,14 +289,13 @@ func marker() -> String:
 		return "gate"
 	return id
 
-func inventory() -> Array:
+func item_used(id: String) -> bool:
+	return id in INSTALLED_AT and has(INSTALLED_AT[id])
+
+func inventory(show_used := false) -> Array:
 	var items := []
 	for key in CaseFile.ITEMS:
-		if key=="radio" or has(key):
-			if has("generator") and key in ["ceramic","fuel"]:
-				continue
-			if has("breaker") and key in ["tin","drawer"]:
-				continue
+		if has(key) and (show_used or not item_used(key)):
 			items.append(key)
 	return items
 
@@ -249,7 +310,7 @@ func chapters() -> String:
 		return ""
 	# Split at integer boundaries so the three durations always add to the total.
 	var parts := [format_clock(floor(gate_time)),format_clock(floor(threshold_time)-floor(gate_time)),format_clock(floor(elapsed)-floor(threshold_time))]
-	return GameOptions.text("Road  %s     •     Yard  %s     •     House  %s","Estrada  %s     •     Quintal  %s     •     Casa  %s")%parts
+	return GameOptions.text("Road  %s     •     Avenue  %s     •     Investigation  %s","Estrada  %s     •     Alameda  %s     •     Investigação  %s")%parts
 
 static func _number(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(float(value))
@@ -314,6 +375,9 @@ func recover() -> bool:
 	if data.is_empty():
 		return false
 	flags = data.flags
+	# The older well always had an assembled winch. Keep any partially solved drums.
+	if not data.has("fieldwork") and (has("well") or data.boards.has("well")):
+		flags.rig = true
 	boards = data.boards
 	past = data.past
 	notes = data.notes
@@ -349,7 +413,7 @@ func restore_pose(player: LucasController) -> void:
 func commit() -> bool:
 	if practice or transient or past.is_empty():
 		return true
-	var data := {"revision":REVISION,"flags":flags,"notes":notes,"elapsed":elapsed,
+	var data := {"revision":REVISION,"fieldwork":1,"flags":flags,"notes":notes,"elapsed":elapsed,
 		"gate_time":gate_time,"threshold_time":threshold_time,
 		"distance":distance,"past":past,"pinned":pinned,"boards":boards,"restored":restored,
 		"paper":_paper_data()}

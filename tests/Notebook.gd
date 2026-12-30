@@ -23,11 +23,11 @@ func _test() -> void:
 	key(KEY_D)
 	check(state.pinned=="bridge" and state.goal()=="bridge","first reachable reel")
 	key(KEY_A)
-	check(state.pinned=="" and state.goal()=="radio","back to story")
+	check(state.pinned=="" and state.goal()=="book","back to story")
 	if snaps!="":
 		await snap("map_intro")
 		click("track_rain")
-		check(state.goal()=="radio","no route through locked gate")
+		check(state.goal()=="book","no route through locked gate")
 		click("track_beacon")
 		check(state.pinned=="beacon","right-side aerial")
 		await snap("map_aerial")
@@ -45,7 +45,7 @@ func _test() -> void:
 		check(desk.page=="journal" and desk.selected=="bridge","read from map")
 	state.cycle_pin(1)
 	state.mark("inside")
-	check(state.pinned=="" and not state.can_pin("beacon"),"one-way door")
+	check(state.pinned=="" and not state.can_pin("beacon"),"indoor map has no estate pins")
 	state.flags.erase("inside")
 	state.flags.erase("gate")
 	hud.resume()
@@ -92,4 +92,3 @@ func _test() -> void:
 		await process_frame
 	print("NOTEBOOK TEST • ",checks," checks • ",errors," failures")
 	quit(1 if errors else 0)
-

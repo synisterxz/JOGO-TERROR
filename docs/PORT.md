@@ -13,7 +13,13 @@ O projeto em `project.godot` é a versão nativa. Os nomes JavaScript abaixo ser
 | Player.js e CollisionManager.js | `scenes/Player.tscn`, `scripts/PlayerController.gd`, `CameraJuice.gd`, `Flashlight.gd` e `InteractionSystem.gd` |
 | HUD.js | `scenes/MainMenu.tscn`, `scenes/HUD.tscn`, `scenes/Arrival.tscn`, `scripts/Letterpress.gd`, `FieldBook.gd`, `Investigation.gd` e `Reticle.gd` |
 
-## Interface e papelaria da edição 1.2.1
+## Cenário e percurso da edição 1.3.0
+
+`Landscape.gd` separa a alvenaria do poço das malhas de vegetação. As cinco copas usam casca opaca e folhagem com recorte. Galhos, folhas e raízes são posicionados em conjunto antes da distribuição pelo terreno. `Perches.tscn` traz 20 aves apoiadas em cercas, telhados, tronco e galho. `Roadside.gd` e `Homestead.gd` constroem as placas, os apoios dos cabos, as peças, o guincho e os demais objetos de cena. O gerador usa lona no índice 26, couro em 75 e recorte de teia apenas em 72.
+
+O diário na guarita permite abrir o portão e entrar na casa. O relógio e o bilhete de Helena apontam de volta ao sítio. `Act1Manager.gd` distingue a visita inicial das travessias posteriores. `GroundFloor.gd` acompanha o lado atual da porta. O inventário de `CaseFile.gd` é projetado pelas descobertas de `ActState.gd`. `FieldKit.gd` usa os mesmos desenhos nos avisos, na bolsa e na bancada. `WorkHands.gd` e `WorkArt.gd` cuidam dos gestos e dos instrumentos de campo.
+
+## Interface e papelaria preservadas da edição 1.2.1
 
 A planta utiliza as paredes de `GroundPlan.gd` e as coordenadas de `ActState.ROOM_TARGETS`. No exterior, o caderno compartilha o levantamento topográfico com o painel do escritório. `Survey.gd` e `PocketAtlas.gd` projetam as duas vistas. `PrintedClues.gd` sincroniza os objetos impressos com o progresso restaurado.
 
@@ -36,7 +42,7 @@ d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235 assets/fonts/co
 ## Progressão e persistência
 
 - `scripts/Act1Manager.gd` recebe sinais da interação, da casa, dos corvos e do HUD. As cinco sequências de câmera e de encerramento dependem dos eventos no mundo.
-- `scripts/ActState.gd` organiza os pré-requisitos e guarda uma fila de pistas. O save local registra posicionamento, direção, pilhas, itens, anotações, montagens, fita marcada no mapa, rolos restaurados e tempos por etapa.
+- `scripts/ActState.gd` organiza os pré-requisitos e guarda uma fila de pistas. O save local registra posicionamento, direção, pilhas, itens, anotações, montagens, lado da porta, objetivo marcado no mapa, rolos restaurados e tempos por etapa.
 - `scripts/GroundFloor.gd` controla o andar acessível. A alimentação do quadro é independente da sintonia de vídeo. O estado visual de Lucas e o da presença são exclusivos da câmera refletida.
 - `scripts/CaseFile.gd` e `assets/audio/reels/index.json` guardam anotações, dicas de contexto e lembranças em português e inglês. A voz permanece em português.
 - `scripts/BenchPuzzle.gd` modela os mecanismos. `LogSheet.gd` reserva duas colunas para a dedução e sete pontos para a linha do mapa. `PhotoLab.gd` extrai os quatro retratos da folha de contato. `ReelArchive.gd` monta os cortes dos rolos.

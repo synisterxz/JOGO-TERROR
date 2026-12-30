@@ -23,9 +23,9 @@ func _test() -> void:
 				sheet.saved_game = ActState.new()
 				sheet.saved_game.mark("gate")
 				sheet.saved_game.elapsed = 1856.0
-				sheet.saved_game.restored = {"rain":true}
-			sheet.summary = "01:58:00    •    14 / 14   "+GameOptions.text("REELS RESTORED","FITAS RESTAURADAS")
-			sheet.chapter_times = GameOptions.text("Road  00:27:03     •     Yard  00:43:01     •     House  00:47:56","Estrada  00:27:03     •     Quintal  00:43:01     •     Casa  00:47:56")
+				sheet.saved_game.mark("rain")
+			sheet.summary = "01:58:00    •    14 / 14   "+GameOptions.text("FIELD FINDS","ACHADOS DO SÍTIO")
+			sheet.chapter_times = GameOptions.text("Road  00:27:03     •     Avenue  00:43:01     •     Investigation  00:47:56","Estrada  00:27:03     •     Alameda  00:43:01     •     Investigação  00:47:56")
 			sheet._process(.24)
 			await process_frame
 			var occupied:Array[Rect2] = []
@@ -142,4 +142,3 @@ func _slider() -> void:
 	GameOptions.values.volume = old
 	host.queue_free()
 	await process_frame
-

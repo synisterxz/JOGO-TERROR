@@ -2,6 +2,7 @@ extends "res://tools/SetBuilder.gd"
 const Plan = preload("res://scripts/SitePlan.gd")
 const D := 156
 const WIDE := 2*D+1
+var heights := PackedFloat32Array()
 var paths := PackedFloat32Array()
 var flats := []
 var storm_noise := FastNoiseLite.new()
@@ -86,6 +87,7 @@ func terrain() -> void:
 		for x in range(-D,D+1):
 			var p := Vector2(x,z)
 			var h := height(p)
+			heights.append(h)
 			ground_map.set_pixel(x+D,z+D,Color(h,0.,0.))
 			var edge := verge(x,z)
 			var r := .86+detail.get_noise_2dv(p)*.23
@@ -135,6 +137,12 @@ func terrain() -> void:
 		var v := R*cos((i+1)*TAU/24)+F*sin((i+1)*TAU/24)
 		quad(40,u*.84,v*.84,v*1.57-U*.01,u*1.57-U*.01)
 	pop()
+	# Keep the world-space masonry out of the reusable local tree geometry.
+	var apron := MeshInstance3D.new()
+	apron.name = "WellApron"
+	apron.mesh = mesh_from_batches()
+	save_res(apron.mesh,"WellApron")
+	add(apron)
 	for side in [-1,1]:
 		solid(R*150*side+U*2,Vector3(.9,20,302))
 		solid(F*150*side+U*2,Vector3(302,20,.9))
@@ -144,49 +152,124 @@ func terrain() -> void:
 	mist("WellMist",Vector3(-22,.7,43),Vector3(14,2.1,18),.089)
 	mist("NorthMist",Vector3(31,2.5,-120),Vector3(108,7.8,47),.057)
 
+# The path is a triangle grid. Interpolate exactly the same diagonal as Trail,
+# including the steep ground near the reservoir and the map boundary.
+func surface(p: Vector2) -> float:
+	var x := clampi(floori(p.x),-D,D-1)
+	var z := clampi(floori(p.y),-D,D-1)
+	var i := (z+D)*WIDE+x+D
+	var dx := clampf(p.x-x,0.,1.)
+	var dz := clampf(p.y-z,0.,1.)
+	if dx+dz<=1.:
+		return heights[i]*(1.-dx-dz)+heights[i+1]*dx+heights[i+WIDE]*dz
+	return heights[i+WIDE+1]*(dx+dz-1.)+heights[i+1]*(1.-dz)+heights[i+WIDE]*(1.-dx)
+
+func terrain_normal(p: Vector2) -> Vector3:
+	var dx := surface(p+Vector2(.38,0))-surface(p-Vector2(.38,0))
+	var dz := surface(p+Vector2(0,.38))-surface(p-Vector2(0,.38))
+	return Vector3(-dx,.76,-dz).normalized()
+
+# Each section shares the preceding ring, so twists in the trunk cannot split
+# open on the side facing away from the player. Only leaves use a cutout.
+func trunk(path: PackedVector3Array, radii: PackedFloat32Array, tone: Color) -> void:
+	const SIDES := 10
+	var bark := _surface(11)
+	var rings: Array[PackedVector3Array] = []
+	var normals: Array[PackedVector3Array] = []
+	for j in path.size():
+		var ring_points := PackedVector3Array()
+		var ring_normals := PackedVector3Array()
+		var tangent := (path[mini(j+1,path.size()-1)]-path[maxi(0,j-1)]).normalized()
+		for k in SIDES:
+			var angle := k*TAU/SIDES
+			var v := R.rotated(U,angle)
+			var pleat := 1.+sin(angle*4.+j*.22)*(.13 if j<3 else .05)
+			ring_points.append(path[j]+v*radii[j]*pleat)
+			ring_normals.append((v-tangent*v.dot(tangent)).normalized())
+		rings.append(ring_points)
+		normals.append(ring_normals)
+	for j in path.size()-1:
+		for k in SIDES:
+			for corner in [0,2,1,0,3,2]:
+				var side := k+int(corner==1 or corner==2)
+				var idx := j+int(corner>=2)
+				_point(bark,rings[idx][side%SIDES],normals[idx][side%SIDES],
+					Vector2(float(side)*.161,-path[idx].y*.82),tone)
+
+# The bottom-centre stem of each leaf card overlaps the terminal twig.
+# The opaque tip runs into its crown, so mipmaps cannot sever the branch.
+func spray(a: Vector3, end: Vector3, width: float, leaf: int, tint: Color) -> void:
+	var stem := end-a
+	var up := stem.normalized()
+	var across := up.cross(F if absf(up.z)<.83 else R).normalized()
+	var y := stem*1.68
+	var x := across.rotated(up,rand(-1.47,1.47))*width
+	var root_point := a-stem*.067
+	face(leaf,root_point+y*.5,x,y,tint,0.)
+	if leaf==35:
+		face(leaf,root_point+y*.472,x.rotated(up,1.47)*.88,y*.944,tint.darkened(.075),0.)
+
 func tree_model(seed_id: int) -> ArrayMesh:
-	var fork := O
-	var bark := 11 if seed_id%2 else 33
-	var radius := rand(.25,.47)
-	var tall := rand(8.,14.)
-	var drift := rand(-.19,.19)
-	var spine := -U*.45
-	for i in 6:
-		var q := spine+Vector3(drift+rand(-.24,.24),tall/6,rand(-.24,.24))
-		tube(bark,spine,q,radius*(1.05-i*.15),radius*(.9-i*.15),W,8,false)
-		if i>0:
-			for j in (3 if i>2 else 2):
-				var angle := (j+i*.477)*2.4
-				var vec := Vector3(cos(angle),rand(.21,1.15),sin(angle))
-				var a := spine.lerp(q,rand(.04,.95))
-				var b := a+vec*rand(1.,2.6)
-				var c := b+vec.rotated(U,rand(-.71,.62))*rand(.76,1.72)+U*.85
-				tube(bark,a,b,.139-.014*i,.066,W,5,false)
-				tube(bark,b,c,.067,.009,W,4,false)
-				var tip := b+(c-b).rotated(U,1.56)*.86
-				tube(bark,b,tip,.052,.012,W,4,false)
-				if seed_id!=0 and i>1:
-					var swatch := (R*cos(angle)+F*sin(angle))*rand(2.3,4.5)
-					face(34 if seed_id%2 else 35,c,swatch,U*rand(2.75,4.6),W,0.)
-					face(35,tip,swatch.rotated(U,1.5),U*2.9,W,0.)
-		spine = q
-	for i in 6:
-		var u := R.rotated(U,i*1.047)
-		tube(bark,U*.75,u*rand(.76,1.36)-U*.165,radius*.61,.036,W,5,false)
+	assert(batches.is_empty())
+	var radius: float = RADII[seed_id]
+	var tall: float = [10.74,12.6,10.1,14.16,11.78][seed_id]
+	var drift := R.rotated(U,rand(0.,TAU))*rand(.49,1.04)
+	var colour: Color = [Color("d2c7b7"),W,Color("cdc8bc"),Color("e1d9ce"),Color("dad4cb")][seed_id]
+	var leaves: Color = [W,Color("dcd4b1"),Color("c2cebb"),Color("e7dcc8"),Color("cfb17f")][seed_id]
+	var path := PackedVector3Array([-U*.63,O,U*.61,U*1.8])
+	var radii := PackedFloat32Array([radius*1.44,radius*1.29,radius,radius*.923])
+	for j in 6:
+		var f := (j+1.)/6.
+		var swing := Vector3(rand(-.23,.23),0.,rand(-.23,.23))
+		path.append(U*lerpf(1.8,tall,f)+drift*f+swing)
+		radii.append(radius*lerpf(.93,.066,pow(f,1.55)))
+	trunk(path,radii,colour)
+	# Buttresses merge into the flared base and disappear below the soil.
+	for j in 6:
+		var v := R.rotated(U,j*TAU/6.+rand(-.14,.14))
+		var elbow := v*radius*1.41+U*.088
+		tube(11,v*radius*.39+U*rand(.54,.91),elbow,radius*.53,radius*.31,colour,6,false)
+		tube(11,elbow-v*.098,elbow+v*radius*1.17-U*.66,radius*.34,.027,colour,5,false)
+	var phase := rand(0.,TAU)
+	for j in 12:
+		# A spiral of primary limbs, each fork rooted on its parent.
+		var section := 3+(j>>1)
+		var at := path[section].lerp(path[section+1],(.59 if j%2==0 else .79))
+		var out := R.rotated(U,phase+j*2.4+rand(-.26,.28))
+		var thickness := maxf(.046,radii[section]*.49)
+		var reach := rand(1.62,2.49)*lerpf(1.08,.52,float(j)/11.)
+		var b := at+out*reach*.67+U*rand(.37,1.12)
+		var c := b+out.rotated(U,rand(-.53,.51))*reach*.67+U*rand(.46,1.49)
+		var tip := c+out.rotated(U,rand(-.65,.65))*rand(.37,1.08)+U*rand(.75,1.52)
+		var fork := b.lerp(c,.18)
+		var split := fork+out.rotated(U,rand(.66,1.33)*(1. if j%2 else -1.))*rand(.78,1.57)+U*rand(.97,1.89)
+		tube(11,at,b+(b-at).normalized()*.047,thickness,thickness*.66,colour,6,false)
+		tube(11,b-(b-at).normalized()*.046,c+(c-b).normalized()*.033,thickness*.68,.043,colour,5,false)
+		tube(11,c-(c-b).normalized()*.044,tip,.046,.009,colour,4,true)
+		tube(11,fork,split,.047,.008,colour,4,true)
+		if seed_id!=0 and (j>1 or seed_id==2):
+			spray(c,tip,rand(2.12,3.5),35,leaves)
+			spray(fork.lerp(split,.23),split,rand(1.53,2.38),34 if seed_id%2 else 35,leaves)
+		else:
+			var node := c.lerp(tip,.48)
+			tube(11,node,node+out.rotated(U,1.13)*.89+U*.47,.029,.006,colour,4,false)
+			node = fork.lerp(split,.56)
+			tube(11,node,node+out*.51+U*.55,.026,.005,colour,4,false)
 	var mesh := mesh_from_batches()
 	save_res(mesh,"Canopy%02d"%seed_id)
 	return mesh
 
 func low_model(seed_id: int) -> ArrayMesh:
 	if seed_id==3:
-		for i in 4:
-			orb(62,Vector3(rand(-.7,.7),-.028,rand(-.7,.7)),Vector3(rand(.1,.55),rand(.11,.37),.32),W,6,4)
+		# One partially buried stone per instance avoids airborne pebbles on banks.
+		orb(62,-U*.086,Vector3(.358,.258,.31),Color("c0bfb7"),7,4)
+		orb(62,Vector3(-.174,-.076,.172),Vector3(.212,.156,.183),Color("aab1a4"),6,4)
 	else:
-		for i in 5:
-			var size := rand(.28,1.25)
-			var v := R.rotated(U,rand(-PI,PI))*size
-			var up := Vector3(rand(-.15,.15),size*rand(.59,1.04),.06)
-			face(30+seed_id,Vector3(rand(-.5,.5),-.075,rand(-.5,.5))+up*.5,v,up,W,0)
+		for i in 4:
+			var size := rand(.56,1.02) if seed_id!=1 else rand(.83,1.48)
+			var v := R.rotated(U,i*.78+rand(-.32,.32))*size
+			var up := Vector3(rand(-.106,.106),size*rand(.73,1.04),rand(-.098,.098))
+			face(30+seed_id,up*.5-U*.118+v*.065,v,up,Color("d9cfb6"),0)
 	var mesh := mesh_from_batches()
 	save_res(mesh,"Bush%02d"%seed_id)
 	return mesh
@@ -226,11 +309,79 @@ func clear_area(p: Vector2, large: bool) -> bool:
 			return true
 	return false
 
+# Before the original tree meshes were revised, this was the PCG state at
+# the start of the parcel survey. Keep existing footpaths and old saves valid.
+const SURVEY_STATE := -5774487092880230400
+const LANE := [
+	# x, z, species, size, yaw. Leave the bedroom to well sightline open.
+	[-10.4,11.26,1,1.24,2.7],[3.07,11.59,0,1.17,.46],
+	[-9.21,2.50,3,1.35,4.6],[8.94,3.2,4,1.21,4.2],
+	[-13.63,23.9,0,1.37,.38],[-7.96,32.8,1,1.29,-.72],
+	[1.4,36.6,3,1.19,1.17],[-14.,9.,2,.86,-1.5],
+	[6.8,9.71,1,.91,.62],[-9.25,29.6,4,.86,4.35],
+	[1.46,21.,0,1.28,2.87],[-8.5,38.4,3,1.27,4.72],
+	[1.6,30.8,1,1.25,1.76],[13.9,12.7,2,1.19,4.32],
+	[15.11,4.6,1,1.31,3.5],[-15.,1.68,0,1.21,.12],
+	[9.62,24.09,1,1.11,3.33],[8.05,16.86,3,1.26,-2.4],
+	[3.99,17.36,4,.92,3.7],[6.76,21.2,2,.84,2.17],
+	[10.08,34.5,1,.98,.34],[-15.11,14.68,1,1.02,2.46],
+	[3.87,38.1,4,.87,-.4],[7.35,26.77,0,1.08,3.78],
+	[-14.83,-5.39,1,1.05,2.87],[5.18,25.88,2,1.07,5.87],
+	[8.59,36.78,3,.82,4.1],[-13.08,17.93,3,1.12,1.06]
+]
+const RADII := [.31,.438,.356,.47,.28]
+var planted := {}
+var hand_placed := 0
+
+func plant(species: Array, id: int, site: Vector2, size: float, yaw: float) -> bool:
+	var key := Vector2i((site/3.).floor())
+	for dx in range(-1,2):
+		for dz in range(-1,2):
+			for near: Vector2 in planted.get(key+Vector2i(dx,dz),[]):
+				if site.distance_squared_to(near)<4.:
+					return false
+	var p := Vector3(site.x,surface(site),site.y)
+	var diameter: float = RADII[id]*2.*size*.89
+	species[id].append(Transform3D(Basis(U,yaw).scaled(Vector3.ONE*size),p))
+	solid(p+U*1.36,Vector3(diameter,4.9,diameter))
+	if key not in planted:
+		planted[key] = []
+	planted[key].append(site)
+	trees += 1
+	return true
+
+func groundcover(herb: Array, site: Vector2, kind: int, size: float, yaw: float) -> void:
+	var normal := terrain_normal(site)
+	if normal.y<.81:
+		return
+	var fold := storm_noise.get_noise_2d(site.x*3.7,site.y*3.7)
+	# Low ferns near paths, reeds in hollows, clustered stones on exposed slopes.
+	if kind==3 and fold<.28:
+		kind = 2
+	if kind==1 and fold>-.07:
+		kind = 0
+	var verge_factor := smoothstep(2.3,5.1,verge(site.x,site.y))
+	size *= (.54+verge_factor*.43)*clampf(1.02+fold*.62,.67,1.31)
+	if kind==3:
+		size *= .83
+	var orient := Basis(Quaternion(U,normal))*Basis(U,yaw)
+	var p := Vector3(site.x,surface(site)-.044*size,site.y)
+	herb[kind].append(Transform3D(orient.scaled(Vector3.ONE*size),p))
+	undergrowth += 1
+
 func trees_and_fern() -> void:
-	for i in 5:
+	for i in RADII.size():
 		_forest.append(tree_model(i))
 	for i in 4:
 		_litter.append(low_model(i))
+	group("Avenue")
+	var avenue := [[],[],[],[],[]]
+	for entry in LANE:
+		if plant(avenue,entry[2],Vector2(entry[0],entry[1]),entry[3],entry[4]):
+			hand_placed += 1
+	for i in avenue.size():
+		instanced(_forest[i],avenue[i],105.,true)
+	rng.state = SURVEY_STATE
 	for z in range(-155,155,31):
 		for x in range(-155,155,31):
 			group("Grove_%s_%s"%[x,z])
@@ -241,24 +392,29 @@ func trees_and_fern() -> void:
 					var site := Vector2(x+rand(.33,4.08)+i*4.42,z+rand(.33,4.08)+j*4.42)
 					if (rng.randf()<.32 and maxf(absf(site.x),absf(site.y))<145.) or verge(site.x,site.y)<3.61 or clear_area(site,true):
 						continue
-					var scale := rand(.57,1.53)
-					var p := Vector3(site.x,height(site)-.08,site.y)
-					var transform := Transform3D(Basis(U,rand(0.,TAU)).scaled(Vector3.ONE*scale),p)
-					species[rng.randi_range(0,4)].append(transform)
-					solid(p+U*1.36,Vector3(.54*scale,4.9,.54*scale))
-					trees += 1
+					var size := rand(.57,1.53)
+					var yaw := rand(0.,TAU)
+					var id := rng.randi_range(0,4)
+					if terrain_normal(site).y<.86 or (site.y>50. and absf(site.x-10.3)<1.47):
+						continue
+					if site.y>121. and site.y<129. and site.x>-5. and site.x<17.:
+						continue
+					plant(species,id,site,size,yaw)
 			for i in 334:
 				var site := Vector2(x+rand(0.,31.),z+rand(0.,31.))
 				if verge(site.x,site.y)<2.48 or clear_area(site,false):
 					continue
 				var size := rand(.48,1.52)
-				var p := Vector3(site.x,height(site)-.025,site.y)
-				herb[rng.randi_range(0,3)].append(Transform3D(Basis(U,rand(0.,TAU)).scaled(Vector3.ONE*size),p))
-				undergrowth += 1
-			for i in 5:
-				instanced(_forest[i],species[i],92.,true)
-			for i in 4:
-				instanced(_litter[i],herb[i],39.,false)
+				var id := rng.randi_range(0,3)
+				var yaw := rand(0.,TAU)
+				groundcover(herb,site,id,size,yaw)
+			for i in species.size():
+				instanced(_forest[i],species[i],95.,true)
+			for i in herb.size():
+				instanced(_litter[i],herb[i],45.,false)
+	root.set_meta("trees",trees)
+	root.set_meta("avenue",hand_placed)
+	root.set_meta("understory",undergrowth)
 
 func fences() -> void:
 	group("IronLine")
@@ -269,9 +425,9 @@ func fences() -> void:
 		box(62,last+U*2.21,Vector3(.64,.16,.64))
 		for j in 60:
 			var p := Vector3(start+(j+1)*2.58*s,0,63+rand(-.169,.169))
-			box(28,p+U*.88,Vector3(.112,2.02,.112))
 			var v := Vector2(p.x,p.z)
-			var tip := height(v)
+			p.y = surface(v)
+			box(28,p+U*.82,Vector3(.112,2.21,.112))
 			if j<10:
 				for h: float in [.24,1.13,1.39]:
 					beam(18,last+U*h,p+U*h,.057,.047)
@@ -283,22 +439,23 @@ func fences() -> void:
 			else:
 				for h: float in [.14,.55,.92,1.23,1.55]:
 					var a := last+U*h
-					var b := p+U*(h+tip)
+					var b := p+U*h
 					var offset := (a+b)*.5-U*rand(.035,.19)
 					beam(17,a,offset,.012,.02)
 					beam(17,offset,b,.012,.02)
 			last = p
 		solid(Vector3(start+s*75,1.23,63),Vector3(150,4.4,.29))
-		for i in 4:
-			push(Vector3(150*s,0,0) if i<2 else Vector3(0,0,150*s),0.0 if i>=2 else T)
-			for j in 50:
-				var p := Vector3(-150+(j+i%2*50)*3.,0,0)
-				var v := frame*p
-				p.y = height(Vector2(v.x,v.z))
-				box(2,p+U,Vector3(.19,2.55,.19))
-				for h: float in [.52,1.5]:
-					box(1,p+R*1.5+U*h,Vector3(3.2,.2,.12))
-			pop()
+		for edge in 2:
+			var prev := O
+			for j in 101:
+				var p := Vector3(-150.+j*3.,0.,s*150.) if edge==0 else Vector3(s*150.,0.,-150.+j*3.)
+				p.y = surface(Vector2(p.x,p.z))
+				if edge==0 or (j!=0 and j!=100):
+					box(2,p+U*.83,Vector3(.19,2.59,.19))
+				if j>0:
+					for h: float in [.52,1.5]:
+						beam(1,prev+U*h,p+U*h,.19,.125)
+				prev = p
 	for side in [1.,-1.]:
 		for j in 10:
 			var start := Vector3(side*(18.+j%3*20.),0.,44.-j*17.)
@@ -306,12 +463,12 @@ func fences() -> void:
 			var last := O
 			for i in 7:
 				var p := start+R.rotated(U,slope)*i*2.71
-				if verge(p.x,p.z)<3.9:
+				if verge(p.x,p.z)<3.9 or clear_area(Vector2(p.x,p.z),false):
 					last = O
 					continue
-				p.y = height(Vector2(p.x,p.z))
+				p.y = surface(Vector2(p.x,p.z))
 				if last!=O and rng.randf()>.22:
 					for h: float in [.42,1.04]:
 						beam(2,last+U*h,p+U*(h if rng.randf()>.22 else .07),.124,.047)
-				beam(1,p-U*.21,p+U*1.32+R*rand(-.19,.19),.14,.119)
+				beam(1,p-U*.21,p+U*1.32+R*rand(-.057,.057),.14,.119)
 				last = p

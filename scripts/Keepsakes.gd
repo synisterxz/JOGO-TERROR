@@ -4,6 +4,7 @@ extends RefCounted
 const R := preload("res://scripts/RelicArt.gd")
 const C := preload("res://scripts/Correspondence.gd")
 const L := preload("res://scripts/Letterpress.gd")
+const Kit := preload("res://scripts/FieldKit.gd")
 const GOLD := Color("dfc083")
 const METAL := Color("898372")
 const BLACK := Color("111718")
@@ -172,7 +173,17 @@ static func object(c:CanvasItem,id:String,back:bool,elapsed:float,ratio:float,se
 		group = GameOptions.text("CLIPPINGS","RECORTES")
 	_caption(c,Vector2(COL,208),group,19,GOLD)
 	R.flourish(c,Vector2(COL,232),123.,Color(GOLD,.79))
-	if category==2:
+	if id in CaseFile.ARCHIVE and not second:
+		var slip := Rect2(91,276,345,335)
+		R.paper(c,slip,Color("f1dfb9"),1)
+		c.draw_rect(slip.grow(-10),Color("94774e"),false,1.3,true)
+		c.draw_circle(center,103.,Color(R.PEN,.35),false,1.15,true)
+		c.draw_circle(center,109.,Color(R.PEN,.27),false,1.,true)
+		Kit.icon(c,id,center,195.,R.INDIGO)
+		R.strip(c,slip.position+Vector2(20,1),-.41,106.,31.)
+		_caption(c,Vector2(COL,315),"Nº %02d    /    %s"%[CaseFile.ARCHIVE.find(id)+1,SitePlan.PLACES[id][2 if GameOptions.values.pt else 3].to_upper()],16,R.CARMINE)
+		_caption(c,Vector2(COL,582),Kit.name_of(id),29,R.PEN,R.HAND,610)
+	elif category==2:
 		cassette(c,id,elapsed,ratio,second)
 	elif id=="helena":
 		book(c)
@@ -193,4 +204,3 @@ static func object(c:CanvasItem,id:String,back:bool,elapsed:float,ratio:float,se
 		R.etch(c,symbol(id),plate.grow(-22),Color("392e23"))
 		R.strip(c,plate.position+Vector2(45,5),-.32,121.,36.)
 	_caption(c,Vector2(COL,681),C.name_for(id),34,L.CREAM,L.ITALIC,580)
-
