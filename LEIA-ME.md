@@ -5,14 +5,14 @@ Lucas Mendes restaura fitas de áudio. Vinte anos depois do desaparecimento de C
 
 ### Instalar o jogo completo para Windows
 
-1. Baixe **Ecos-Windows-x64.zip** na [página da versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.2.1). É um arquivo único. O pacote `Source code` é para quem deseja editar o projeto.
+1. Baixe [**Ecos-Windows-x64.zip**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.2.1/Ecos-Windows-x64.zip) na [página da versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.2.1). É um arquivo único. O pacote `Source code` é para quem deseja editar o projeto.
 2. Clique no ZIP com o botão direito, escolha **Extrair tudo** e selecione uma pasta nova.
 3. Entre em `Ecos-1.2.1` e abra **Ecos.exe**. O executável já inclui o jogo inteiro. Deixe `AjustarMenu.gd` e `override.cfg` da versão antiga fora dessa pasta.
 4. O menu abre sobre uma casa iluminada sob a chuva. Em **Opções**, confira **VERSÃO 1.2.1** e ajuste a música da abertura. Escolha **Iniciar jogo**. Se já houver uma partida, escolha **Continuar** ou confirme **Novo jogo**.
 
 ### Usar uma versão anterior para baixar menos
 
-1. Baixe **Atualizar-Ecos.zip** e extraia tudo em uma pasta nova. Reserve pelo menos 300 MB livres para a nova cópia.
+1. Baixe [**Atualizar-Ecos.zip**](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/Atualizar-Ecos.zip) e extraia tudo em uma pasta nova. Reserve pelo menos 300 MB livres para a nova cópia.
 2. Abra **Atualizar.exe** e escolha o **Echoes.exe** ou **Ecos.exe** original. Também pode escolher um ZIP completo do jogo anterior. Se você guardou as quatro partes **Ecos.zip.001** a **Ecos.zip.004**, mantenha-as juntas e selecione apenas a **.001**.
 3. Aguarde a confirmação. Ao lado de **Atualizar.exe**, entre em **Ecos-1.2.1** e abra **Ecos.exe**.
 4. O atualizador funciona offline com as duas edições originais de quatro partes, o Ato I 1.1 e o Ato I 1.2. Ele verifica os arquivos e preserva a instalação anterior. Para repetir, extraia o atualizador em outra pasta vazia. Se a edição não for reconhecida, use o jogo completo.

@@ -76,7 +76,9 @@ O diagnóstico produziu onze imagens de 1920 × 1080 e terminou com código 0. A
 
 ### Atualização local e entrega
 
-Os dois ZIPs da edição passaram nos testes do 7-Zip e da biblioteca `zipfile`. O SHA-256 do arquivo `Ecos-1.2.1\Ecos.exe` extraído é `b31ee7256ae2aca3940aba79f29c7dcb4d4b1be06ab20916d677f725acac3aaf`. O SHA-256 de cada pacote está em [SHA256.txt](https://github.com/synisterxz/JOGO-TERROR/releases/download/v1.2.1/SHA256.txt).
+Os arquivos em [windows-v1.2.1](https://github.com/synisterxz/JOGO-TERROR/tree/windows-v1.2.1) foram baixados sem autenticação e comparados com as cópias locais. O ZIP de Windows tem 145.630.780 bytes e fica no Git LFS. Use o [download direto](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.2.1/Ecos-Windows-x64.zip) para receber o pacote completo.
+
+Os dois ZIPs da edição passaram nos testes do 7-Zip e da biblioteca `zipfile`. O SHA-256 do arquivo `Ecos-1.2.1\Ecos.exe` extraído é `b31ee7256ae2aca3940aba79f29c7dcb4d4b1be06ab20916d677f725acac3aaf`. O SHA-256 de cada pacote está em [SHA256.txt](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/SHA256.txt).
 
 O atualizador foi executado no Wine com nove entradas válidas. Para cada edição original de quatro partes, foram testados o executável e o primeiro volume. Para o Ato I 1.1, foram testados o executável, o ZIP e os volumes. Para o Ato I 1.2, foram testados o ZIP e os volumes. Todos produziram o mesmo executável de 237.286.064 bytes. A janela de seleção também foi exercitada com `Ecos.zip.001` na presença das outras três partes. O executável reconstruído foi iniciado a partir de duas bases diferentes.
 
@@ -101,7 +103,7 @@ A pausa comum congela o relógio. O caderno conta leitura e ajustes por até doi
 
 ## Vídeo da interface 1.2.1
 
-`tests/InterfaceTour.gd` carrega a abertura com o tema “Chave de casa”, move Lucas até o carro com os controles reais, acende a lanterna e examina o envelope. A partir daí a câmera fica pausada. O vídeo usa o último quadro da estrada como fundo da interface e dois cortes escuros para passar ao estágio do portão e depois ao térreo. A demonstração usa os controles do jogo para seguir uma fita, colocar os dois alfinetes, virar as páginas e ampliar a leitura. Os saltos existem somente na demonstração, em perfil de ensaio. O [vídeo da versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/releases/download/v1.2.1/Gameplay-1.2.1.mp4) inclui áudio ambiente e efeitos. A gravação usa 1280 × 720 em uma cópia para captura, com 634 quadros a 24 quadros por segundo, H.264 e som estéreo AAC a 48 kHz. O projeto distribuído permanece em 1920 × 1080.
+`tests/InterfaceTour.gd` carrega a abertura com o tema “Chave de casa”, move Lucas até o carro com os controles reais, acende a lanterna e examina o envelope. A partir daí a câmera fica pausada. O vídeo usa o último quadro da estrada como fundo da interface e dois cortes escuros para passar ao estágio do portão e depois ao térreo. A demonstração usa os controles do jogo para seguir uma fita, colocar os dois alfinetes, virar as páginas e ampliar a leitura. Os saltos existem somente na demonstração, em perfil de ensaio. O [vídeo da versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/Gameplay-1.2.1.mp4) inclui áudio ambiente e efeitos. A gravação usa 1280 × 720 em uma cópia para captura, com 634 quadros a 24 quadros por segundo, H.264 e som estéreo AAC a 48 kHz. O projeto distribuído permanece em 1920 × 1080.
 
 ```powershell
 $Filme = Join-Path $env:TEMP "Visita-Santa-Monica.avi"

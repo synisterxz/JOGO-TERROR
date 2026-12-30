@@ -4,9 +4,11 @@ Jogo de terror psicológico focado em exploração, suspense e sobrevivência. A
 ## Ecos de Santa Mônica
 ### Ato I · A Volta para Casa
 
-[**Baixar o jogo para Windows x64**](https://github.com/synisterxz/JOGO-TERROR/releases/latest/download/Ecos-Windows-x64.zip) · [Atualizar uma cópia antiga](https://github.com/synisterxz/JOGO-TERROR/releases/latest/download/Atualizar-Ecos.zip) · [Ver a versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.2.1)
+[**Baixar o jogo para Windows x64 · 145,6 MB**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.2.1/Ecos-Windows-x64.zip) · [Atualizar uma cópia antiga · 29,8 MB](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/Atualizar-Ecos.zip) · [Ver a versão 1.2.1](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.2.1)
 
-Extraia o ZIP em uma pasta nova, entre em `Ecos-1.2.1` e abra **Ecos.exe**. O jogo roda offline no Windows 10 ou 11 de 64 bits com suporte a Vulkan. O pacote já inclui o motor e os recursos. Se você guardou as quatro partes antigas, o [atualizador](tools/update/README.md) consegue usá-las para montar uma nova cópia.
+Baixe **Ecos-Windows-x64.zip** pelo primeiro link. Extraia tudo em uma pasta nova, entre em `Ecos-1.2.1` e abra **Ecos.exe**. O jogo roda offline no Windows 10 ou 11 de 64 bits com suporte a Vulkan. O pacote já inclui o motor e os recursos. Se você guardou as quatro partes antigas, o [atualizador](tools/update/README.md) consegue usá-las para montar uma nova cópia.
+
+A [branch de distribuição no GitHub](https://github.com/synisterxz/JOGO-TERROR/tree/windows-v1.2.1) reúne os arquivos para jogadores. Confira os [resumos SHA-256](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/SHA256.txt) se quiser verificar o download.
 
 ![A casa da família vista da estrada, sob a chuva, no menu do jogo](.github/previa/Menu.png)
 
@@ -14,7 +16,7 @@ Vinte anos depois do desaparecimento de Clara, Lucas recebe uma fita de doze seg
 
 Investigue o sítio em primeira pessoa, examine os dois lados das cartas e restaure as gravações. Este ato começa na estrada e termina no térreo da casa. O andar de cima e o porão permanecem fechados.
 
-[Guia de controles](LEIA-ME.md) · [Vídeo de gameplay](https://github.com/synisterxz/JOGO-TERROR/releases/download/v1.2.1/Gameplay-1.2.1.mp4) · [Caderno de Lucas em PDF](https://github.com/synisterxz/JOGO-TERROR/releases/download/v1.2.1/Caderno-de-Lucas.pdf)
+[Guia de controles](LEIA-ME.md) · [Vídeo de gameplay](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/Gameplay-1.2.1.mp4) · [Caderno de Lucas em PDF](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.2.1/Caderno-de-Lucas.pdf)
 
 ### No caderno de Lucas
 
