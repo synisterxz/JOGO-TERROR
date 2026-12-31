@@ -1,17 +1,30 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · 1.3.0
+## Ato I · A Volta para Casa · 1.4.0
 
-[**Baixar o jogo para Windows x64 · ZIP único de 146,5 MB**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.3.0/Ecos-Windows-x64.zip) · [Atualizar uma cópia antiga · 30,9 MB](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.3.0/Atualizar-Ecos.zip) · [Ver 29 segundos de jogo](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.3.0/Gameplay-1.3.0.mp4)
+[**Baixar o jogo para Windows x64 · ZIP único de 163,1 MB**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.4.0/Ecos-Windows-x64.zip) · [Atualizar uma cópia antiga · 47,6 MB](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/Atualizar-Ecos.zip) · [Ver 18 segundos de jogo](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/Gameplay-1.4.0.mp4)
 
-Extraia **Ecos-Windows-x64.zip** em uma pasta nova e abra **`Ecos-1.3.0\Ecos.exe`**. O jogo roda offline no Windows 10 ou 11 de 64 bits com suporte a Vulkan. O pacote inclui o motor e todos os recursos. Deixe as correções de menu das primeiras versões fora dessa pasta.
+Extraia **Ecos-Windows-x64.zip** em uma pasta nova e abra **`Ecos-1.4.0\Ecos.exe`**. O jogo roda offline no Windows 10 ou 11 de 64 bits com suporte a Vulkan. O pacote inclui o motor e todos os recursos. Deixe as correções de menu das primeiras versões fora dessa pasta.
 
-Quem já tem o jogo pode usar o [atualizador local](tools/update/README.md). Ele também aceita as quatro partes antigas juntas. Selecione a primeira, com final `.001`. Para retomar o progresso, use **Continuar**. Para jogar a nova chegada desde o começo, guarde uma cópia da partida antes de escolher **Novo jogo**.
+Quem já tem o jogo pode usar o [atualizador local](tools/update/README.md). Ele também aceita as quatro partes antigas juntas. Selecione a primeira, com final `.001`. Para retomar o progresso, use **Continuar**. Para experimentar a primeira perseguição desde o começo, guarde uma cópia da partida antes de escolher **Novo jogo**.
 
-[Versão 1.3.0](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.3.0) · [Todos os downloads](https://github.com/synisterxz/JOGO-TERROR/tree/windows-v1.3.0) · [Verificação SHA-256](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.3.0/SHA256.txt) · [Guia de controles](LEIA-ME.md)
+[Versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.4.0) · [Todos os downloads](https://github.com/synisterxz/JOGO-TERROR/tree/windows-v1.4.0) · [Verificação SHA-256](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/SHA256.txt) · [Guia de controles](LEIA-ME.md)
 
-![A casa da família vista da alameda, com árvores na neblina e luz na janela de Clara](.github/previa/Alameda.jpg)
+![O Vigia de máscara de porcelana surpreende Lucas na alameda](.github/previa/Vigia.jpg)
 
 Vinte anos depois do desaparecimento de Clara, Lucas recebe uma fita de doze segundos. Ele reconhece o barulho da chuva no telhado da casa onde cresceu. Então escuta a voz da irmã.
+
+## Quando a luz acende
+
+Na estrada, algo respirou atrás de Lucas. O Vigia para quando a lanterna atinge a máscara. **Segure o facho ali por dois segundos.** Na volta ao quintal, o Farejador abaixa a cabeça antes de saltar. Saia da frente e corra para o poste mais próximo. Debaixo da luz, Lucas recupera o fôlego e os ferimentos começam a fechar.
+
+| O estojo do caseiro | O Farejador na estrada |
+|---|---|
+| ![Estojo iluminado por velas ao pé da escada](.github/previa/Estojo.jpg) | ![Criatura de quatro patas sob chuva](.github/previa/Farejador.jpg) |
+
+- À direita da escada, use **E** para pegar a pistola. **1** guarda ou equipa. Segure o **botão direito** para mirar, clique com o **esquerdo** para disparar e use **R** para recarregar. Em **I**, selecione a arma para ler o papel escondido sob o veludo. Os cartuchos são escassos. Mire na máscara ou tente escapar sem atirar.
+- **F** liga a lanterna. **B** troca a pilha. Nas quatro fotos da casa, mantenha a luz sobre o papel e segure **X** para revelar uma pista. [Repare na marca que aparece no vidro.](.github/previa/Negativo.jpg)
+- Em 15 mecanismos, segure **X** para forçar a passagem assim que tiver as pistas necessárias. O barulho atrai um perseguidor. **E** abre a bancada, uma alternativa silenciosa.
+- **M** mostra 43 refúgios e as seis reservas de munição do sítio. Amplie a folha para ver até onde vai a luz. A planta do térreo mostra o estojo até que você recolha a pistola.
 
 ## Primeiro, a casa
 
@@ -19,7 +32,7 @@ Contorne o tronco pela esquerda e procure o diário na guarita. Os carimbos do c
 
 No térreo, procure as alturas riscadas no batente, o relógio parado e um bilhete no livro vermelho. Helena deixou pistas sobre três peças que faltam no guincho do poço. Solte o ferrolho da porta da frente com **E** e volte ao quintal. A passagem fica livre nos dois sentidos.
 
-![Mapa do sítio com o ponto de ônibus marcado, as peças do guincho e a trilha até o objetivo](.github/previa/Pecas.png)
+![Refúgios iluminados, munição e rota até a peça do guincho no ponto de ônibus](.github/previa/Pecas.jpg)
 
 - **M** abre o mapa. Na busca pelas peças, **1**, **2** e **3** escolhem entre capela, lavanderia e ponto de ônibus. **A / D** percorrem os achados e **X** retoma a pista principal.
 - **Botão direito** fixa uma marca pessoal. **G** volta à marca. O sítio e a planta do térreo guardam um alfinete cada.
@@ -44,11 +57,11 @@ As 14 gravações podem ser restauradas no caderno a qualquer momento depois da 
 
 ## Som e conforto
 
-O jogo contém clarões de tempestade e sons repentinos. Em **Opções**, reduza os clarões, desligue o movimento da câmera ou ajuste brilho, volume e música. O tema original **Chave de casa** tem controle de volume próprio. A interface está disponível em português e inglês.
+O jogo contém clarões de tempestade e sons repentinos. Em **Opções**, reduza os clarões, desligue o movimento da câmera ou ajuste brilho, volume e música. O controle **Música** regula **Chave de casa**, na chegada, e **Lastro**, uma composição original que cresce durante as perseguições. A interface está disponível em português e inglês.
 
 ## Abrir o projeto
 
-1. Clone este repositório ou baixe o [projeto Godot completo da versão 1.3.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.3.0.zip) e extraia tudo.
+1. Clone este repositório ou baixe o [projeto Godot completo da versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.4.0.zip) e extraia tudo.
 2. Importe `project.godot` no **Godot 4.8 Standard**. Aguarde o fim da importação.
 3. Pressione **F5** para jogar. Para exportar, instale os modelos oficiais da mesma versão e use a predefinição **Windows Desktop**.
 

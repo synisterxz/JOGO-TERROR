@@ -15,6 +15,8 @@ signal equipment_sound(key: String)
 @onready var lamp: HandLight = $Flashlight
 @onready var collider: CollisionShape3D = $Collider
 @onready var interactor: RayCast3D = $CameraJuice/Camera3D/InteractionSystem
+var holding := false
+var strain := 0.
 var enabled := true
 var stamina := 1.0
 var exhausted := false
@@ -50,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_look_accum += event.screen_relative
 	elif event.is_action_pressed("flashlight"):
 		lamp.toggle()
-	elif event.is_action_pressed("reload"):
+	elif event.is_action_pressed("battery") or (event.is_action_pressed("reload") and not holding):
 		lamp.replace_cell()
 	elif event.is_action_pressed("interact"):
 		_use = true
@@ -75,7 +77,7 @@ func inspect() -> String:
 	return interactor.call("aim")
 
 func _look(delta: float) -> void:
-	var drag := _look_accum.limit_length(1560.0)*sensitivity
+	var drag := _look_accum.limit_length(1560.0)*sensitivity*(1.-.331*rig.shouldering)
 	_look_accum = Vector2.ZERO
 	target_yaw -= drag.x
 	target_pitch = clampf(target_pitch-drag.y,-1.47,1.44)
@@ -104,8 +106,8 @@ func _physics_process(delta: float) -> void:
 		crouch = next
 		_capsule.height = lerpf(1.78,1.153,crouch)
 		collider.position.y = _capsule.height * .5
-	sprinting = input.length() > .5 and input.y < 0 and not down and crouch < .25 and not exhausted and Input.is_action_pressed("sprint")
-	var rate := lerpf(sprint_speed if sprinting else walk_speed,crouch_speed,crouch)
+	sprinting = input.length() > .5 and input.y < 0 and not down and crouch < .25 and not exhausted and rig.shouldering<.18 and Input.is_action_pressed("sprint")
+	var rate := lerpf(sprint_speed if sprinting else walk_speed,crouch_speed,crouch)*(1.-.325*rig.shouldering)*(1.-.71*strain)
 	var alpha := 1.0-exp(-delta*(14.0 if input.length() > 0 else 22.0))
 	velocity.x = lerpf(velocity.x, direction.x*rate, alpha)
 	velocity.z = lerpf(velocity.z, direction.z*rate, alpha)

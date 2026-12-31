@@ -28,6 +28,10 @@ const FILM := ["engine","bucket","window","slam","ending"]
 @onready var rocker: Node3D = $Estate/Rocker
 @onready var mailbox: Node3D = $Estate/MailFlap
 var case := ActState.new()
+var lights := NightLights.new()
+var score := Nocturne.new()
+var gun := Sidearm.new()
+var hunt := NightHunt.new()
 var printed := preload("res://scripts/PrintedClues.gd").new()
 var targets := {}
 var finds := {}
@@ -68,6 +72,11 @@ func _ready() -> void:
 	audio.bind_listener(player.lens)
 	storm.configure(estate,$Atmosphere,player,audio)
 	storm.thunder_arrived.connect(_on_thunder)
+	lights.name = "NightLights"
+	add_child(lights)
+	lights.install(self,storm,player)
+	score.name = "Nocturne"
+	add_child(score)
 	weather.player = player
 	weather.storm = storm
 	water.setup(player.lens)
@@ -87,6 +96,14 @@ func _ready() -> void:
 		targets[id] = area
 	shot_init()
 	hud.setup(player,audio,case)
+	gun.install(player,case,audio,self)
+	gun.message.connect(_weapon_note)
+	gun.changed.connect(_equipment_changed)
+	add_child(hunt)
+	hunt.bind(player,case,score,gun,lights,audio,hud.overlay,house)
+	hunt.checkpoint.connect(checkpoint)
+	hunt.forced.connect(_force_open)
+	hud.overlay.hunt = hunt
 	hud.preferences_changed.connect(_preferences)
 	hud.solved.connect(_solve)
 	hud.checkpoint.connect(checkpoint)
@@ -184,6 +201,7 @@ func _complete_turn() -> void:
 		_begin("ending",true)
 
 func _on_resume() -> void:
+	hunt.resume()
 	if finished:
 		hud.overlay.fade_to_black = 0.
 		player.enabled = true
@@ -264,6 +282,7 @@ func _restore() -> void:
 
 func _refresh() -> void:
 	printed.sync(case)
+	lights.sync(case)
 	for part in [$Estate/Winch,$Estate/WellRope,$Estate/Bucket]:
 		part.visible = case.has("rig")
 	if not case.has("well"):
@@ -320,8 +339,21 @@ func _required(id: String) -> bool:
 		hud.overlay.notify(case.guidance(missing),5.)
 	return false
 
+func _weapon_note(en:String,pt:String) -> void:
+	hud.overlay.notify(GameOptions.text(en,pt),4.2)
+
+func _equipment_changed() -> void:
+	lights.sync(case)
+	checkpoint()
+
 func _use(id: String) -> void:
 	if cut!="" or not player.enabled or get_tree().paused:
+		return
+	if id=="pistol":
+		gun.acquire()
+		return
+	if id in lights.caches:
+		gun.refill(id)
 		return
 	if id in CLOSED:
 		audio.at("rattle",targets[id].global_position,-6.,"House",8.4)
@@ -393,7 +425,12 @@ func _use(id: String) -> void:
 	_refresh()
 	checkpoint()
 
-func _solve(id: String) -> void:
+func _force_open(id:String) -> void:
+	if id=="mail":
+		create_tween().tween_property(mailbox,"rotation:x",1.32,.34)
+	_solve(id,true)
+
+func _solve(id: String,noisy:=false) -> void:
 	if id in CaseFile.ARCHIVE:
 		case.restored[id] = true
 		hud.open("journal",id)
@@ -448,7 +485,7 @@ func _solve(id: String) -> void:
 			hud.say("feedback",3.4)
 			hud.open("record",id)
 		_:
-			if id in CaseFile.RECORDS:
+			if not noisy and id in CaseFile.RECORDS:
 				hud.open("record",id)
 	_refresh()
 	checkpoint()
@@ -483,10 +520,11 @@ func _light_power() -> void:
 	if _headlights:
 		_headlights.emission_energy_multiplier = flash*5.23
 	if _lamp_material:
-		_lamp_material.emission_energy_multiplier = storm.supply*6.8
+		_lamp_material.emission_energy_multiplier = 7.8+storm.supply*3.5
 	for cone in $Roadside/OverheadLights.get_children():
 		if cone is SpotLight3D:
-			cone.light_energy = storm.supply*(19.+sin(t*4.61))
+			cone.light_energy = (22.+storm.supply*11.+sin(t*4.61))
+			cone.spot_angle = 54.
 			cone.rotation.x = -PI*.5+.067*storm.wind*sin(t*2.636)
 	$Roadside/Motor/Pilot.light_energy = .158+.067*sin(t*3.38) if not storm.powered else .031
 
@@ -519,7 +557,7 @@ func _animate(dt: float) -> void:
 func _show_grounds(on: bool) -> void:
 	# Expose the yard before the door starts to move. Never show a blank
 	# backdrop through an open door, even on a reload in the entrance hall.
-	for obj:Node3D in [$Estate/Facade,$Landscape,$Roadside,$Perches,$Atmosphere/PorchProbe,
+	for obj:Node3D in [lights,$Estate/Facade,$Landscape,$Roadside,$Perches,$Atmosphere/PorchProbe,
 			$Atmosphere/YardProbe,$Puddles]:
 		obj.visible = on
 
@@ -746,10 +784,13 @@ func _physics_process(dt: float) -> void:
 		audio.set_shelter(1. if _under_roof(p) else 0.)
 	storm.indoor = move_toward(storm.indoor,float(locked),dt*1.846)
 	_shock = maxf(0.,_shock-dt*.59)
-	player.threat = maxf(_shock,maxf(storm.foreground_threat,house.tension))
+	hunt.tick(dt,cut!="" or house.mirror_phase in [1,2,3,4],locked)
+	player.threat = maxf(hunt.threat,maxf(_shock,maxf(storm.foreground_threat,house.tension)))
 	audio.set_tension(player.threat,player.exertion)
+	score.mix_scene(dt,player.threat,locked,audio.tape.playing or cut=="ending",finished)
 	_animate(dt)
-	_watch(p)
+	if hunt.rewind<=0.:
+		_watch(p)
 	if cut!="":
 		_shot_tick(dt)
 	if house.mirror_phase==3 and house.elapsed>2.4 and hud.overlay.key!="turn":
@@ -763,10 +804,88 @@ func _capture_desk(tag:String) -> bool:
 	await RenderingServer.frame_post_draw
 	return get_viewport().get_texture().get_image().save_png("user://ato-i-"+tag+".png")==OK
 
+func _test_pose(point:Vector3,look:Vector3,lit:bool) -> void:
+	player.clear_input()
+	player.position = point
+	_last_position = point
+	_progress = case.goal()
+	var d := (point+Vector3.UP*1.646).direction_to(look)
+	player.cinematic_pose(.017,atan2(-d.x,-d.z),asin(d.y))
+	player.lamp.enabled = lit
+	player.lamp.follow(player.lens,player.rig,.1,true)
+	hunt.warn_time = 0.
+	hud.overlay.key = ""
+	hud.overlay.age = 61.
+	hud.overlay.custom_time = 0.
+	hud.overlay.goal_time = 0.
+	hud.overlay.found_time = 0.
+	for i in 4:
+		await get_tree().physics_frame
+
+# --verify-act1 is restricted to a throwaway playthrough. The pictures use
+# procedural poses and normal rendering, interaction rays and hit detection.
+func _check_night(photos:bool) -> bool:
+	var ok := lights.pools.size()==43 and lights.caches.size()==6
+	ok = ok and score.room.playing and score.pursuit.playing and score.room.stream.loop and score.pursuit.stream.loop
+	for i in 3:
+		ok = ok and storm._pools[i].light_energy>=11. and storm._filaments[i].emission_energy_multiplier>4.
+	_intro = true
+	storm.indoor = 1.
+	hunt.transition(true)
+	await _test_pose(Vector3(.4,1.575,-2.81),targets.pistol.global_position,false)
+	var held := player.inspect()
+	if photos:
+		ok = await _capture_desk("estojo") and ok
+	if held=="pistol":
+		_use(held)
+	ok = ok and gun.drawn() and gun.issued==1
+	hud.open("bag")
+	hud.desk._act("item_pistol")
+	ok = ok and hud.desk.page=="journal" and hud.desk.selected=="pistol"
+	if photos:
+		ok = await _capture_desk("recado") and ok
+	hud.resume()
+	gun.lift = 1.
+	var shot:MeshInstance3D = hunt.silver.sheets.album
+	await _test_pose(Vector3(-4.924,1.575,-2.767),shot.global_position,true)
+	var focus := player.inspect()
+	ok = ok and focus=="album" and hunt.silver.focused(player,focus)
+	hunt.silver.light("album",1.)
+	if photos:
+		ok = await _capture_desk("negativo") and ok
+	_outside()
+	hunt.transition(false)
+	storm.indoor = 0.
+	var road := Vector3(-2.72,.023,42.07)
+	await _test_pose(road,Vector3(-2.72,1.497,37.17),true)
+	var watchman := hunt.bring(Vector3(-2.72,.023,37.174),false)
+	hunt.grace = 4.
+	for i in 5:
+		await get_tree().physics_frame
+	if photos:
+		ok = await _capture_desk("vigia") and ok
+	await _test_pose(road,watchman.pose.aim_at(),true)
+	var fired := gun.fire()
+	var mask:bool = fired and gun.lethal and watchman.life<=0 and case.sidearm.rounds==6
+	ok = ok and mask
+	hunt.clear_wave()
+	gun.kick = 0.
+	gun.cooldown = 0.
+	gun.hit_time = 0.
+	gun._flare_left = 0.
+	var animal := hunt.bring(Vector3(-2.55,.016,38.94),true)
+	await _test_pose(road,Vector3(-2.59,.998,38.94),true)
+	ok = ok and animal.animal and animal.life==2 and animal.pose.aim_at().is_finite()
+	if photos:
+		ok = await _capture_desk("farejador") and ok
+	print("NIGHT | lights=",lights.pools.size()," | caches=",lights.caches.size()," | case=",held," | negative=",focus," | mask=",mask," | rounds=",case.sidearm.rounds," | hound=",animal.animal)
+	return ok
+
 func _native_check() -> void:
+	hunt.normal_spawns = false
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var ok := targets.size()>=64 and audio.missing.is_empty()
+	var ok := targets.size()>=71 and audio.missing.is_empty() and audio.streams.size()>=69
 	ok = ok and is_instance_valid(house.mirror.lens) and is_instance_valid(house.tv.shader)
 	ok = ok and is_instance_valid(_lamp_material) and is_instance_valid(_headlights)
 	ok = ok and hud.plate.texture!=null and GameOptions.values.has("pt")
@@ -814,6 +933,7 @@ func _native_check() -> void:
 	# actual imported sheet, the folded letter and the indoor plan in the PCK.
 	case.mark("trunk")
 	printed.sync(case)
+	lights.sync(case)
 	hud.open("record","trunk")
 	ok = ok and not printed.envelope.visible and hud.desk.selected=="trunk"
 	if photos:
@@ -900,6 +1020,7 @@ func _native_check() -> void:
 	_watch(player.position)
 	ok = ok and case.indoors() and house.active and locked and cut=="" and front.rotation.y>1.53
 	print("FIELD | finds=",finds.size()," | boards=",boards," | re-entry=",case.indoors()," | winch=",$Estate/Winch.visible)
+	ok = await _check_night(photos) and ok
 	print("ACT I ", "PASS" if ok else "FAIL"," | trees=",trees," | targets=",targets.size()," | audio=",audio.streams.size()," | reels=",reel_count," | rooms=6 | plate=",hud.plate.size)
 	await shutdown()
 	get_tree().quit(0 if ok else 1)
@@ -907,6 +1028,8 @@ func _native_check() -> void:
 func shutdown() -> void:
 	# Give the audio mixer a chance to release its final stream references.
 	process_mode = Node.PROCESS_MODE_DISABLED
+	score.room.stop()
+	score.pursuit.stop()
 	audio.stop_all()
 	hud.desk.rain.stop()
 	hud.desk._silence()

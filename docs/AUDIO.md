@@ -10,9 +10,23 @@ Os sons do cenário incluem gravações em domínio público e CC0, efeitos prod
 
 O tema instrumental do menu foi criado para o jogo com OpenAI Sound. O piano e as cordas acompanham a chuva da tela de chegada. O arquivo de origem estéreo está em `tools/masters/chave-de-casa.wav`, com 54 segundos a 48 kHz. A cópia de jogo em `assets/music/chave-de-casa.ogg` ganhou 12 dB, uma entrada curta e uma cauda suave. Há 1,55 s antes da primeira nota e 2,45 s após o final. O ciclo de 58 segundos deixa a chuva soar sozinha entre as repetições.
 
-O controle **Música do menu** regula o canal `Music` entre 0 e 100% e começa em 70%. O volume geral continua valendo para todos os canais. A música termina na transição para a estrada. Ela não acompanha a pausa, o caderno nem as fitas do jogo.
+O controle **Música** regula o canal `Music` entre 0 e 100% e começa em 70%. O volume geral continua valendo para todos os canais. O tema de abertura termina na transição para a estrada. Ali começa a trilha da investigação.
 
 O arquivo `cassette.wav` tem exatamente 12 segundos, 576.000 amostras mono de 16 bits a 48 kHz. Há chuva sobre zinco, três batidas na madeira e a voz de Clara. O texto aparece também no caderno. Os 14 rolos de campo têm seis trechos cada. Somados, os rolos têm 5.476.800 amostras a 24 kHz, ou 228,2 segundos.
+
+## Lastro
+
+A composição instrumental de tensão foi criada para o jogo com OpenAI Sound. O original `tools/masters/night/lastros.wav` tem 78 segundos em estéreo, 16 bits e 48 kHz. O piano preparado, o registro grave das cordas e os ruídos de vidro ficam em primeiro plano na exploração. O pulso acelera a sensação de perigo quando uma criatura se aproxima.
+
+| Arquivo em `assets/music` | Uso | Duração |
+|---|---|---|
+| `chave-de-casa.ogg` | Tela de chegada | 58 s |
+| `lastro.ogg` | Exploração | 42,353 s |
+| `lastro_perseguicao.ogg` | Perseguição | 28,235 s |
+
+Os dois ciclos de Lastro tocam em paralelo no canal `Music`. Dois ciclos longos duram o mesmo que três curtos. `Nocturne.gd` usa uma transição de potência constante conforme o perigo, reage aos disparos, abaixa a música em 12,5 dB nas falas e reserva pausas para ruídos da casa. O menu de pausa e o caderno suspendem essas fontes. O controle **Música** regula as três faixas.
+
+`tools/audio/night_score.py` usa os sete arquivos de origem em `tools/masters/night/`. Para refazer apenas esse material em uma cópia do projeto, use Python com NumPy e SciPy e instale FFmpeg com suporte a Vorbis. Execute `python tools/audio/night_score.py` e reimporte o projeto. O processo grava os dois ciclos e nove efeitos mono a 48 kHz. Os disparos recebem reflexos breves, as duas criaturas têm respirações distintas, as pancadas são espaciais e a quebra de máscara tem um efeito próprio.
 
 ## Em jogo
 
@@ -55,12 +69,13 @@ Em `assets/audio/reels/index.json`, cada unidade representa 0,1 s ou 2.400 amost
 
 ## Arquivos exatos
 
-Os caminhos abaixo são relativos a `res://assets/audio/`. Há 60 sons principais e 14 rolos. O tema musical está na pasta `assets/music/`.
+Os caminhos abaixo são relativos a `res://assets/audio/`. Há 69 sons principais e 14 rolos. As três faixas musicais estão na pasta `assets/music/`.
 
 ```text
 bell.wav
 bird.wav
 bolt.wav
+break_mask.wav
 breaker.wav
 breath.wav
 cassette.wav
@@ -76,6 +91,7 @@ door_creak.wav
 door_slam.wav
 drawer.wav
 drip.wav
+eject.wav
 footstep_mud_01.wav
 footstep_mud_02.wav
 footstep_mud_03.wav
@@ -96,9 +112,15 @@ gate.wav
 generator_loop.wav
 generator_start.wav
 heartbeat.wav
+hound_cry.wav
+hound_growl.wav
 house_groan.wav
+keeper_cry.wav
+keeper_inhale.wav
 knock.wav
+knock_deep.wav
 paper.wav
+rack.wav
 radio_loop.wav
 rain_indoors_muffled.ogg
 rain_loop.ogg
@@ -109,7 +131,6 @@ reels/camp.wav
 reels/cross.wav
 reels/glass.wav
 reels/hive.wav
-reels/index.json
 reels/kiln.wav
 reels/mill.wav
 reels/pier.wav
@@ -119,6 +140,7 @@ reels/school.wav
 reels/station.wav
 reels/wreck.wav
 reload.wav
+report.wav
 roof_loop.ogg
 scratch.wav
 switch.wav

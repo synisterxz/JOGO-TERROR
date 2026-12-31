@@ -1079,7 +1079,7 @@ func _draw_bag() -> void:
 	_word(Vector2(x,655),text("Field finds","Achados do sítio")+"    %02d / 14"%case.found_count(),21,CREAM)
 	_word(Vector2(1509,655),"%.2f km"%(case.distance/1000.),21,CREAM,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(x,685.),Vector2(1510,685.),EDGE,1.,true)
-	A.keycap(self,Vector2(x+17,742.),"R")
+	A.keycap(self,Vector2(x+17,742.),"B")
 	_paragraph(text("Replace a battery. Below 12% with no spares, use the emergency dynamo.","Troque a pilha. Abaixo de 12% e sem reservas, acione o dínamo de emergência."),Rect2(x+58,708,483,98),20,GOLD)
 
 
@@ -1129,7 +1129,9 @@ func _draw_map() -> void:
 		_word(Vector2(x,528),text("CURRENT ROOM","CÔMODO ATUAL"),17,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,640,2)
 		_word(Vector2(x,568),room,32,CREAM,L.ITALIC)
 		var advice := text("Use E at the front door to release the bolt. You can come back inside at any time.","Use E na porta da frente para soltar o ferrolho. Você pode entrar de novo a qualquer hora.")
-		if case.has("unlatched"):
+		if not case.has("pistol"):
+			advice = text("The warden left his pistol to the right of the stairs. Use E at the front door to get back out.","A pistola do caseiro fica à direita da escada. Para voltar ao jardim, use E na porta da frente.")
+		elif case.has("unlatched"):
 			advice = text("The front door is open. The upstairs and basement doors are locked.","A porta da frente está aberta. O andar superior e o porão continuam trancados.")
 		_paragraph(advice,Rect2(x,594,489,88),21,ASH)
 	else:
@@ -1157,7 +1159,7 @@ func _outdoor_key(x: float) -> void:
 	var entry := hover.trim_prefix("track_") if hover.begins_with("track_") else ""
 	var work := case.has("helena") and case.has("clock") and not case.has("rig")
 	var label := text("FIELD FINDS","ACHADOS DO SÍTIO")+"    %02d / 14"%case.found_count()
-	var tip := text("Select a number to see the route. You can return to the grounds after entering the house.","Marque um número para ver a trilha. Você pode voltar ao quintal depois de entrar na casa.")
+	var tip := text("Select a number to see the trail. The lamps keep them away. Zoom in to see their reach.","Marque um número para ver a trilha. Os postes afastam as criaturas. Amplie para ver o alcance da luz.")
 	if entry in CaseFile.ARCHIVE:
 		label = CaseFile.title(entry)
 		if case.has(entry):

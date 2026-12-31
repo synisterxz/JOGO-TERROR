@@ -2,6 +2,12 @@ extends "res://tests/Menu.gd"
 ## Exercise the route back to the main menu through real controls.
 ## The test fast-forwards the case, uses a practice profile and never saves.
 func _begin() -> void:
+	if DisplayServer.get_name()=="headless":
+		printerr("Use the Vulkan renderer to exercise menu transitions.")
+		quit(2)
+		return
+	if not OS.get_cmdline_user_args().is_empty():
+		output = OS.get_cmdline_user_args()[0]
 	ActState.practice = true
 	GameOptions.loaded = true
 	GameOptions.values = GameOptions.DEFAULTS.duplicate()

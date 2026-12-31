@@ -6,6 +6,7 @@ const ITEMS := {
 	"book":["Postman’s journal","Diário do carteiro"],
 	"gate":["House key","Chave da casa"],
 	"radio":["Pocket compass","Bússola de bolso"],
+	"pistol":["The warden’s pistol","Pistola do caseiro"],
 	"clock":["Clock key • 02:14","Chave do relógio • 02h14"],
 	"helena":["Helena’s letter","Bilhete de Helena"],
 	"chapel":["Braided bell cord","Corda do sino"],
@@ -50,6 +51,8 @@ const ITEMS := {
 	"cross":["Wooden rosary","Terço de madeira"]
 }
 const NAMES := {
+	"ammunition":["Take five cartridges","Pegar cinco cartuchos"],
+	"pistol":["Take the pistol","Pegar a pistola"],
 	"prime":["Prime the pump","Acionar a bomba da cisterna"],
 	"abacus":["Use the school abacus","Usar o ábaco da escola"],
 	"measure":["Sort the rain samples","Ordenar as amostras de chuva"],
@@ -118,7 +121,7 @@ const THOUGHT := {
 	"bolt":["It slides. Someone oiled it.","Deslizou. Alguém passou óleo aqui."],
 	"found":["Two spare batteries collected.","Guardei duas pilhas de reserva."],
 	"full":["The battery is full.","A pilha está cheia."],
-	"empty":["Battery empty. Press R to replace it.","A pilha acabou. Aperte R para trocar."],
+	"empty":["Battery empty. Press B to replace it.","A pilha acabou. Aperte B para trocar."],
 	"no_spare":["Keep the reserve dynamo for below 12%.","O dínamo de emergência funciona abaixo de 12%."],
 	"dynamo":["The dynamo restored a little charge.","Recuperei um pouco de carga com o dínamo."],
 	"reloaded":["Fresh battery fitted.","Pilha trocada."],
@@ -159,6 +162,8 @@ static func choose(pair: Array) -> String:
 	return pair[1 if GameOptions.values.pt else 0]
 
 static func title(id: String) -> String:
+	if id.begins_with("cache_"):
+		return choose(NAMES.ammunition)
 	if id in ARCHIVE:
 		return SitePlan.PLACES[id][2 if GameOptions.values.pt else 3]+"   •   "+choose(ITEMS[id])
 	if id in NAMES:
@@ -176,6 +181,7 @@ static func year() -> String:
 	return GameOptions.text("14 NOV 2026","14 NOV 2026")
 
 const RECORDS := {
+	"pistol":["The warden taped a warning inside the lid.\n\n“Keep the light on the Watchman’s mask. When the Hound lowers its head, step aside. Neither will follow you under a lamp.”\n\nUnder the velvet, a scrap from my copybook. Clara used to write the L in my name backwards.\n\n“Lucas, tonight it’s your turn to be on the inside.”","O caseiro colou um aviso na tampa.\n\n“Mantenha a luz na máscara do Vigia. Quando o Farejador abaixar a cabeça, desvie. Nenhum dos dois passa pela luz dos postes.”\n\nSob o veludo, um pedaço do meu caderno de caligrafia. A Clara sempre escrevia o L do meu nome ao contrário.\n\n“Lucas, hoje é sua vez de ficar do lado de dentro.”"],
 	"cassette":["No sender. Brown wrapper. The oxide is intact along twelve seconds and gone from the rest of the reel.\n\nThree knocks. Rain on the zinc roof. Then a girl, very close to the microphone.\n\n“Lucas... open up. I promise I’ll be quiet. Just don’t leave me in the dark.”\n\nI restore tapes for a living. I know the difference between an echo and two voices. I’m afraid to check this one.","Sem remetente. Papel pardo. O óxido está intacto por doze segundos. O resto da fita foi raspado.\n\nTrês batidas. Chuva no telhado de zinco. Depois, uma menina, bem perto do microfone.\n\n“Lucas... abre. Eu prometo que não faço barulho. Só não me deixa no escuro.”\n\nEu ganho a vida restaurando fitas. Sei distinguir um eco de duas vozes. Tenho medo de conferir essa."],
 	"trunk":["LUCAS MENDES • SOUND RESTORATION\n\nThe return address has been cut out with scissors. My surname is written the way Mum wrote it, the last letter running underneath the rest. There’s a strip of yellow tape on the back.\n\n“Listen on the hill. Rádio Serra, 93.7 FM. Centre the needle on the sixth line.”\n\nIt’s 14 November. I turned twenty-eight in March. Clara would be twenty-seven.","LUCAS MENDES • RESTAURO DE ÁUDIO\n\nRecortaram o endereço do remetente com tesoura. Escreveram Mendes como a mãe escrevia, com o último esse por baixo do nome todo. No verso, um pedaço de fita amarela.\n\n“Ouça no alto da serra. Rádio Serra, 93,7 FM. Centralize a agulha no sexto traço.”\n\nHoje é 14 de novembro. Fiz vinte e oito em março. Clara teria vinte e sete."],
 	"tree":["No splinters on the road side. The tree was already hollow. The copper wire has come down with it.\n\nThere is room for a person at the left end of the trunk. Past the bend, the keeper’s lodge used to be the first window I saw from the back seat.","Não há lascas do lado da estrada. A árvore já estava oca. Levou o fio de cobre junto.\n\nDá para passar a pé pela esquerda do tronco. Depois da curva fica a guarita. Era a primeira janela que eu via do banco de trás."],
@@ -193,7 +199,7 @@ const RECORDS := {
 	"ceramic":["A 20 amp fuse wrapped in a school handkerchief. Clara sewed the letters C. M. on the corner in green. I recognised my stitches on the back, where I tried to fix the loose thread.","Um fusível de 20 ampères embrulhado num lenço de escola. Clara bordou C. M. num canto, em verde. Reconheci os meus pontos do avesso, onde tentei prender a linha solta."],
 	"fuel":["There are four litres left in the biggest can. The handle still has a strip of garden hose round it. Mum did that to protect her fingers.","Sobraram quatro litros na lata maior. Ainda tem um pedaço de mangueira enrolado na alça. A mãe fazia isso pra não machucar os dedos."],
 	"survey":["LOAD TEST  /  14 NOV 2006\n\nSomeone circled the final reading of 5 A three times. That was the setting for a single load. The well. The nameplate says 220 V.\n\nBetween two lines of numbers I found an eight-year-old’s drawing of a fish. I still draw them facing left.","TESTE DE CARGA  /  14 NOV 2006\n\nAlguém circulou três vezes a última leitura de 5 A. Era o ajuste para uma carga só. O poço. A placa do motor diz 220 V.\n\nEntre duas linhas de números encontrei o peixe que desenhei com oito anos. Até hoje desenho os peixes olhando pra esquerda."],
-	"generator":["The lamps came back one after another. A cable runs west from the distribution box. It ends in the clearing by the dry well.\n\nWhen Dad took our keys away Clara said she’d put one where he was afraid to look.","Os postes voltaram um a um. Um cabo sai da caixa de distribuição para oeste. Acaba na clareira do poço seco.\n\nQuando o pai tomou nossas chaves, a Clara disse que ia esconder uma onde ele não tivesse coragem de olhar."],
+	"generator":["The lamps grew brighter one after another. A cable runs west from the distribution box. It ends in the clearing by the dry well.\n\nWhen Dad took our keys away Clara said she’d put one where he was afraid to look.","A luz dos postes ficou mais forte, uma lâmpada de cada vez. Um cabo sai da caixa de distribuição para oeste. Acaba na clareira do poço seco.\n\nQuando o pai tomou nossas chaves, a Clara disse que ia esconder uma onde ele não tivesse coragem de olhar."],
 	"well":["The switchboard key was tied to the bucket with green thread. I know that voice.\n\n“Don’t make a sound.”\n\nWhen I was afraid she’d make me guess where a noise had come from. Once I could name it, I could sleep.","A chave do quadro estava presa ao balde com linha verde. Eu conheço aquela voz.\n\n“Não faz barulho.”\n\nQuando eu sentia medo, ela me fazia adivinhar de onde vinha um som. Quando eu conseguia dar um nome, dormia."],
 	"welcome":["MOVING SERVICE • CLOSED ORDER\n\nCancelled by H. Mendes on 13 November 2006. Two single beds, an upright clock, a crate of glass. The keys were never returned.\n\nOn the back is a sketch of the first floor. The kitchen is past the long table on the left. Opposite the living room is Dad’s study. The secondary fuse box is beyond the stairs.","MUDANÇAS • ORDEM ENCERRADA\n\nCancelada por H. Mendes em 13 de novembro de 2006. Duas camas de solteiro, um relógio de pé e uma caixa de louça. As chaves nunca foram devolvidas.\n\nNo verso tem uma planta do térreo. A cozinha fica depois da mesa comprida, à esquerda. Em frente à sala de estar fica o escritório do pai. O quadro secundário fica atrás da escada."],
 	"marks":["LUCAS   2001 • 2003 • 2006\nCLARA   2003 • 2005 • 2006\n\nShe was seven. In the last line there’s a little hook where my pencil slipped. I was balancing on the bottom step so I could reach over her head.\n\nWe stopped measuring on the same day. I used to think Dad would carry on without us.","LUCAS   2001 • 2003 • 2006\nCLARA   2003 • 2005 • 2006\n\nEla tinha sete anos. No último traço ficou um ganchinho onde o meu lápis escapou. Eu me equilibrava no primeiro degrau pra alcançar o alto da cabeça dela.\n\nParamos de medir no mesmo dia. Eu achava que o pai ia continuar sem a gente."],

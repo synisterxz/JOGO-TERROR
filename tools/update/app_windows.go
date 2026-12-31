@@ -25,14 +25,14 @@ import (
 //go:embed ecos.delta
 var recipe []byte
 
-const title = "Ecos de Santa Mônica   •   Ato I   /   1.3.0"
+const title = "Ecos de Santa Mônica   •   Ato I   /   1.4.0"
 const maxZip = 190 * 1024 * 1024
 
 var badRecipe = errors.New("A atualização está incompleta. Baixe o ZIP da atualização novamente e extraia todos os arquivos.")
-var badOriginal = errors.New("Não reconheci esta edição do jogo. Escolha o executável original ou a primeira parte .001. Se o jogo foi alterado ou faltar algum arquivo, use o ZIP completo da versão 1.3.0.")
+var badOriginal = errors.New("Não reconheci esta edição do jogo. Escolha o executável original ou a primeira parte .001. Se o jogo foi alterado ou faltar algum arquivo, use o ZIP completo da versão 1.4.0.")
 var incomplete = errors.New("Não consegui ler o pacote do jogo. Deixe todas as partes antigas na mesma pasta, com os nomes originais, e selecione a .001. Você também pode selecionar o executável já extraído.")
-var blocked = errors.New("Não consegui gravar a nova cópia. Extraia a atualização em uma pasta sua, como Downloads, e deixe pelo menos 300 MB livres.")
-var exists = errors.New("Já existe conteúdo na pasta Ecos-1.3.0. Seus arquivos foram preservados. Extraia a atualização em outra pasta vazia para gerar uma nova cópia.")
+var blocked = errors.New("Não consegui gravar a nova cópia. Extraia a atualização em uma pasta sua, como Downloads, e deixe pelo menos 400 MB livres.")
+var exists = errors.New("Já existe conteúdo na pasta Ecos-1.4.0. Seus arquivos foram preservados. Extraia a atualização em outra pasta vazia para gerar uma nova cópia.")
 
 type version struct {
 	Size uint32
@@ -371,7 +371,7 @@ func run() int {
 	if err != nil {
 		return report(blocked)
 	}
-	folder := filepath.Join(filepath.Dir(me), "Ecos-1.3.0")
+	folder := filepath.Join(filepath.Dir(me), "Ecos-1.4.0")
 	var input string
 	if quiet {
 		input = os.Args[2]
@@ -388,7 +388,7 @@ func run() int {
 		return report(err)
 	}
 	if !quiet {
-		message("Ato I 1.3.0 pronto. Abra o novo jogo em\r\n\r\n"+filepath.Join(folder, "Ecos.exe")+"\r\n\r\nA versão anterior e os arquivos de progresso foram preservados.", false)
+		message("Ato I 1.4.0 pronto. Abra o novo jogo em\r\n\r\n"+filepath.Join(folder, "Ecos.exe")+"\r\n\r\nA versão anterior e os arquivos de progresso foram preservados.", false)
 	}
 	return 0
 }

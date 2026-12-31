@@ -4,6 +4,8 @@ Sound recordings edited for the game. Source recordings are public domain, inclu
 
 Chave de casa — Original instrumental title music created with OpenAI Sound for Ecos de Santa Mônica. The master recording is kept in tools/masters/chave-de-casa.wav. A level-adjusted Ogg Vorbis arrangement with a short rest is used on the title screen. The music stops on entering the estate.
 
+Lastro — Original instrumental game score created with OpenAI Sound for this project. The 78-second master is in tools/masters/night/lastros.wav. The in-game cue uses looping exploration and pursuit passages. Sound effects for the watchman, hound, pistol, magazine, impacts behind a door and breaking porcelain were created with OpenAI Sound, then edited and mixed for the game. The source takes are in tools/masters/night and the processing code is in tools/audio/night_score.py.
+
 American Crow — G McGrane
 https://commons.wikimedia.org/wiki/File:American_Crow.ogg
 

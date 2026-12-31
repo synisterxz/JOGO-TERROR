@@ -13,6 +13,14 @@ O projeto em `project.godot` é a versão nativa. Os nomes JavaScript abaixo ser
 | Player.js e CollisionManager.js | `scenes/Player.tscn`, `scripts/PlayerController.gd`, `CameraJuice.gd`, `Flashlight.gd` e `InteractionSystem.gd` |
 | HUD.js | `scenes/MainMenu.tscn`, `scenes/HUD.tscn`, `scenes/Arrival.tscn`, `scripts/Letterpress.gd`, `FieldBook.gd`, `Investigation.gd` e `Reticle.gd` |
 
+## Sobrevivência na edição 1.4.0
+
+`NightHunt` coordena as aparições, os perseguidores com visão e audição e a recuperação de Lucas. O Vigia usa uma máscara rachada e se detém sob o facho da lanterna. O Farejador prepara um salto e pode ser evitado com um passo lateral. Os dois perseguem o jogador e recuam diante de uma área iluminada. O enredo, os itens e os tempos sobrevivem à queda. Depois do encerramento, a propriedade fica livre de perseguições.
+
+`NightLights` mantém os postes do trajeto acesos antes de religar o gerador. O vento move as cabeças das luminárias e as luzes. Somam-se 30 lampiões, seis reservas de cartuchos e um estojo com a pistola na entrada. O Atlas reutiliza esses pontos. As quatro famílias de materiais de `assets/night` combinam rugosidade, metalicidade, oclusão, cor, verniz e normais para os dois corpos e os novos objetos. `Nocturne` acompanha cada perseguição em duas camadas no canal de música.
+
+Os 30 mecanismos continuam acessíveis. Há alternativas em 19 deles. Forçar um mecanismo chama atenção. Iluminar e expor a fotografia consome carga. As duas escolhas preservam os registros e as recompensas. A restauração de 14 gravações continua opcional.
+
 ## Cenário e percurso da edição 1.3.0
 
 `Landscape.gd` separa a alvenaria do poço das malhas de vegetação. As cinco copas usam casca opaca e folhagem com recorte. Galhos, folhas e raízes são posicionados em conjunto antes da distribuição pelo terreno. `Perches.tscn` traz 20 aves apoiadas em cercas, telhados, tronco e galho. `Roadside.gd` e `Homestead.gd` constroem as placas, os apoios dos cabos, as peças, o guincho e os demais objetos de cena. O gerador usa lona no índice 26, couro em 75 e recorte de teia apenas em 72.
@@ -50,8 +58,8 @@ d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235 assets/fonts/co
 
 ## Créditos
 
-As imagens de chegada, Cinzel, Cormorant Garamond e Manrope vieram da v1. A edição 1.2 acrescenta Caveat e Courier Prime do Google Fonts. As quatro cenas ficcionais do álbum e as nove gravuras de tinta foram criadas para o Ato I com OpenAI Image. A voz de Clara, o tema de abertura e parte dos efeitos foram gerados com OpenAI Sound. Atribuições de áudio estão em `assets/audio/CREDITS.txt`. As licenças do Godot e de terceiros estão em `assets/licenses`. Cada fonte tem sua licença OFL junto ao arquivo WOFF2 ou TTF.
+As imagens de chegada, Cinzel, Cormorant Garamond e Manrope vieram da v1. A edição 1.2 acrescenta Caveat e Courier Prime do Google Fonts. As quatro cenas ficcionais do álbum e as nove gravuras de tinta foram criadas para o Ato I com OpenAI Image. A voz de Clara, as músicas de abertura e perseguição e parte dos efeitos foram gerados com OpenAI Sound. Atribuições de áudio estão em `assets/audio/CREDITS.txt`. As licenças do Godot e de terceiros estão em `assets/licenses`. Cada fonte tem sua licença OFL junto ao arquivo WOFF2 ou TTF.
 
 ## Limites
 
-A casa inclui a escada até o patamar, a porta barrada e a estrutura de acesso ao porão. Os eventos jogáveis terminam no térreo. A presença é coreografada. O comportamento de perseguição e a exploração dos outros pavimentos pertencem ao trabalho futuro.
+A casa inclui a escada até o patamar, a porta barrada e a estrutura de acesso ao porão. Os eventos jogáveis terminam no térreo. A presença do espelho segue uma sequência própria. Os dois perseguidores atuam no cenário percorrível. Os outros pavimentos continuam fechados.

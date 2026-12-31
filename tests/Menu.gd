@@ -104,5 +104,9 @@ func _begin() -> void:
 			await key(KEY_ESCAPE)
 			check(not paused and game.player.enabled,"resume")
 		await game.shutdown()
+		# Retire the world and its GPU resources before closing the test window.
+		game.queue_free()
+		await settle()
+		check(not is_instance_valid(game), "world released on exit")
 	print("MENU TEST • ",checks," checks • ",errors," failures")
 	quit(1 if errors else 0)

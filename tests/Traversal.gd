@@ -1,6 +1,7 @@
 extends "res://tests/ActI.gd"
 ## Follow the complete regression route on foot. A test-only A* guides the
-## direction of the normal player input. The CharacterBody never teleports.
+## direction of the normal player input. If a hunter knocks Lucas out, follow
+## the normal recovery and plan again from the position chosen by the game.
 var heights: Image = preload("res://assets/act/Landscape/Heights.res").get_image()
 var sense := PhysicsShapeQueryParameters3D.new()
 var shape := CapsuleShape3D.new()
@@ -10,6 +11,7 @@ var step := .5
 var path_inside := false
 var walked := 0
 var first := true
+var recoveries := 0
 
 func xz(position: Vector3) -> Vector2:
 	return Vector2(position.x,position.z)
@@ -93,6 +95,10 @@ func travel(to: Vector2) -> bool:
 	var best := INF
 	var delay := 0
 	while index<path.size():
+		if game.hunt.rewind>0.:
+			Input.action_release("forward")
+			print("INTERRUPTED at ",p.position," after ",walked," ticks")
+			return false
 		var diff := path[index]-xz(p.global_position)
 		var distance := diff.length()
 		if distance < (.062 if index==path.size()-1 else step*.52):
@@ -125,15 +131,32 @@ func stand(point: Vector3, toward: Vector3) -> void:
 		shape.height = 1.78
 		sense.shape = shape
 		sense.collision_mask = 1
-	if not await travel(xz(point)):
-		Input.action_release("forward")
-		printerr("FAILED WALK after ",steps," interactions, ",walked," physics ticks, ",game.case.distance," metres")
-		await game.shutdown()
-		quit(1)
+	for attempt in 4:
+		if game.hunt.rewind>0.:
+			Input.action_release("forward")
+			for tick in 184:
+				if game.hunt.rewind<=0.:
+					break
+				await physics_frame
+			if game.hunt.rewind>0. or not p.enabled:
+				break
+			recoveries += 1
+			print("REPLAN ",recoveries," at ",p.position," heading to ",point)
+			await wait_ticks(6)
+		var arrived := await travel(xz(point))
+		if game.hunt.rewind>0.:
+			continue
+		if not arrived:
+			break
+		var aim := toward-p.position-Vector3.UP*1.646
+		p.target_yaw = atan2(-aim.x,-aim.z)
+		p.target_pitch = atan2(aim.y,Vector2(aim.x,aim.z).length())
+		await wait_ticks(18)
+		if game.hunt.rewind>0.:
+			continue
+		print("AT ",str(p.position)," path ",roundi(game.case.distance)," m")
 		return
-	var aim := toward-p.position-Vector3.UP*1.646
-	p.target_yaw = atan2(-aim.x,-aim.z)
-	p.target_pitch = atan2(aim.y,Vector2(aim.x,aim.z).length())
-	await wait_ticks(18)
-	print("AT ",str(p.position)," path ",roundi(game.case.distance)," m")
-
+	Input.action_release("forward")
+	printerr("FAILED WALK after ",steps," interactions, ",walked," physics ticks, ",game.case.distance," metres")
+	await game.shutdown()
+	quit(1)

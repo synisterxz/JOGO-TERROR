@@ -1,36 +1,42 @@
 # Como verificar o Ato I
 
-## Resultados da edição 1.3.0
+## Resultados da edição 1.4.0
 
-Use o Godot 4.8 estável, edição Standard, revisão 6b1d9928d. O roteiro a pé percorre a estrada, o sítio e o térreo. Testes específicos cobrem também a música da abertura, os alfinetes, os dois idiomas e a retomada de uma partida iniciada na versão 1.1.
+Use o Godot 4.8 estável, edição Standard, revisão 6b1d9928d. O roteiro a pé percorre a estrada, o sítio e o térreo. Os encontros continuam ativos. Uma queda pode aumentar a distância e o tempo. Os ensaios cobrem os atalhos, os perfis das versões 1.1 e 1.3.0, os dois idiomas e as ameaças da casa e do sítio.
 
 | Teste | O que confere | Resultado |
 |---|---|---|
+| Night | Tiros, recarga, desvio, colisão, abrigo, música, pausa, queda e recuperação. Dezesseis aproximações testadas por luz | 140 verificações, 43 refúgios acessíveis e 30 postes novos alinhados ao terreno |
+| ShadowRoute | Aparições da estrada e da escada, defesa sem munição, retorno ao quintal, bilhete no estojo, gravação e retomada | 42 verificações, inclusive um perfil gerado com a versão 1.3.0 |
+| Wake | O Vigia ataca na saída do escritório. O teste recalcula o percurso no hall, alcança o corredor e pega o documento | Uma queda, uma retomada e progresso preservado |
+| NoisyRoute | Percorre a história usando todas as alternativas. Soltar X e apagar a lanterna impedem o avanço indevido | 15 mecanismos forçados, quatro negativos e 61 interações até o encerramento |
 | Forest | Medição da base de cada instância sobre os triângulos do terreno, colisão do tronco e conexão entre casca e folhas | 2.362 árvores, 28 na alameda, 26.644 plantas baixas e 148 recortes das copas |
 | Supports | Duas patas por ave contra a malha em cena, terminais dos cabos, lona, couro e teias | 40 contatos, diferença máxima de 11,46 mm e 31 superfícies verificadas |
 | Crossings | Entrar, soltar o ferrolho, sair, salvar dos dois lados e entrar de novo | 100 verificações, apenas uma batida de porta |
 | Fieldwork | Arrastar peças, desfazer, cancelar, remontar o guincho, girar a manivela, operar instrumentos e jogar pelo teclado | 57 verificações sem janela e 71 em Vulkan |
-| Finds | Recompensas únicas, largura das pistas nos dois idiomas, atalhos, mapa, trilha, paginação, peças instaladas e fichas | 340 verificações sem janela e 409 em Vulkan, 45 itens |
+| Finds | Recompensas únicas, largura das pistas nos dois idiomas, atalhos, mapa, trilha, paginação, peças instaladas e fichas | 347 verificações sem janela e 418 em Vulkan, 46 itens |
 | Mechanisms | Mecanismos, alternância de idioma, resolver, gravar e reconstruir | 30 mecanismos e 14 rolos opcionais, sem falhas |
-| Reach | Volumes que o RayCast3D alcança em pontos livres | 64 de 64 |
+| Reach | Volumes que o RayCast3D alcança em pontos livres | 71 de 71 |
 | Systems | Portão, galpão, portas da frente, do patamar, dos fundos e do porão, pilhas, agachamento, aves e tempestade | 39 verificações, trovão aos 60 passos físicos para 343 m |
 | SaveGame | Retomar posições e objetos, pilhas, painel incompleto, tempos, destino marcado e recuperação de um arquivo danificado | 59 verificações em perfil separado, incluindo os cartões da mesa e o fio do painel |
 | LegacySave | Abrir um ponto de retomada gerado pelo projeto 1.1 e conferir os 27 registros, a fita, a pilha, os cartões e os oito versos | 30 verificações, incluindo atualizar e reabrir com um alfinete no térreo e um verso já lido |
 | ActI | Interação, tempestade, áudio, entrada, gerador, clímax e conclusão. Salta os trechos entre pontos de interesse | 61 interações e encerramento correto |
-| Traversal | Executa a mesma sequência a pé, com colisão, dirigindo o personagem pela entrada normal | 2.940 m, 61 interações, 13 corvos contabilizados no evento e 30 passos físicos da presença no vidro |
-| Menu | Ponteiro, botões, janela 4:3, retrato, tela larga, início da partida e pausa | 86 verificações em Vulkan |
+| Traversal | Executa a mesma sequência a pé, com colisão, dirigindo o personagem pela entrada normal | 2.940 m sem queda e 2.941 m com uma queda, 61 interações, 13 corvos contabilizados no evento e 30 passos físicos da presença no vidro |
+| Menu | Ponteiro, botões, janela 4:3, retrato, tela larga, início da partida e pausa | 94 verificações em Vulkan |
 | Tapes | Recortar, inverter, comparar a montagem por amostra e reproduzir | 392 verificações em Vulkan, 5.476.800 amostras compatíveis |
-| Photos | Quatro fotografias, rotação, troca, faixas, zoom e evidência recebida | 158 verificações sem janela |
+| Photos | Quatro fotografias, rotação, troca, faixas, zoom e evidência recebida | 158 verificações sem janela e 184 em Vulkan |
 | Notebook | Abrir evidências e mapa a partir da bancada, voltar com B, navegar pelas 14 fitas e resolver | 297 verificações em Vulkan |
-| Folio | Filtros, versos, ampliação, marcadores, trilhas, portão, planta e enquadramento após o zoom | 1.275 verificações em Vulkan, inclusive 316 composições de texto |
+| Folio | Filtros, versos, ampliação, marcadores, trilhas, portão, planta e enquadramento após o zoom | 1.289 verificações em Vulkan, inclusive 320 composições de texto |
 | Panels | Botões, foco, valores e arraste, inventário e instrumentos em dois idiomas | 301 verificações em Vulkan |
 | Printed | Envelope, livros, desenho, cartões, posições e fio vermelho vistos na cena jogável | 18 verificações sem janela |
-| Caderno | Volume da música, silêncio, alfinetes nas duas folhas, leitura em sequência, documentos e dados inválidos | 60 sem janela e 70 em Vulkan com janela de 1600 × 900 e de 1024 × 768 |
-| Retorno | Iniciar, consultar a planta e a carta, cancelar e confirmar a volta ao menu, conferir o fundo e sair | 20 verificações em Vulkan |
+| Caderno | Volume da música, silêncio, alfinetes nas duas folhas, leitura em sequência, documentos e dados inválidos | 60 verificações sem janela e 70 em Vulkan |
+| Retorno | Iniciar, consultar a planta e a carta, cancelar e confirmar a volta ao menu, conferir o fundo e sair | 22 verificações em Vulkan |
 
 O arquivo sintético `tests/fixtures/ato-i-1.1.json` foi escrito por `ActState.commit()` a partir do pacote anterior, com 41min42s no contador de ensaio e uma troca de cartões feita. O teste coloca uma cópia em um perfil temporário e verifica que apenas abrir o arquivo mantém todos os bytes intactos.
 
-Os números da interface acima incluem capturas e eventos do ponteiro. Rodar sem janela ou omitir o diretório de capturas reduz a quantidade de verificações. O teste de menu requer uma janela e Vulkan.
+`tests/fixtures/ato-i-1.3.0.json` foi escrito pelo código da tag 1.3.0. Esse perfil está no térreo com o relógio parcialmente montado, uma carta lida, um alfinete e a lanterna a 61,5%. O teste primeiro confirma que carregar mantém o arquivo original. Depois coleta a pistola, atira, guarda, grava novamente e confere a munição, as pistas e o conteúdo do estojo ao retomar.
+
+Os números da interface acima incluem capturas e eventos do ponteiro. Rodar sem janela ou omitir o diretório de capturas reduz a quantidade de verificações. Menu e Retorno requerem uma janela e Vulkan.
 
 ## Executar as verificações no projeto
 
@@ -40,7 +46,7 @@ Abra PowerShell na pasta do `project.godot` e informe a localização do Godot 4
 $Godot = "C:\Godot\Godot_v4.8-stable_win64_console.exe"
 & $Godot --headless --path . --import
 if ($LASTEXITCODE -ne 0) { throw "Erro de importação" }
-$Testes = "Forest","Supports","Finds","Fieldwork","Crossings","Mechanisms","Reach","Systems","SaveGame","LegacySave","ActI","Tapes","Photos","Notebook","Folio","Panels","Caderno","Printed","Traversal","Walkthrough","InterfaceTour","FieldTour"
+$Testes = "Forest","Supports","Finds","Fieldwork","Crossings","Mechanisms","Reach","Systems","SaveGame","LegacySave","ActI","Tapes","Photos","Notebook","Folio","Panels","Caderno","Printed","Night","ShadowRoute","NoisyRoute","Wake","Traversal","Walkthrough","InterfaceTour","FieldTour","NightTour"
 foreach ($Teste in $Testes) {
     & $Godot --headless --path . --fixed-fps 60 --script "res://tests/$Teste.gd"
     if ($LASTEXITCODE -ne 0) { throw "Falha em $Teste" }
@@ -66,7 +72,9 @@ Para o caminho automático na velocidade do relógio, faça uma passagem separad
 
 ## Executável de Windows
 
-O executável foi exportado em modo Release x86-64, versão 1.3.0.0, com os dados embutidos. O registro de exportação confirma 19 cenas, 42 scripts de jogo, 10 shaders, 60 materiais de base e 75 arquivos de áudio. As duas artes de chegada e as três fontes da v1 conferem com os [resumos originais](PORT.md). A verificação do menu e da entrada no mundo foi feita no próprio executável via Wine e Vulkan com llvmpipe. A arte e o retângulo do menu mediram 1920 × 1080. A diferença entre a maior e a menor luminância na amostragem da região da imagem foi 0,917. O teste rejeita fundo plano. A estrada carregou 2.362 árvores, 64 alvos, 60 sons e 14 rolos. O diagnóstico também confirma o tema de 58 segundos no canal Music, um alfinete por folha e a mudança de dois para um verso por ler. A etapa de campo confere 17 objetos de cena, quatro bancadas retomadas, saída e retorno pela porta e o guincho instalado.
+O executável de Windows 1.4.0.0 usa o perfil Release x86-64 e o PCK embutido do Godot 4.8. `tools/verify_release.py` conferiu a integridade das 1.365 entradas, a presença de todas as cenas, scripts, shaders, importações e malhas distribuídas, além dos dados do caderno. O teste cobre 24 cenas, 51 scripts de jogo, 13 shaders, cinco fontes e 86 arquivos de áudio. Os testes e os originais de produção ficam no projeto.
+
+Para repetir a conferência sem abrir o jogo, execute `python tools/verify_release.py .\build\Ecos.exe` na raiz do repositório. Use o executável extraído e a revisão correspondente do projeto. O script espera o executável original sem assinatura. Modificar o projeto e exportar novamente pode alterar os bytes gerados.
 
 No PowerShell, a partir da pasta do executável, rode o diagnóstico opcional e confira as imagens no perfil local. A opção `--pictures` grava novamente os arquivos `ato-i-*.png` do diagnóstico. A partida e as preferências permanecem intactas.
 
@@ -77,38 +85,44 @@ $Perfil = Join-Path $env:APPDATA "Godot\app_userdata\Echoes of Santa Mônica"
 Get-ChildItem -Path $Perfil -Filter "ato-i-*.png"
 ```
 
-O diagnóstico produziu 14 imagens de 1920 × 1080 e terminou com código 0. As capturas mostram o menu, a estrada, o mapa antes e depois do alfinete, o envelope nos dois lados, a planta, a carta de Helena, o leitor ampliado, o arquivo de cartas, o próximo verso por ler, o mapa das peças, a bolsa e o guincho. As 14 imagens tinham conteúdos distintos e os arquivos de progresso e preferências ficaram intactos. O programa também passou no modo sem janela. Iniciar normalmente abre o jogo sem executar a verificação.
+O diagnóstico aciona o menu, as folhas externas e internas do mapa, as duas faces dos documentos, os itens guardados, o guincho, a coleta da pistola, o bilhete, a revelação de uma foto e as duas criaturas. O registro do disparo precisa indicar seis cartuchos no carregador e a queda do Vigia. O teste falha se a arma não responder, se a fotografia não receber luz ou se faltar um dos dois ciclos da trilha.
+
+O diagnóstico do executável terminou com código 0. As 19 capturas em 1920 × 1080 são distintas. A partida e as preferências do perfil de teste permaneceram idênticas. O Wine registrou limitações em `CreateDispatcherQueueController` e na leitura do nível de branco SDR. O menu e as cenas em 3D renderizaram em Forward+ com Vulkan.
 
 ### Atualização local e entrega
 
-O jogo, a atualização e a gravação têm [resumos SHA-256 publicados](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.3.0/SHA256.txt). Para comparar o valor de um pacote no PowerShell, use `Get-FileHash .\Ecos-Windows-x64.zip -Algorithm SHA256`.
+O jogo, a atualização e a gravação têm [resumos SHA-256 publicados](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/SHA256.txt). Para comparar o valor de um pacote no PowerShell, use `Get-FileHash .\Ecos-Windows-x64.zip -Algorithm SHA256`.
 
-Os dois ZIPs passaram nos testes de integridade de `zipfile` e 7-Zip. O SHA-256 do `Ecos-1.3.0\Ecos.exe` extraído é `b45b908775f3a8169bc30f6391ba4ed9b608ca7f18521d83946acd187fbdd517`. O executável tem 237.596.088 bytes e não depende de um arquivo PCK separado.
+O `Ecos-1.4.0\Ecos.exe` distribuído tem 254.467.200 bytes. Seu SHA-256 é `84257550783dd874d059651e3ea4c81444c0ebc37360d9c5e48b11503ca63b78`. O atualizador produziu esses mesmos bytes para 11 entradas de seis versões, entre executáveis, pacotes únicos e volumes .001. Também recusou três entradas inválidas e preservou os arquivos existentes em três conflitos. Conferimos a seleção de `Ecos.zip.001` pela janela do atualizador e a integridade dos dois ZIPs com 7-Zip. Veja [como gerar e testar a atualização](../tools/update/README.md).
 
-O atualizador foi executado no Wine com dez entradas válidas das cinco versões anteriores. Foram usados o executável e a primeira parte de cada edição original, o executável, o ZIP e o primeiro volume de 1.1, o ZIP e o primeiro volume de 1.2 e o ZIP de 1.2.1. Todos os caminhos produziram o mesmo executável. Um teste adicional abriu a caixa de seleção do atualizador extraído, escolheu `Ecos.zip.001` e confirmou o mesmo resumo.
-
-O programa recusou dois conjuntos incompletos e um executável incompatível. O destino já ocupado permaneceu intacto. As origens mantiveram seus resumos SHA-256. Veja [como gerar e testar a atualização](../tools/update/README.md).
-
-Uma importação limpa a partir dos arquivos versionados, sem a pasta `.godot`, preservou o conteúdo original dos arquivos. O roteiro a pé terminou com zero falhas. Em alguns testes acelerados com `--fixed-fps 60`, o Jolt avisou que aguardava a liberação de tarefas de física. A repetição de `ActI.gd` limitada a 60 quadros por segundo com `--max-fps 60` completou as 61 interações sem o aviso. O diagnóstico do executável também não registrou esse aviso.
-
-O Wine registrou suporte incompleto a `CreateDispatcherQueueController` e à leitura do branco SDR. O jogo concluiu todas as verificações. Os testes com renderização por software não medem o desempenho em uma placa de vídeo física. A validação em Windows nativo permanece pendente.
+O ambiente de teste usa Linux com Wine e renderização Vulkan por software. Os resultados não estimam o desempenho em uma placa de vídeo física. O uso de `--audio-driver Dummy` permite conferir os dados, buses, ciclos e respostas do jogo sem depender de um dispositivo de som.
 
 ## Duração e roteiro de teste humano
 
-O roteiro `Traversal.gd` percorre o mapa com colisão. Ele conhece as respostas e não para para ler ou ouvir. Na versão anterior, a primeira visita ocorria por volta de 18min13s nesse roteiro. Em 1.3.0, a entrada aconteceu com **1min12s e 157 m percorridos**. O tempo da investigação externa passou para depois do bilhete de Helena. O percurso inclui paradas opcionais. Estes tempos medem apenas o teste automatizado.
+O roteiro `Traversal.gd` percorre o mapa com colisão. Ele conhece as respostas e não para para ler ou ouvir. Antes do atalho da guarita, a primeira visita ocorria por volta de 18min13s nesse roteiro. Na edição 1.4.0, a entrada aconteceu com **1min12s e 157 m percorridos**. O tempo da investigação externa passou para depois do bilhete de Helena. O percurso inclui paradas opcionais. Estes tempos medem apenas o teste automatizado. Uma segunda passagem com queda no escritório e retorno pelo hall terminou em 21min15s.
 
 | Evento | Relógio do jogo | Caminho acumulado |
 |---|---:|---:|
 | Entrar na casa | 01min12s | 157 m |
 | Sair para buscar as peças | 01min25s | 173 m |
-| Voltar à casa depois do poço | 19min45s | 2.797 m |
+| Voltar à casa depois do poço | 19min44s | 2.797 m |
 | Encerrar o ato | 21min12s | 2.940 m |
 
 Para medir uma primeira partida, entregue a uma pessoa que desconhece os enigmas apenas o jogo e o guia de controles. Peça que explore como preferir. Observe em que locais a pessoa volta por ter perdido a orientação e em quais para para ler, escutar ou pensar. Na tela final, anote o tempo de cada trecho, o total e as fitas restauradas. Registre separadamente pausas fora do jogo, número de consultas às dicas e erros de interação. Repita com jogadores diferentes antes de anunciar uma duração típica.
 
 A pausa comum congela o relógio. O caderno conta leitura e ajustes por até dois minutos sem entrada. As cenas do ato e o deslocamento no mundo contam normalmente. A exploração após o encerramento preserva os tempos finais.
 
-## Vídeo do percurso e das bancadas em 1.3.0
+## Vídeo de sobrevivência da edição 1.4.0
+
+[Ver a captura de gameplay](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/Gameplay-1.4.0.mp4). `tests/NightTour.gd` usa os controles do jogo em quatro tomadas com deslocamentos cortados e encontros programados. O roteiro passa pelos postes antes de ligar o gerador, recolhe a arma, quebra a máscara do Vigia, escapa do Farejador pela luz e repõe a bala gasta. O vídeo foi renderizado em 1280 × 720, 20 quadros por segundo, com áudio estéreo a 48 kHz. A gravação usa uma cópia do projeto com o tamanho do viewport ajustado para 1280 × 720 e modo janela. O jogo distribuído preserva a resolução original.
+
+```powershell
+$Filme = Join-Path $env:TEMP "Santa-Monica-Lastro.avi"
+& $Godot --path . --windowed --resolution 1280x720 --rendering-driver vulkan --disable-vsync --fixed-fps 20 --write-movie $Filme --script res://tests/NightTour.gd
+if ($LASTEXITCODE -ne 0) { throw "Erro na gravação" }
+```
+
+### Vídeo do percurso e das bancadas em 1.3.0
 
 [Assistir à captura de 29,1 segundos](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.3.0/Gameplay-1.3.0.mp4). `tests/FieldTour.gd` controla o jogo em perfil de teste e corta o deslocamento entre pontos para mostrar a alameda, a saída da casa, a escolha das peças, os instrumentos, a bolsa e a montagem do guincho. A cópia de captura usa 1280 × 720. O vídeo tem 582 quadros a 20 quadros por segundo, H.264 e áudio AAC estéreo a 48 kHz com ajuste de nível. O executável usa 1920 × 1080.
 

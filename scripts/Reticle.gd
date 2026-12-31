@@ -2,6 +2,7 @@ class_name Reticle
 extends Control
 ## HUD animation freezes with physics. Only the separate FieldBook can advance
 ## while a player reads a letter or listens to a tape.
+const NightInk := preload("res://scripts/SurvivalInk.gd")
 const Kit := preload("res://scripts/FieldKit.gd")
 const RECEIPT_TIME := 4.75
 var found := ""
@@ -28,6 +29,34 @@ func notify(words: String, seconds := 4.6) -> void:
 	key = ""
 	time_left = 0.
 
+var hunt: NightHunt
+var rim:ColorRect
+var edge:ShaderMaterial
+
+func _ready() -> void:
+	rim = ColorRect.new()
+	rim.name = "Nerves"
+	rim.mouse_filter = MOUSE_FILTER_IGNORE
+	edge = ShaderMaterial.new()
+	edge.shader = preload("res://shaders/NightRim.gdshader")
+	rim.material = edge
+	rim.show_behind_parent = true
+	rim.hide()
+	add_child(rim)
+	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _edge() -> void:
+	if not is_instance_valid(hunt):
+		return
+	rim.visible = hunt.threat>.04 or hunt.bruised>.02 or hunt.damage>.01
+	if not rim.visible:
+		return
+	var surge := .5+.5*sin(age*10.5) if GameOptions.values.flashes else 0.
+	edge.set_shader_parameter("fear",hunt.threat)
+	edge.set_shader_parameter("impact",hunt.damage*(1. if GameOptions.values.flashes else .41))
+	edge.set_shader_parameter("wounds",hunt.bruised)
+	edge.set_shader_parameter("pulse",surge)
+
 var player: LucasController
 var age := 0.0
 var locked := false
@@ -53,6 +82,7 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(player) or get_tree().paused:
 		return
 	age += dt
+	_edge()
 	if player.enabled and found_time>0.:
 		found_time = maxf(0.,found_time-dt)
 	custom_time = maxf(0.,custom_time-dt)
@@ -177,7 +207,7 @@ func _battery(strength:float) -> void:
 		draw_rect(Rect2(start,Vector2(6.*charge,12.)),col)
 	L.line(self,Vector2(90,7),str(ceili(100*strength))+"%",18,col,L.BODY,640,1)
 	if low:
-		R.keycap(self,Vector2(142,0),"R",_indicator,15)
+		R.keycap(self,Vector2(142,0),"B",_indicator,15)
 
 func _draw() -> void:
 	if not is_instance_valid(player):
@@ -187,9 +217,11 @@ func _draw() -> void:
 	var w := L.CREAM
 	var unit := clampf(minf(size.x/1460.,size.y/920.),.41,1.65)
 	draw_set_transform(center,0,Vector2.ONE*unit)
-	if _cross>.01:
+	if _cross>.01 and (hunt==null or hunt.gun.aim<.87):
 		draw_circle(Vector2.ZERO,4.,Color(Color.BLACK,.49*_cross))
 		draw_circle(Vector2.ZERO,2.35,Color(w,.84*_cross))
+	if hunt:
+		NightInk.reticle(self,hunt)
 	if _attention>.01 and not _prompt.is_empty():
 		var tint := Color(gold,.94*_attention)
 		L.diamond(self,Vector2.ZERO,10+3*_attention,tint,false)
@@ -201,6 +233,8 @@ func _draw() -> void:
 		R.ribbon(self,Rect2(x-11,49,length+71,57),Color(.005,.014,.016,.81*_attention))
 		R.keycap(self,Vector2(x+8,77),"E",_attention,19)
 		L.line(self,Vector2(x+41,85),words,23,Color(w,_attention),L.BODY,560,0,HORIZONTAL_ALIGNMENT_LEFT)
+		if hunt:
+			NightInk.prompt(self,hunt,_attention)
 	if age<7.24:
 		draw_set_transform(Vector2(center.x,size.y*.145),0,Vector2.ONE*unit)
 		var opacity := smoothstep(.74,2.10,age)*(1.0-smoothstep(5.4,7.24,age))
@@ -218,9 +252,11 @@ func _draw() -> void:
 		var padding := length*.5+18
 		R.ribbon(self,Rect2(-padding,-43,padding*2,61),Color(.002,.008,.011,.805*alpha))
 		L.line(self,Vector2.ZERO,thought,39,Color(w,alpha),L.ITALIC,600)
-	if age<15.5 and player.enabled:
+	if age<15.5 and player.enabled and (not hunt or hunt.warn_time<=0.):
 		draw_set_transform(Vector2(center.x,size.y-59*unit),0,Vector2.ONE*unit)
 		_prompts(smoothstep(1.1,2.5,age)*(1.-smoothstep(12.,15.5,age)))
+	if hunt:
+		NightInk.status(self,hunt,center,unit,_indicator>.01)
 	if _indicator>.01 and player.enabled:
 		draw_set_transform(Vector2(size.x-202*unit,size.y-60*unit),0,Vector2.ONE*unit)
 		_battery(player.lamp.charge)

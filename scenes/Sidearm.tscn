@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/act/Sidearm/000_Frame.res" id="1_htyyr"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Sidearm/001_Slide.res" id="2_0oerj"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Sidearm/002_Magazine.res" id="3_qmul8"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Sidearm/003_Hand.res" id="4_61ax5"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Sidearm/004_Index.res" id="5_ssgub"]
+
+[node name="Sidearm" type="Node3D" unique_id=1418479612]
+
+[node name="Frame" type="Node3D" parent="." unique_id=1934303874]
+
+[node name="Mesh" type="MeshInstance3D" parent="Frame" unique_id=1651830396]
+layers = 9
+mesh = ExtResource("1_htyyr")
+
+[node name="Slide" type="Node3D" parent="." unique_id=1221549724]
+
+[node name="Mesh" type="MeshInstance3D" parent="Slide" unique_id=865708498]
+layers = 9
+mesh = ExtResource("2_0oerj")
+
+[node name="Magazine" type="Node3D" parent="." unique_id=1219985579]
+
+[node name="Mesh" type="MeshInstance3D" parent="Magazine" unique_id=1636234868]
+layers = 9
+mesh = ExtResource("3_qmul8")
+
+[node name="Hand" type="Node3D" parent="." unique_id=1695020677]
+
+[node name="Mesh" type="MeshInstance3D" parent="Hand" unique_id=384076499]
+layers = 9
+mesh = ExtResource("4_61ax5")
+
+[node name="Index" type="Node3D" parent="." unique_id=1622711542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036, -0.051, 0.042)
+
+[node name="Mesh" type="MeshInstance3D" parent="Index" unique_id=2011858012]
+layers = 9
+mesh = ExtResource("5_ssgub")

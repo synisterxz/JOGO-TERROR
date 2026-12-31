@@ -210,6 +210,48 @@ def bank():
         add(motor, i*.064, thud(RNG.uniform(57,62),.12),.31)
     yield 'generator_loop', seam(motor)
     yield 'generator_start', motor[:4*RATE] * (1-np.exp(-timeline(4)))
+    yield from night_bank()
+
+
+def night_bank():
+    """Standalone test foley. Shipped performances live in tools/masters/night."""
+    t = timeline(1.12)
+    crack = air(1.12, 190, 14700)*np.exp(-t/.026)
+    boom = thud(78, 1.12)*1.48 + .67*air(1.12, 35, 327)*np.exp(-t/.16)
+    report = np.zeros_like(t)
+    for delay, amount in [(0, 1), (.056, .24), (.113, .15), (.226, .09), (.475, .05)]:
+        add(report, delay, crack+boom, amount)
+    yield "report", report
+    mechanism = np.zeros(round(2.14*RATE))
+    for delay, pitch, gain in [(.05, 430, .7), (.22, 180, .32), (.72, 312, .93),
+                               (.78, 570, .35), (1.04, 197, .8), (1.21, 343, 1)]:
+        add(mechanism, delay, thud(pitch, .34, True), gain)
+        add(mechanism, delay, gate(air(.109, 1523, 7600), .014, .067), gain*.19)
+    yield "rack", mechanism
+    yield "eject", mechanism[:round(.41*RATE)].copy()
+    for name, duration, base in [("keeper_cry", 4.79, 129), ("hound_cry", 2.82, 184),
+                                 ("hound_growl", 3., 61)]:
+        t = timeline(duration)
+        sweep = 1. - .37*t/duration + .32*np.sin(t*np.pi/duration)
+        jitter = np.clip(air(duration, 5., 52.), -1., 1.)
+        phase = np.cumsum((sweep + .13*jitter)*base*2.*np.pi/RATE)
+        throat = sum(np.sin(k*phase)/k**.92 for k in range(1, 14))
+        rasp = air(duration, 212, 3150)*(.48+.16*np.sin(phase*2.))
+        cry = (.56*throat+rasp)*(.81+.19*np.sin(t*39.))
+        yield name, gate(cry, .125, min(1.47, duration*.43))
+    yield "keeper_inhale", breath(1.19)
+    wood = np.zeros(round(7.465*RATE))
+    for delay, gain in [(.26,.81), (.87,1.), (1.62,.61), (4.81,.38)]:
+        add(wood, delay, thud(64, 1.05) + .29*thud(148, 1.05), gain)
+        add(wood, delay+.072, thud(52, 1.27), gain*.27)
+    add(wood, 5., creak(2.34, 114), .117)
+    yield "knock_deep", wood
+    pieces = np.zeros(round(3.64*RATE))
+    add(pieces, .012, thud(145, .81))
+    for i in range(77):
+        at = RNG.exponential(.66)
+        add(pieces, at, thud(RNG.uniform(437,1533), .29, True), .29*np.exp(-at/2.))
+    yield "break_mask", pieces
 
 
 def field_reels(root, force=False):

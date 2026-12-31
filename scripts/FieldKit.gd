@@ -4,6 +4,7 @@ const L := preload("res://scripts/Letterpress.gd")
 const A := preload("res://scripts/RelicArt.gd")
 const PARTS := ["chapel","wash","stop"]
 const LEADS := {
+	"pistol":["1  Equip   •   Aim for the mask","1  Equipar   •   Mire na máscara"],
 	"book":["The postmarks open the gate.","Os carimbos abrem o portão."],
 	"helena":["Three hiding places beyond the gate.","Três esconderijos além do portão."],
 	"east":["First digit of the shed locker.","Primeiro dígito do armário."],
@@ -90,6 +91,17 @@ class Pen:
 static func icon(c:CanvasItem,id:String,p:Vector2,sz:float,ink:Color) -> void:
 	var pen:=Pen.new(c,p,ink,sz)
 	match id:
+		"pistol":
+			pen.path([-43,-23,-38,-27,37,-27,43,-20,41,-5,31,1,42,31,38,36,16,39,9,19,7,11,-8,12,-17,5,-22,-6,-40,-6,-43,-9,-43,-23],4.)
+			pen.line(-41,-13,39,-13,2.)
+			pen.line(-37,-27,-37,-31,4.)
+			pen.line(31,-28,31,-31,5.)
+			pen.path([-20,-6,5,-6,8,12],3.)
+			pen.path([-2,-5,-7,0,-4,4],2.8)
+			pen.ring(23,10,4.)
+			for i in 5:
+				pen.line(17+i*4,-24,14+i*4,-16,1.8)
+				pen.line(14+i*4,19-i,17+i*4,31-i,1.6)
 		"chapel","bridge","map":
 			for j in 4:
 				pen.ring(-6.,-4.,14.+j*6.4,3.6)

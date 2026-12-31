@@ -133,6 +133,10 @@ func _test() -> void:
 	check(state.inventory(true).size()==CaseFile.ITEMS.size(),"complete bag")
 	check(state.item_used("chapel") and state.item_used("well"),"mounted and used")
 	hud.open("bag")
+	desk._act("item_pistol")
+	check(desk.page=="journal" and desk.selected=="pistol","inspect the case lining")
+	await view("recado")
+	hud.open("bag")
 	var pages := ceili(float(CaseFile.ITEMS.size())/desk.SLOTS)
 	for i in pages:
 		await view("bag%d"%i)

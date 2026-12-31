@@ -32,6 +32,7 @@ var _last := Vector2.ZERO
 var _indoor := PLAN.new()
 var _state:ActState
 var _actor:LucasController
+var _lights:NightLights
 var _hover := ""
 var _paint := ""
 var _previous := ""
@@ -153,6 +154,7 @@ func target() -> Vector2:
 func refresh(state:ActState,actor:LucasController,hover:String,buttons:Dictionary) -> void:
 	_state = state
 	_actor = actor
+	_lights = actor.get_node_or_null("../NightLights") as NightLights
 	_goal = state.marker()
 	_from_map = state.indoors()
 	_hover = hover.trim_prefix("track_") if hover.begins_with("track_") else ""
@@ -160,7 +162,7 @@ func refresh(state:ActState,actor:LucasController,hover:String,buttons:Dictionar
 		_hover = hover.trim_prefix("part_")
 	_direction = GEO.ground(-actor.global_basis.z).normalized()
 	_position = GEO.ground(actor.position)
-	var key := str(_goal,_from_map,_position,state.has("gate"))
+	var key := str(_goal,_from_map,_position,state.has("gate"),state.flags.size())
 	if not _from_map:
 		var locations := CaseFile.ARCHIVE.duplicate()
 		if state.has("helena") and state.has("clock"):
@@ -232,6 +234,7 @@ func _earth() -> void:
 		draw_polyline(points,Color("ffefbcbe"),6.,true)
 		for i in range(1,points.size()):
 			draw_dashed_line(points[i-1],points[i],RED,2.82,7.,false)
+	_refuges()
 	if step==0:
 		R.etch(self,R.Mark.RAVEN,Rect2(47,267,109,109),Color(MOSS,.76))
 		R.etch(self,R.Mark.LETTERS,Rect2(798,479,90,94),Color(MOSS,.64))
@@ -273,6 +276,58 @@ func _earth() -> void:
 		L.diamond(self,gen,4.,R.CARMINE,true)
 	for id in CaseFile.ARCHIVE:
 		_find(id)
+
+func _flame(pt:Vector2,wide:float,stock:bool) -> void:
+	var amber := Color("a85515")
+	var ink := Color("1e5e52") if stock else Color("6f3518")
+	draw_circle(pt,wide+1.57,CREAM,true,-1.,true)
+	draw_circle(pt,wide,ink,true,-1.,true)
+	if not stock:
+		draw_circle(pt,wide*.79,amber,true,-1.,true)
+		L.diamond(self,pt,wide*.68,Color("ffdb77"),true)
+	else:
+		for i in 3:
+			var x := (i-1)*wide*.47
+			draw_line(pt+Vector2(x,-wide*.48),pt+Vector2(x,wide*.43),CREAM,wide*.194,true)
+
+func _refuges() -> void:
+	if not is_instance_valid(_lights):
+		return
+	for pos:Vector4 in _lights.pools:
+		var pt := project(Vector2(pos.x,pos.z))
+		if not Rect2(Vector2.ZERO,AREA.size).grow(21.).has_point(pt):
+			continue
+		if step>1:
+			var halo := pos.w*distance_scale()
+			draw_circle(pt,halo,Color("c98a2b36"),true,-1.,true)
+			draw_arc(pt,halo,-PI*.63,PI*1.165,32,Color("8b4d229b"),1.18,true)
+		_flame(pt,3.04 if step==0 else (4.38 if step==1 else 5.5),false)
+	for id:String in _lights.caches:
+		if _state.has(id):
+			continue
+		var node:Node3D = _lights.caches[id]
+		var mark := project(GEO.ground(node.global_position))
+		_flame(mark,6.14 if step==0 else 8.,true)
+
+func _lamp_key() -> void:
+	if not is_instance_valid(_lights):
+		return
+	if _from_map:
+		if not _state.has("pistol"):
+			var pt := project(GEO.ground(_lights.cabinet.global_position))
+			draw_circle(pt,14.84,CREAM,true,-1.,true)
+			draw_circle(pt,13.03,LAKE,true,-1.,true)
+			Kit.icon(self,"pistol",pt,20.5,CREAM)
+		return
+	var origin := Vector2(794.,573.) if step==0 else Vector2(778.,559.)
+	var key := Rect2(origin-Vector2(16.,16.),Vector2(135.,58.))
+	draw_rect(key,Color(PAPER,.931))
+	draw_rect(key,Color("6e482378"),false,1.1)
+	for i in 2:
+		var pt := origin+Vector2(0,i*25.)
+		_flame(pt,7.8,i==1)
+		var word := GameOptions.text("Refuge","Refúgio") if i==0 else GameOptions.text("Ammo","Munição")
+		L.line(self,pt+Vector2(16,6),word,17,R.PEN,L.BODY,690,0,HORIZONTAL_ALIGNMENT_LEFT,false)
 
 func _tick(top: Vector2) -> void:
 	draw_circle(top,6.2,CREAM)
@@ -391,6 +446,7 @@ func _draw() -> void:
 	else:
 		_earth()
 	_rose()
+	_lamp_key()
 	var dest := project(target())
 	var at := project(_position)
 	if (_from_map and _goal in ActState.ROOM_TARGETS) or (not _from_map and _goal in SitePlan.PLACES):

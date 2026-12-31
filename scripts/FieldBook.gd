@@ -18,14 +18,17 @@ const DUO := [
 	["Move", "Mover", "W A S D"], ["Look", "Olhar", "MOUSE"],
 	["Sprint", "Correr", "SHIFT"], ["Crouch", "Agachar", "CTRL  /  C"],
 	["Interact / Lead", "Interagir / Pista", "E  /  Q"], ["Flashlight", "Lanterna", "F"],
-	["Replace battery", "Trocar pilha", "R"], ["Notes / Bag / Map", "Caderno / Itens / Mapa", "TAB  /  I  /  M"],
+	["Replace battery", "Trocar pilha", "B"], ["Force or expose • hold","Forçar ou revelar • segure","X"],
+	["Equip / Reload","Sacar ou guardar / Recarregar","1  /  R"],
+	["Aim / Fire","Mirar / Atirar","RMB  /  LMB","DIR  /  ESQ"],
+	["Notes / Bag / Map", "Caderno / Itens / Mapa", "TAB  /  I  /  M"],
 	["Pause", "Pausar", "ESC  /  P"], ["Full screen", "Tela cheia", "F11"]
 ]
 const SETTINGS := [
 	["pt","Language","Idioma"], ["volume","Master volume","Volume geral"],
-	["music","Menu music","Música do menu"],
+	["music","Music","Música"],
 	["sensitivity","Mouse sensitivity","Sensibilidade do mouse"], ["exposure","Brightness","Brilho"],
-	["motion","Camera motion","Movimento de câmera"], ["flashes","Lightning flashes","Clarões da tempestade"],
+	["motion","Camera motion","Movimento de câmera"], ["flashes","Flashes","Clarões"],
 	["reflections","Planar reflections","Reflexos planares"]
 ]
 
@@ -205,10 +208,10 @@ func _draw() -> void:
 			Letterpress.line(self,Vector2(X,814),GameOptions.text("ACT I     /     THE HOMECOMING","ATO I     /     A VOLTA PARA CASA"),17,gold,Letterpress.BODY,540,5)
 		"controls":
 			for i in DUO.size():
-				var y := 231+i*55
+				var y := 211+i*46
 				var entry: Array = DUO[i]
 				Letterpress.line(self,Vector2(103,y),GameOptions.text(entry[0],entry[1]),24,Letterpress.FOG,Letterpress.BODY,510,0,HORIZONTAL_ALIGNMENT_LEFT)
-				var cap:String = entry[2]
+				var cap:String = entry[3] if entry.size()>3 and GameOptions.values.pt else entry[2]
 				var width := maxf(33.,Letterpress.face(Letterpress.BODY,670,1).get_string_size(cap,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+18.)
 				Art.keycap(self,Vector2(778.-width*.5,y-8.),cap)
 				draw_line(Vector2(102,y+19),Vector2(778,y+19),Color(gold,.17),1.1)

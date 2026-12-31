@@ -165,10 +165,10 @@ func _apply(dt: float) -> void:
 		_lanterns[i].rotation.x = .044*sin(t*1.9)
 		var pulse := .959+.028*sin(32*t)+.018*sin(15.2*t)
 		if not reduced_flashes:
-			pulse *= 1.0-smoothstep(.91,.998,.61*sin(2.13*t)+.39*sin(7.23*t))*.87
-		pulse *= smoothstep(i*.21,i*.21+.38,supply)*(1.-indoor)
-		_pools[i].light_energy = 22.0*pulse
-		_halos[i].light_energy = 2.4*pulse
+			pulse *= 1.0-smoothstep(.91,.998,.61*sin(2.13*t)+.39*sin(7.23*t))*.32
+		pulse *= .82 + .52*smoothstep(i*.21,i*.21+.38,supply)
+		_pools[i].light_energy = 26.0*pulse
+		_halos[i].light_energy = 3.4*pulse
 		_filaments[i].emission_energy_multiplier = 12.0*pulse
 	_moon.light_energy = 1.21 * (1.-.89*indoor)
 	_env.tonemap_exposure = lerpf(1.03,.9,indoor)*_brightness

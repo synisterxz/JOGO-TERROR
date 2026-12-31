@@ -2,6 +2,14 @@
 
 **Este guia revela respostas.** Para receber apenas uma pista, volte ao jogo e pressione H uma vez na bancada. A segunda dica é mais direta. Pressionar H de novo volta às instruções. As soluções abaixo partem do estado inicial de cada painel. Use R para reiniciar e Enter para conferir. Nos quadros de dedução, troque duas etiquetas da mesma coluna.
 
+## Se preferir explorar o cenário
+
+Com os pré-requisitos atendidos, mantenha **X** pressionado por cerca de um segundo e meio. A ação vale para o portão, relógio, capela, lavanderia, ponto de ônibus, caixa de correio, ábaco, pluviômetro, bomba da cisterna, três relés, isolador de cerâmica, despensa e lata. Quem ouviu o estalo pode estar a caminho. A pista e o item são os mesmos da bancada.
+
+Nas quatro fotos, acenda a lanterna com **F**, enquadre a imagem e segure **X** por pouco mais de dois segundos. Observe a mão e a escada. Cada revelação consome 2,8% de uma pilha, além do gasto normal de luz. **B** troca a pilha. Se preferir usar a bancada, pressione **E**.
+
+A pistola fica à direita da escada, entre as velas. Se faltar munição, procure os símbolos verdes no mapa. Evite o Vigia iluminando a máscara. Quando o Farejador se abaixar, saia da trajetória dele e corra para um poste aceso.
+
 ## Estrada e portão
 
 1. O envelope e o rádio do carro são opcionais. Para ganhar a bússola, faça coincidir as ondas em **93,7 MHz**, ganho **6**.

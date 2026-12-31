@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/act/Sanctuary/000_Column.res" id="1_75goc"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Sanctuary/001_Cage.res" id="2_wcwaq"]
+[ext_resource type="FontFile" path="res://assets/fonts/cinzel.woff2" id="3_lttvo"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Sanctuary/002_Cache.res" id="4_xnad5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4vioo"]
+size = Vector3(0.31, 3.2, 0.311)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k0rcb"]
+size = Vector3(0.694, 0.653, 0.531)
+
+[node name="Sanctuary" type="Node3D" unique_id=1640325076]
+
+[node name="Column" type="Node3D" parent="." unique_id=46255704]
+
+[node name="Solids" type="StaticBody3D" parent="Column" unique_id=1604113044]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Column/Solids" unique_id=1671532033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.475, 0)
+shape = SubResource("BoxShape3D_4vioo")
+
+[node name="Mesh" type="MeshInstance3D" parent="Column" unique_id=677668717]
+layers = 9
+mesh = ExtResource("1_75goc")
+
+[node name="Cage" type="Node3D" parent="." unique_id=1958442430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.802, 0.887)
+
+[node name="Wick" type="OmniLight3D" parent="Cage" unique_id=1943292716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.489, 0.083)
+light_color = Color(1, 0.6784314, 0.34117648, 1)
+light_energy = 3.85
+light_volumetric_fog_energy = 1.05
+shadow_bias = 0.043
+shadow_normal_bias = 1.36
+shadow_blur = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_shadow = 18.0
+omni_range = 5.67
+
+[node name="Pool" type="SpotLight3D" parent="Cage" unique_id=1404101155]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0, -0.814, 0)
+light_color = Color(1, 0.69803923, 0.39607844, 1)
+light_energy = 9.7
+light_volumetric_fog_energy = 2.5
+light_size = 0.074
+shadow_bias = 0.027
+shadow_normal_bias = 1.31
+shadow_blur = 1.22
+spot_range = 7.6
+spot_attenuation = 1.37
+spot_angle = 63.0
+spot_angle_attenuation = 1.12
+
+[node name="Mesh" type="MeshInstance3D" parent="Cage" unique_id=1365850272]
+layers = 9
+mesh = ExtResource("2_wcwaq")
+
+[node name="Cache" type="Node3D" parent="." unique_id=612718724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.236, 0.145)
+
+[node name="Label3D" type="Label3D" parent="Cache" unique_id=1944321947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, 0.096)
+visibility_range_end = 26.0
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "S  •  M"
+font = ExtResource("3_lttvo")
+font_size = 48
+outline_size = 0
+
+[node name="Signal" type="OmniLight3D" parent="Cache" unique_id=1266724729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.177)
+light_color = Color(0.46666667, 0.972549, 0.7921569, 1)
+light_energy = 0.38
+light_volumetric_fog_energy = 1.05
+shadow_bias = 0.043
+shadow_normal_bias = 1.36
+shadow_blur = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_shadow = 18.0
+omni_range = 0.937
+
+[node name="cache" type="Area3D" parent="Cache" unique_id=732494419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.017, 0.005)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/reach = 2.48
+metadata/action = "cache"
+
+[node name="Reach" type="CollisionShape3D" parent="Cache/cache" unique_id=1098067125]
+shape = SubResource("BoxShape3D_k0rcb")
+
+[node name="Mesh" type="MeshInstance3D" parent="Cache" unique_id=1555663157]
+layers = 9
+mesh = ExtResource("4_xnad5")

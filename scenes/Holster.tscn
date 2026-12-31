@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/cinzel.woff2" id="1_ert8j"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Holster/000_Shelf.res" id="2_t4126"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Holster/001_Pistol.res" id="3_3l861"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_288vh"]
+size = Vector3(0.461, 0.309, 0.199)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7mxct"]
+size = Vector3(0.356, 0.318, 0.388)
+
+[node name="Holster" type="Node3D" unique_id=1591814170]
+
+[node name="Shelf" type="Node3D" parent="." unique_id=610875118]
+
+[node name="Solids" type="StaticBody3D" parent="Shelf" unique_id=82427628]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shelf/Solids" unique_id=2128912534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.114, 0)
+shape = SubResource("BoxShape3D_288vh")
+
+[node name="Label3D" type="Label3D" parent="Shelf" unique_id=1138051047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.061, 0.073, 0.002)
+visibility_range_end = 26.0
+pixel_size = 0.00039583334
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.8901961, 0.827451, 0.6627451, 1)
+text = "S   •   M      /      1 9 3 2"
+font = ExtResource("1_ert8j")
+font_size = 48
+outline_size = 0
+
+[node name="Candle" type="OmniLight3D" parent="Shelf" unique_id=1452631702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.098, 0.317, 0.222)
+light_color = Color(1, 0.70980394, 0.38039216, 1)
+light_energy = 1.65
+light_volumetric_fog_energy = 1.05
+shadow_bias = 0.043
+shadow_normal_bias = 1.36
+shadow_blur = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_shadow = 18.0
+omni_range = 1.83
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf" unique_id=1179386670]
+layers = 9
+mesh = ExtResource("2_t4126")
+
+[node name="Pistol" type="Node3D" parent="." unique_id=2056133511]
+transform = Transform3D(-5.289078e-08, 0, 1.21, 0, 1.21, 0, -1.21, 0, -5.289078e-08, 0.026, 0.229, 0.033)
+
+[node name="pistol" type="Area3D" parent="Pistol" unique_id=1595533546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, -0.051, -0.025)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/reach = 2.64
+metadata/action = "pistol"
+
+[node name="Reach" type="CollisionShape3D" parent="Pistol/pistol" unique_id=1901535717]
+shape = SubResource("BoxShape3D_7mxct")
+
+[node name="Mesh" type="MeshInstance3D" parent="Pistol" unique_id=504986506]
+layers = 9
+mesh = ExtResource("3_3l861")

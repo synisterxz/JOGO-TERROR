@@ -12,7 +12,9 @@ const CUES := [
 	"rattle", "bolt", "drip", "scratch", "knock", "breath", "cassette", "concrete",
 	"chair_drag", "water_drip", "tv_switch", "generator_start", "breaker", "drawer",
 	"well_voice", "upstairs", "bell", "train", "tin_rain", "bird", "clara_eyes",
-	"clara_bells", "clara_train", "clara_record"
+	"clara_bells", "clara_train", "clara_record",
+	"report", "rack", "eject", "keeper_cry", "keeper_inhale",
+	"hound_cry", "hound_growl", "knock_deep", "break_mask"
 ]
 const ROOMS := [
 	# Room size, absorption, wet energy, pre-delay in milliseconds.

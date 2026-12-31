@@ -1,15 +1,15 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · 1.3.0
+## Ato I · A Volta para Casa · 1.4.0
 
-Jogo de investigação em primeira pessoa para Windows x86-64. Lucas Mendes, restaurador de áudio de 28 anos, retorna ao sítio vinte anos depois da noite de 14 de novembro de 2006. Uma fita de doze segundos dá início ao percurso. A primeira visita à casa revela onde procurar as peças no sítio. O ato termina no térreo. O andar superior e o porão têm estrutura física e acessos trancados.
+Jogo de terror e investigação em primeira pessoa para Windows x86-64. Lucas Mendes, restaurador de áudio de 28 anos, retorna ao sítio vinte anos depois da noite de 14 de novembro de 2006. Uma fita de doze segundos dá início ao percurso. A primeira visita à casa revela onde procurar as peças no sítio. O ato termina no térreo. O andar superior e o porão têm estrutura física e acessos trancados.
 
 **Para jogar**, extraia o pacote do Windows e abra `Ecos.exe` em uma pasta nova. O menu **Opções** indica a versão instalada. Quem já tem o jogo pode usar o atualizador local. Consulte [LEIA-ME.md](LEIA-ME.md).
 
-**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.3.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.3.0.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
+**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.4.0.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
 
 ### 1 · Abrir e testar o projeto
 
-1. Extraia o diretório `JOGO-TERROR-1.3.0` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
+1. Extraia o diretório `JOGO-TERROR-1.4.0` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
 2. No Gerenciador de Projetos do Godot 4.8 Standard, escolha **Importar** e selecione `project.godot`. Espere a primeira importação de imagens, sons, fontes e scripts acabar.
 3. Pressione **F5** para abrir o menu. A arte deve mostrar a casa sob chuva. Escolha **Iniciar jogo**. Ao testar novamente, use **Continuar** para retomar ou **Novo jogo** para reiniciar.
 4. Para ir direto ao ponto inicial durante a edição, abra `scenes/Exterior.tscn` e pressione **F6**. O controlador lê as entradas e grava pontos de retomada. Os testes em `tests/` usam modo de ensaio ou um diretório de teste separado.
@@ -20,10 +20,12 @@ Jogo de investigação em primeira pessoa para Windows x86-64. Lucas Mendes, res
 | Caminho relativo à raiz | Função |
 |---|---|
 | `project.godot`, `default_bus_layout.tres`, `export_presets.cfg` | Entrada, renderização, física, ações, áudio e exportação |
-| `scenes/` | 19 cenas nativas, incluindo a matriz arquitetural da v1, o mundo montado, a casa e as interfaces |
+| `scenes/` | 24 cenas nativas, incluindo a matriz arquitetural da v1, o mundo montado, a casa e as interfaces |
 | `scripts/` | Controladores de jogo, atores, inventário, diário, mecanismos, gravação local e opções |
-| `shaders/` | Céu, trilha, chuva, partículas, tecido, tela de chegada, água, vidro e VHS |
+| `shaders/` | Céu, trilha, chuva, partículas, tecido, tela de chegada, água, vidro, negativos, luminosidade nos lampiões, marcas de ferimentos e VHS |
 | `assets/act/` | Malhas, superfícies e dados gerados por conjunto |
+| `assets/night/` | Quatro famílias de superfícies com mapas de cor, ORM e normais a 1024 px |
+| `assets/music/` | Abertura e duas variações de Lastro em Ogg Vorbis |
 | `assets/world/` | Geometria e materiais reaproveitados da propriedade original |
 | `assets/materials/` | Albedo, normais, mapas ORM, recortes e mapas auxiliares |
 | `assets/art/` | Artes de chegada, álbum, ícone, papel, gravuras e impressão dos objetos |
@@ -45,6 +47,16 @@ Jogo de investigação em primeira pessoa para Windows x86-64. Lucas Mendes, res
 - **Bancada.** `WorkHands.gd` interpreta os gestos e `WorkArt.gd` desenha o ábaco, o pluviômetro, a bomba e o guincho. A lógica de `BenchPuzzle.gd` é a mesma no teclado e no mouse. O progresso dos mecanismos de campo e dos rolos opcionais usa chaves distintas.
 - **Objetos.** `Keepsakes.gd` e `Instruments.gd` desenham o envelope, as fichas, as fitas e os mecanismos. `PrintedClues.gd` posiciona os impressos em 3D. Ele acompanha a retirada do envelope, a posição de cada cartão e a linha de algodão no mapa da parede. O shader `printed_paper.gdshader` limita a luz direta sobre o papel a curta distância. O alcance das interações continua definido pela cena 3D.
 - **Progresso.** O nome do projeto, o local do arquivo salvo e a revisão 3 do formato permanecem os mesmos do Ato I 1.1. A seção opcional `paper` de `ActState.gd` guarda os alfinetes e os versos vistos. Os arquivos de 1.2.1 conservam as anotações. Nos mais antigos, sem `paper`, a leitura começa sem marcas. Quando uma partida anterior já chegou ao mecanismo do poço, a migração preserva o guincho montado.
+
+#### Perseguições e abrigo
+
+A câmera, a colisão e os objetos do mapa funcionam no mesmo mundo. O gerenciador cria os serviços de jogo durante `_ready()`. Para preservar a ordem de inicialização, mantenha a cena montada como no próximo quadro.
+
+1. `NightLights.gd` posiciona `Holster.tscn` na casa e 30 instâncias de `Sanctuary.tscn` sobre os triângulos do terreno antes de coletar as áreas de interação. As 13 luminárias que já existiam completam a rede. As áreas da pistola e de seis reservas elevam o total para 71. `PocketAtlas.gd` consulta as mesmas posições para desenhar os símbolos e raios de luz.
+2. `NightHunt.gd` dirige os encontros e acompanha abrigo, ruído, ferimentos e recuperação. `EchoHunter.gd` move cada corpo com colisão e verifica a visibilidade, inclusive nas investidas. `HunterPose.gd` articula os membros e busca o piso com raios. `NightFX.gd` e os shaders de partículas cuidam dos insetos, da poeira e dos fragmentos de porcelana.
+3. `Sidearm.gd` equipa o modelo na câmera. O disparo usa máscara 9 e separa a cabeça do corpo. A lanterna exclui a camada visual da arma para evitar o brilho excessivo da mira. `SurvivalInk.gd` desenha a munição e os avisos contextuais. O campo opcional `sidearm` da revisão 3 aceita um save anterior sem pistola e mantém o inventário e os dois mapas.
+4. `NightHunt.FORCE` aponta para as 15 bancadas com alternativa barulhenta. `SilverPrint.FRAMES` contém os quatro planos das fotografias. O teste de foco lê o ponto real do raio, a direção da lanterna e a carga. Ao completar a ação, `Act1Manager._solve` preserva a progressão normal e consome a montagem pendente.
+5. `Nocturne.gd` mantém as duas gravações de exploração e perseguição sincronizadas no canal `Music`. A tensão informada pelo jogo regula o volume relativo das camadas. Consulte [o guia de som](docs/AUDIO.md).
 
 ### 2 · Montar Exterior.tscn
 
@@ -98,7 +110,7 @@ O bilhete leva à corda, à roldana e à manivela. Depois da caixa de correio, p
 
 ### 4 · Regenerar cenas com os scripts de construção
 
-Faça as alterações nos geradores em uma cópia versionada. A reconstrução regrava os arquivos gerados, inclusive edições manuais feitas neles. `Exterior.tscn` é o ponto de montagem e permanece independente dos quatro geradores.
+Faça as alterações nos geradores em uma cópia versionada. A reconstrução regrava os arquivos gerados, inclusive edições manuais feitas neles. `Exterior.tscn` é o ponto de montagem e permanece independente dos geradores de malha.
 
 Nos exemplos de PowerShell, defina a variável com o endereço do seu executável de console do Godot 4.8. Abra o terminal na pasta que contém `project.godot`.
 
@@ -112,9 +124,25 @@ $Godot = "C:\Godot\Godot_v4.8-stable_win64_console.exe"
 & $Godot --path .
 ```
 
-Para gerar apenas a casa, mantenha somente `HouseInterior` depois de `--`. Sem argumentos, o gerador produz os quatro conjuntos. `tools/SetBuilder.gd` cria malhas, materiais, colisões, luzes e pontos de ação. `tools/Props.gd` acrescenta os materiais e objetos de cena. Os binários `.res` ficam sob `assets/act/`. O terreno fornece 2.795 árvores e 28.306 instâncias de vegetação rasteira na configuração entregue.
+Para gerar apenas a casa, mantenha somente `HouseInterior` depois de `--`. Sem argumentos, o gerador produz os quatro conjuntos. `tools/SetBuilder.gd` cria malhas, materiais, colisões, luzes e pontos de ação. `tools/Props.gd` acrescenta os materiais e objetos de cena. Os binários `.res` ficam sob `assets/act/`. O terreno fornece 2.362 árvores e 26.644 instâncias de vegetação rasteira na configuração entregue.
 
 A geração das texturas é separada. Após editar os originais de `tools/masters/`, execute `& $Godot --headless --path . --script res://tools/DetailBake.gd` e importe novamente. Madeira, tábuas e metal usam mapas de 2048 px. As demais famílias geradas por essa ferramenta usam 1024 px. Os recortes, inscrições e o atlas de fotos têm formatos próprios.
+
+#### Reconstruir a iluminação e os personagens
+
+Os recursos já vêm prontos. Para alterar as texturas, edite `tools/NightSkins.gd`. Para mudar silhuetas e articulações, edite `CreatureForge.gd`, `WeaponForge.gd` ou `LampForge.gd` em `tools/`. `NightForge.gd` fornece as malhas, as UVs e o acabamento. Execute as etapas na ordem abaixo para que o construtor carregue as texturas reimportadas.
+
+```powershell
+& $Godot --headless --path . --script res://tools/NightSkins.gd
+& $Godot --headless --path . --import
+& $Godot --headless --path . --script res://tools/BakeNight.gd -- Watchman Hound Sidearm Holster Sanctuary
+& $Godot --headless --path . --import
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/Night.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/ShadowRoute.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/NoisyRoute.gd
+```
+
+O ensaio de sobrevivência mede o desvio entre a base de cada poste novo e a colisão do chão. A segunda verificação simula uma partida 1.3.0, a coleta da arma e o retorno ao quintal. A última verifica as alternativas sem abrir as 19 bancadas.
 
 #### Regenerar a papelaria
 
@@ -147,17 +175,17 @@ As três configurações completas estão na raiz. As propriedades da atmosfera 
 
 | Local | Valores na edição entregue |
 |---|---|
-| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.3.0` |
+| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.4.0` |
 | Tela | viewport 1920 × 1080, tela cheia `mode=3`, `canvas_items`, proporção `expand`, HiDPI e VSync |
 | Renderização | `renderer/rendering_method="forward_plus"`, `rendering_device/driver.windows="vulkan"`, escala 3D `1.0`, `msaa_3d=2` (4×), TAA desligado |
 | Luz e reflexos | sombras direcionais e atlas local de 4096 px, filtros suaves nível 3, 8 posições no atlas de reflexos, resolução 256 |
 | Atmosfera | ACES `tonemap_mode=3`, `glow_enabled=true`, limiar HDR 1,33, intensidade 0,83, SSAO e SSIL ativos, SSIL com raio 2,6 e intensidade 0,55 |
 | Neblina | `volumetric_fog_enabled=true`, densidade externa 0,018 e interna 0,003, comprimento 63 m, volume 128 × 128 × 64 |
-| Física | Jolt, 60 passos/s. Arquitetura na camada 1, jogador na 2, interações na 3 |
+| Física | Jolt, 60 passos/s. Arquitetura na camada 1, jogador na 2, interações na 3, regiões atingíveis dos inimigos na 4 |
 | Som | `driver/mix_rate=48000`, `buses/default_bus_layout="res://default_bus_layout.tres"` |
 | Buses | Master com limitador a −1 dB, Ambience e Heartbeat a −3 dB, SFX e House a −1,5 dB, Music a −3,098 dB por padrão |
 
-A música de abertura `assets/music/chave-de-casa.ogg` toca em `MainMenu/Theme` e segue o controle **Música do menu** em **Opções**. A faixa original em WAV fica em `tools/masters`.
+A música de abertura `assets/music/chave-de-casa.ogg` toca em `MainMenu/Theme` e compartilha o controle **Música** com a trilha de tensão de `Nocturne.gd`. Os originais em WAV ficam em `tools/masters`.
 
 A luz indireta usa o céu procedural, ReflectionProbes, SSAO e SSIL. SDFGI está desligado. O volume global é complementado por FogVolumes na mata, na estrada, no poço, no galpão, na alameda, na varanda e dentro da casa. Materiais ORM usam vermelho para oclusão, verde para rugosidade e azul para metalicidade. Folhas, tecido rasgado e teias usam recortes. Madeira molhada, carro, azulejos e pedras do poço recebem acabamento de verniz ou película de água.
 
@@ -181,7 +209,9 @@ $Teste = Start-Process -FilePath .\build\Ecos.exe -ArgumentList "--","--verify-a
 $Teste.ExitCode
 ```
 
-O diagnóstico abre o menu, passa pela estrada e pelo caderno e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As 14 capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas, próximo verso, peças no mapa, inventário e guincho. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
+Na raiz do projeto, `python tools/verify_release.py .\build\Ecos.exe` valida os recursos embutidos da predefinição Windows Desktop. O verificador lê o executável sem alterar dados.
+
+O diagnóstico abre o menu, testa a estrada, o caderno, a pistola, o negativo e as duas criaturas e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As 19 capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas, próximo verso, peças no mapa, inventário, guincho, estojo, recado, negativo, Vigia e Farejador. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
 
 ### 7 · Material de apoio
 

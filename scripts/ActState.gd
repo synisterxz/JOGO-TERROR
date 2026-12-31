@@ -108,6 +108,19 @@ var distance := 0.
 var gate_time := -1.
 var threshold_time := -1.
 var past := {}
+# Optional addition to revision 3. An older save always leaves the pistol
+# waiting at the stair post, even for a completed first visit.
+var sidearm := {"rounds":0,"reserve":0,"drawn":false,"banished":0,"escapes":0}
+
+func _read_sidearm(value:Variant) -> void:
+	var bounds := {"rounds":7,"reserve":48,"banished":999999,"escapes":999999}
+	for k:String in bounds:
+		var part:Variant = value.get(k) if value is Dictionary else null
+		sidearm[k] = clampi(int(part),0,bounds[k]) if _number(part) else 0
+	sidearm.drawn = has("pistol") and value is Dictionary and value.get("drawn") is bool and value.drawn
+	if not has("pistol"):
+		sidearm.rounds = 0
+
 var saved := false
 var pinned := ""
 var transient := false
@@ -382,6 +395,7 @@ func recover() -> bool:
 	past = data.past
 	notes = data.notes
 	_load_paper(data.get("paper"))
+	_read_sidearm(data.get("sidearm"))
 	restored = data.restored
 	var marker_id = data.get("pinned","")
 	pinned = marker_id if marker_id is String and can_pin(marker_id) else ""
@@ -416,7 +430,7 @@ func commit() -> bool:
 	var data := {"revision":REVISION,"fieldwork":1,"flags":flags,"notes":notes,"elapsed":elapsed,
 		"gate_time":gate_time,"threshold_time":threshold_time,
 		"distance":distance,"past":past,"pinned":pinned,"boards":boards,"restored":restored,
-		"paper":_paper_data()}
+		"paper":_paper_data(),"sidearm":sidearm}
 	var file := FileAccess.open(folder.path_join(TEMP),FileAccess.WRITE)
 	if file==null:
 		return false
