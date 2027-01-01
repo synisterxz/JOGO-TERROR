@@ -2,6 +2,7 @@ extends RefCounted
 ## Tiny ornaments follow the notebook's existing engraving, paper and foil.
 const L := preload("res://scripts/Letterpress.gd")
 const R := preload("res://scripts/RelicArt.gd")
+const KIT := preload("res://scripts/FieldKit.gd")
 const PALE := Color("f4eddc")
 const GREEN := Color("bfe6bc")
 const RED := Color("f59d79")
@@ -29,7 +30,7 @@ static func prompt(c:Control,h:NightHunt,alpha:float) -> void:
 
 static func reticle(c:Control,h:NightHunt) -> void:
 	var weapon := h.gun
-	if weapon==null or not weapon.drawn() or not h.player.enabled:
+	if h.token.aim or weapon==null or not weapon.drawn() or not h.player.enabled:
 		return
 	if weapon.hit_time>0.:
 		var alpha := smoothstep(0.,.113,weapon.hit_time)
@@ -74,6 +75,9 @@ static func status(c:Control,h:NightHunt,center:Vector2,unit:float,over_battery:
 		return
 	var width := c.size.x
 	var height := c.size.y
+	if h.state.has("token"):
+		_trajectory(c,h,unit)
+		_pocket(c,h,unit)
 	if h.gun.drawn():
 		c.draw_set_transform(Vector2(width-198*unit,height-(125. if over_battery else 65.)*unit),0,Vector2.ONE*unit)
 		rounds(c,h)
@@ -99,3 +103,98 @@ static func status(c:Control,h:NightHunt,center:Vector2,unit:float,over_battery:
 			w = L.face(L.BODY,560,0).get_string_size(h.warning,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+37.
 		R.ribbon(c,Rect2(-w*.5,-29,w,58),Color(SMOKE,.84*a))
 		L.line(c,Vector2(0,7),h.warning,size,Color(L.GOLD,a),L.BODY,560)
+
+static func _trajectory(c:Control,h:NightHunt,unit:float) -> void:
+	var t := h.token
+	if not t.aim and t.pulse<=.0:
+		return
+	var lens := h.player.lens
+	var undo := c.get_global_transform_with_canvas().affine_inverse()
+	c.draw_set_transform(Vector2.ZERO)
+	var page := Rect2(Vector2.ZERO,c.size)
+	if t.aim:
+		var last := Vector2.INF
+		for i in t.path.size():
+			var q := t.path[i]
+			if lens.is_position_behind(q) or not q.is_finite():
+				continue
+			var at:Vector2 = undo*lens.unproject_position(q)
+			if not page.has_point(at) or at.distance_to(last)<7.*unit:
+				continue
+			if last.is_finite() and at.distance_to(last)<127.*unit:
+				c.draw_line(last,at,Color(L.GOLD,.24),1.3*unit,true)
+			last = at
+			c.draw_circle(at,3.47*unit,Color(SMOKE,.57),true,-1.,true)
+			c.draw_circle(at,1.92*unit,Color(PALE,.91),true,-1.,true)
+	var goal := t.prediction if t.aim else t.landed_at
+	if not goal.is_finite() or lens.is_position_behind(goal):
+		return
+	var mark:Vector2 = undo*lens.unproject_position(goal)
+	if not page.has_point(mark):
+		return
+	c.draw_set_transform(mark,0.,Vector2.ONE*unit)
+	if t.aim:
+		var rim := RED if lens.global_position.distance_to(goal)<.34 else L.GOLD
+		c.draw_arc(Vector2.ZERO,14.,0.,TAU,36,Color(SMOKE,.69),4.53,true)
+		c.draw_arc(Vector2.ZERO,14.,0.,TAU,36,rim,1.6,true)
+		L.diamond(c,Vector2.ZERO,5.3,rim,true)
+		for j in 4:
+			var d := Vector2.RIGHT.rotated(j*PI*.5)
+			c.draw_line(d*17.,d*21.,rim,1.7,true)
+	else:
+		for j in 2:
+			var radius := 9.+(1.-t.pulse)*39.-j*13.
+			if radius>4.:
+				c.draw_arc(Vector2.ZERO,radius,0.,TAU,40,Color(L.GOLD,t.pulse*.96),1.73,true)
+
+static func _pocket(c:Control,h:NightHunt,unit:float) -> void:
+	var t := h.token
+	var ear:EchoHunter
+	for foe in h.foes:
+		if is_instance_valid(foe) and foe.listener and foe.mode!=EchoHunter.Mode.FALL:
+			ear = foe
+			break
+	var a := 1. if t.aim or ear or h.hunting() else smoothstep(0.,.45,t.show_time)
+	if a<=0.:
+		return
+	var wide := c.size.x/unit>1200.
+	var o := Vector2(79.*unit,c.size.y-(181. if wide else 238.)*unit)
+	c.draw_set_transform(o,0.,Vector2.ONE*unit)
+	var color := Color(RED if t.jammed>0. else L.GOLD,a)
+	var ready := t.cooldown<=0.
+	var text := GameOptions.text("TOSS","JOGAR")
+	if t.jammed>0.:
+		text = GameOptions.text("TOO CLOSE","PERTO DEMAIS")
+	elif not ready:
+		text = "%d s"%ceili(t.cooldown)
+	elif t.aim:
+		text = GameOptions.text("RELEASE","SOLTE")
+	var visible_sound := is_instance_valid(ear)
+	var height := 127. if visible_sound else 84.
+	R.shade(c,Rect2(-61,44.-height,308,height),Color(SMOKE,.81*a))
+	KIT.icon(c,"token",Vector2.ZERO,38.,Color(color,a*(1. if ready else .47)))
+	var charge := 1.-t.cooldown/TokenFlight.WAIT if not ready else (t.held/.71 if t.aim else 1.)
+	c.draw_arc(Vector2.ZERO,22.,0.,TAU,48,Color(PALE,.18*a),1.17,true)
+	if charge>.004:
+		c.draw_arc(Vector2.ZERO,22.,-PI*.5,minf(charge,1.)*TAU-PI*.5,48,
+				Color(color,a*(1. if t.aim or not ready else .4)),2.03,true)
+	R.keycap(c,Vector2(48,0),"G",a*(1. if ready else .51),16)
+	L.line(c,Vector2(75,6),text,16,Color(PALE,a),L.BODY,630,1,HORIZONTAL_ALIGNMENT_LEFT)
+	if not visible_sound:
+		return
+	var drawn_away := ear.diverted>0.
+	var loud := ear.seen or ear.mode in [EchoHunter.Mode.TELL,EchoHunter.Mode.RUSH]
+	var tint := GREEN if drawn_away else (RED if loud or h.noise>.25 else PALE)
+	var hint := GameOptions.text("QUIET","SILÊNCIO")
+	if drawn_away:
+		hint = GameOptions.text("DISTRACTED","DISTRAÍDA")
+	elif loud:
+		hint = GameOptions.text("SHE HEARD","ELA OUVIU")
+	elif h.noise>.25:
+		hint = GameOptions.text("NOISE","BARULHO")
+	for i in 9:
+		var x := i*5.-20.
+		var phase := (sin(float(i)*1.53+h._clock*19.3) if GameOptions.values.motion else sin(i*1.53))
+		var amp := 1.41+h.noise*(.62+.36*phase)*(13.-absf(x)*.426)
+		c.draw_line(Vector2(x,-45.-amp),Vector2(x,-45.+amp),tint,2.27,true)
+	L.line(c,Vector2(36,-39),hint,16,tint,L.BODY,640,1,HORIZONTAL_ALIGNMENT_LEFT)

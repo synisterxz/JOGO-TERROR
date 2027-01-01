@@ -3,12 +3,17 @@ extends RefCounted
 ## Procedural rig. Knees and wrists solve a two-link triangle in the
 ## animal's local sagittal plane. Stance contacts stay in world space.
 const TALL := preload("res://scenes/Watchman.tscn")
+const EAR := preload("res://scenes/Listener.tscn")
 const LOW := preload("res://scenes/Hound.tscn")
 const U := Vector3.UP
 const F := Vector3.BACK
 var actor:CharacterBody3D
 var skin:Node3D
 var beast := false
+var listening := false
+var searching := false
+var _disc:Node3D
+var _bells:Array[Node3D] = []
 var chest:Node3D
 var skull:Node3D
 var jaw:Node3D
@@ -26,10 +31,11 @@ var _stride := .0
 var _direction := Vector3.ZERO
 var _blink:OmniLight3D
 
-func attach(holder:CharacterBody3D,hound:bool) -> void:
+func attach(holder:CharacterBody3D,hound:bool,listener:=false) -> void:
 	actor = holder
 	beast = hound
-	skin = (LOW if beast else TALL).instantiate()
+	listening = listener
+	skin = (EAR if listener else (LOW if beast else TALL)).instantiate()
 	actor.add_child(skin)
 	chest = skin.get_node("Chest")
 	skull = chest.get_node("Skull")
@@ -37,6 +43,8 @@ func attach(holder:CharacterBody3D,hound:bool) -> void:
 	_height = chest.position.y
 	_stride = .764 if beast else .927
 	_reach = .212 if beast else .317
+	if listening:
+		_disc = skull.get_node("Rose")
 	if beast:
 		tail = chest.get_node("Tail")
 	for s:int in [-1,1]:
@@ -45,6 +53,8 @@ func attach(holder:CharacterBody3D,hound:bool) -> void:
 			var arm:Node3D = chest.get_node("Sleeve"+tag)
 			_arms.append(arm)
 			_wrists.append(arm.get_node("Reach"))
+			if listening:
+				_bells.append(arm.get_node("Reach/Bell"))
 		for hip_name:String in (["Hip","Hock"] if beast else ["Hip"]):
 			var hip:Node3D = skin.get_node(hip_name+tag)
 			var shin:Node3D = hip.get_node("Shin")
@@ -57,6 +67,8 @@ func attach(holder:CharacterBody3D,hound:bool) -> void:
 	_p = holder.global_position
 	_blink = OmniLight3D.new()
 	_blink.light_color = Color("69c6da") if hound else Color("ffa258")
+	if listening:
+		_blink.light_color = Color("ff4924")
 	_blink.light_energy = .141 if beast else .086
 	_blink.light_volumetric_fog_energy = .61
 	_blink.position = Vector3(0,.107,.57 if beast else .36)
@@ -68,11 +80,19 @@ func attach(holder:CharacterBody3D,hound:bool) -> void:
 	rim.position = Vector3(.448,.71 if beast else .944,-.322)
 	rim.light_color = Color("7193b6")
 	rim.light_energy = .74 if beast else .49
+	if listening:
+		rim.light_color = Color("8eb4cd")
+		rim.light_energy = 1.61
+		rim.position = Vector3(-.474,1.67,-.381)
 	rim.light_volumetric_fog_energy = .84
 	rim.omni_range = 2.75
 	chest.add_child(rim)
-	_box(skull,Vector3(0,-.021,.24) if hound else Vector3(0,.02,.11),
-		Vector3(.373,.415,.61) if hound else Vector3(.34,.463,.393),true)
+	if listening:
+		_box(_disc,Vector3(0,0,.061),Vector3(.286,.296,.099),true)
+		_box(skull,Vector3(0,-.094,.064),Vector3(.293,.185,.23))
+	else:
+		_box(skull,Vector3(0,-.021,.24) if hound else Vector3(0,.02,.11),
+			Vector3(.373,.415,.61) if hound else Vector3(.34,.463,.393),true)
 	_box(chest,Vector3(0,.015,-.052) if hound else Vector3(0,.434,.047),
 		Vector3(.489,.598,1.244) if hound else Vector3(.523,.872,.38))
 	if not hound:
@@ -105,6 +125,8 @@ func disengage() -> void:
 		hit.collision_layer = 0
 
 func aim_at() -> Vector3:
+	if listening:
+		return _disc.to_global(F*.091)
 	return skull.to_global(Vector3(0,0,.265 if beast else .15))
 
 func _height_at(point:Vector3) -> float:
@@ -191,6 +213,22 @@ func tick(dt:float,wind:float,strike:float,stagger:float,fix:float,dying:float,l
 			_arms[j].rotation = Vector3(-.079+swing*.35-.86*wind-1.95*attacked+.185*stagger,
 				-side*attacked*.121,side*(.253+.061*sin(age*2.9)+.361*wind+.131*attacked))
 			_wrists[j].rotation.x = -.159-.37*wind-.61*attacked-.123*swing
+	if listening:
+		# Tilt one listening horn toward the noise between steps. The weight
+		# under each wrist swings against its accelerating forearm.
+		var tilt := .36*sin(age*1.55)+.26*sin(age*.51)
+		var reach := .57+.33*sin(age*1.94)
+		skull.rotation.z += tilt*(1.-wind)
+		skull.rotation.y += .38*sin(age*2.9) if searching else .11*cos(age*2.65)
+		_disc.rotation.z = sin(age*1.86)*.22+wind*2.77+attacked*.46+stagger*1.09
+		jaw.rotation.x += .1*sin(age*6.)+.25*wind
+		_blink.light_energy *= 2.1+wind
+		for j in 2:
+			var raised := reach if j==0 else (1.-reach)*.54
+			_arms[j].rotation.x -= .25*raised
+			_wrists[j].rotation.x -= raised*1.46*(1.-attacked)
+			_bells[j].rotation.x = -_arms[j].rotation.x-_wrists[j].rotation.x+.29*sin(age*7.+j)+beat*run*.38
+			_bells[j].rotation.z = -.72*_arms[j].rotation.z+.18*cos(age*4.1+j)
 	for leg in legs:
 		_plant(leg,fmod(phase+leg.offset,TAU),bob)
 	if dying>0.:

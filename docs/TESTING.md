@@ -1,6 +1,29 @@
 # Como verificar o Ato I
 
-## Resultados da edição 1.4.0
+## Resultados de Linha Morta 1.5.0
+
+Use o **Godot 4.8 Standard**, revisão `6b1d9928d`. A chamada no hall é opcional. Há testes separados para ignorar o telefone, atender e se esconder, enfrentar a Escuta, ser derrubado e voltar pelo hall. Os testes de partida usam dados de ensaio.
+
+| Teste | O que foi verificado | Resultado |
+|---|---|---|
+| Line | Gancho, pausa, chamadas, lanterna, tiro, trajetória da moeda e perseguição pelas três criaturas | 51 verificações, quatro arremessos |
+| LineDanger | Três golpes sem alterar a saúde por código, retomada no hall, nova tentativa, corrida e saída pela porta | 53 verificações |
+| LineTour | Atender, agachar, mirar, arremessar e ver a Escuta seguir o som até o corredor | Fuga sem arma e sem ferimentos |
+| LineSave | Perfil 1.4.0, desligar no meio da fala, voltar à casa, escapar e carregar a segunda chamada | 42 verificações |
+| LineBook | Ficha da moeda, teclas L, F e V, áudio, legendas em português e inglês e acesso limitado às falas já ouvidas | 44 verificações sem janela e 49 com Vulkan |
+| AudioLoad | Três bancos de som, 48 trocas de ambiente, 24 pausas, retomada e encerramento | 307 verificações, 19.200 efeitos, até 32 fontes de cada vez |
+| Finds | Pistas, mapa, quatro páginas de pertences, peças instaladas, leitura e seleção | 47 itens, 353 verificações sem janela e 425 com Vulkan |
+| Menu e Retorno | Arte horizontal e vertical, entrada no jogo, pausa, retorno ao título e saída | 94 e 22 verificações com Vulkan |
+
+`tests/fixtures/ato-i-1.4.0.json` foi gravado pelo código da edição anterior. O arquivo contém uma partida de teste no térreo. `LineSave` confere a restauração da munição e a presença de uma única moeda depois de várias tentativas. O telefone é registrado separadamente dos 71 alvos fixos do mapa e só fica ativo dentro da casa.
+
+Durante o teste acelerado, um processo do Godot parou no mixer de áudio. A edição atual sincroniza os parâmetros dos efeitos com o driver a cada quadro, inclusive em pausa. `AudioLoad` é um teste de regressão dessa situação. Para detalhes sobre o processamento, veja [Áudio](AUDIO.md).
+
+Na cópia sem diretório `.godot`, a importação, a inicialização e os 33 testes terminaram com código 0. O editor não reescreveu os arquivos de origem. A travessia com encontros ativos percorreu 2.940 m e completou 61 interações. O Jolt registrou uma espera por espaço na fila de física durante esse ensaio acelerado. O percurso terminou sem falhas.
+
+O teste da vegetação confirmou 2.362 árvores, 26.644 plantas baixas e 148 recortes de copas. Os 43 refúgios foram alcançados. O teste das aves mediu o suporte de 40 patas, com desvio máximo de 11,46 mm. O catálogo de itens conserva os 14 achados de campo. A moeda é um pertence opcional, separado dessa contagem.
+
+## Histórico da edição 1.4.0
 
 Use o Godot 4.8 estável, edição Standard, revisão 6b1d9928d. O roteiro a pé percorre a estrada, o sítio e o térreo. Os encontros continuam ativos. Uma queda pode aumentar a distância e o tempo. Os ensaios cobrem os atalhos, os perfis das versões 1.1 e 1.3.0, os dois idiomas e as ameaças da casa e do sítio.
 
@@ -46,7 +69,7 @@ Abra PowerShell na pasta do `project.godot` e informe a localização do Godot 4
 $Godot = "C:\Godot\Godot_v4.8-stable_win64_console.exe"
 & $Godot --headless --path . --import
 if ($LASTEXITCODE -ne 0) { throw "Erro de importação" }
-$Testes = "Forest","Supports","Finds","Fieldwork","Crossings","Mechanisms","Reach","Systems","SaveGame","LegacySave","ActI","Tapes","Photos","Notebook","Folio","Panels","Caderno","Printed","Night","ShadowRoute","NoisyRoute","Wake","Traversal","Walkthrough","InterfaceTour","FieldTour","NightTour"
+$Testes = "Forest","Supports","Finds","Fieldwork","Crossings","Mechanisms","Reach","Systems","SaveGame","LegacySave","ActI","Tapes","Photos","Notebook","Folio","Panels","Caderno","Printed","Night","ShadowRoute","NoisyRoute","Wake","Traversal","Walkthrough","InterfaceTour","FieldTour","NightTour","Line","LineDanger","LineSave","LineBook","LineTour","AudioLoad"
 foreach ($Teste in $Testes) {
     & $Godot --headless --path . --fixed-fps 60 --script "res://tests/$Teste.gd"
     if ($LASTEXITCODE -ne 0) { throw "Falha em $Teste" }
@@ -58,7 +81,7 @@ Para conferir os desenhos e as ações do mouse, use os testes com janela. `--au
 ```powershell
 $Fotos = Join-Path $env:TEMP "Ecos-Ato-I-capturas"
 New-Item -ItemType Directory -Path $Fotos -Force | Out-Null
-foreach ($Teste in "Menu","Finds","Fieldwork","Photos","Tapes","Notebook","Folio","Panels","Caderno","Printed","Retorno") {
+foreach ($Teste in "Menu","Finds","Fieldwork","Photos","Tapes","Notebook","Folio","Panels","Caderno","Printed","LineBook","Retorno") {
     & $Godot --path . --rendering-driver vulkan --audio-driver Dummy --disable-vsync --fixed-fps 60 --script "res://tests/$Teste.gd" -- $Fotos
     if ($LASTEXITCODE -ne 0) { throw "Falha em $Teste" }
 }
@@ -72,7 +95,7 @@ Para o caminho automático na velocidade do relógio, faça uma passagem separad
 
 ## Executável de Windows
 
-O executável de Windows 1.4.0.0 usa o perfil Release x86-64 e o PCK embutido do Godot 4.8. `tools/verify_release.py` conferiu a integridade das 1.365 entradas, a presença de todas as cenas, scripts, shaders, importações e malhas distribuídas, além dos dados do caderno. O teste cobre 24 cenas, 51 scripts de jogo, 13 shaders, cinco fontes e 86 arquivos de áudio. Os testes e os originais de produção ficam no projeto.
+O executável de Windows 1.5.0.0 usa o perfil Release x86-64 e o pacote PCK embutido do Godot 4.8. `tools/verify_release.py` conferiu o tamanho, a posição e o conteúdo das 1.431 entradas. A revisão distribui 28 cenas, 54 scripts de jogo, 13 shaders, 222 recursos de malha e cena, cinco fontes e 96 arquivos de áudio. O ZIP do projeto também inclui os geradores, as gravações de origem e os testes.
 
 Para repetir a conferência sem abrir o jogo, execute `python tools/verify_release.py .\build\Ecos.exe` na raiz do repositório. Use o executável extraído e a revisão correspondente do projeto. O script espera o executável original sem assinatura. Modificar o projeto e exportar novamente pode alterar os bytes gerados.
 
@@ -85,21 +108,21 @@ $Perfil = Join-Path $env:APPDATA "Godot\app_userdata\Echoes of Santa Mônica"
 Get-ChildItem -Path $Perfil -Filter "ato-i-*.png"
 ```
 
-O diagnóstico aciona o menu, as folhas externas e internas do mapa, as duas faces dos documentos, os itens guardados, o guincho, a coleta da pistola, o bilhete, a revelação de uma foto e as duas criaturas. O registro do disparo precisa indicar seis cartuchos no carregador e a queda do Vigia. O teste falha se a arma não responder, se a fotografia não receber luz ou se faltar um dos dois ciclos da trilha.
+O diagnóstico aciona o menu, o mapa, as duas faces dos documentos, a montagem do guincho, a pistola, o bilhete, a revelação de uma foto e as três criaturas. A linha `LINE` mostra a detecção do telefone, a entrega da moeda e a reação da Escuta ao primeiro impacto. A linha `NIGHT` deve indicar seis cartuchos no carregador após atingir a máscara do Vigia. O diagnóstico também confere os dois ciclos de música em jogo.
 
-O diagnóstico do executável terminou com código 0. As 19 capturas em 1920 × 1080 são distintas. A partida e as preferências do perfil de teste permaneceram idênticas. O Wine registrou limitações em `CreateDispatcherQueueController` e na leitura do nível de branco SDR. O menu e as cenas em 3D renderizaram em Forward+ com Vulkan.
+O diagnóstico do executável terminou com código 0. As 22 capturas em 1920 × 1080 são distintas. A partida e as preferências do perfil de teste permaneceram idênticas. O Wine registrou limitações em `CreateDispatcherQueueController` e na leitura do nível de branco SDR. O menu e as cenas em 3D renderizaram em Forward+ com Vulkan.
 
 ### Atualização local e entrega
 
-O jogo, a atualização e a gravação têm [resumos SHA-256 publicados](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/SHA256.txt). Para comparar o valor de um pacote no PowerShell, use `Get-FileHash .\Ecos-Windows-x64.zip -Algorithm SHA256`.
+O jogo, a atualização e a gravação têm [resumos SHA-256 publicados](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/SHA256.txt). Para comparar o valor de um pacote no PowerShell, use `Get-FileHash .\Ecos-Windows-x64.zip -Algorithm SHA256`.
 
-O `Ecos-1.4.0\Ecos.exe` distribuído tem 254.467.200 bytes. Seu SHA-256 é `84257550783dd874d059651e3ea4c81444c0ebc37360d9c5e48b11503ca63b78`. O atualizador produziu esses mesmos bytes para 11 entradas de seis versões, entre executáveis, pacotes únicos e volumes .001. Também recusou três entradas inválidas e preservou os arquivos existentes em três conflitos. Conferimos a seleção de `Ecos.zip.001` pela janela do atualizador e a integridade dos dois ZIPs com 7-Zip. Veja [como gerar e testar a atualização](../tools/update/README.md).
+O `Ecos-1.5.0\Ecos.exe` distribuído tem 262.795.368 bytes. Seu SHA-256 é `793be65a389f7279955d6977c5c9abace1cec7d9fcdd89a79e998f3fd3c400f3`. O atualizador produziu esses mesmos bytes para 11 entradas de sete versões, entre executáveis, pacotes únicos e volumes .001. Também recusou três entradas inválidas e preservou os arquivos existentes em quatro conflitos. Conferimos a seleção de `Ecos.zip.001` pela janela do atualizador e a integridade dos dois ZIPs com 7-Zip. Veja [como gerar e testar a atualização](../tools/update/README.md).
 
 O ambiente de teste usa Linux com Wine e renderização Vulkan por software. Os resultados não estimam o desempenho em uma placa de vídeo física. O uso de `--audio-driver Dummy` permite conferir os dados, buses, ciclos e respostas do jogo sem depender de um dispositivo de som.
 
 ## Duração e roteiro de teste humano
 
-O roteiro `Traversal.gd` percorre o mapa com colisão. Ele conhece as respostas e não para para ler ou ouvir. Antes do atalho da guarita, a primeira visita ocorria por volta de 18min13s nesse roteiro. Na edição 1.4.0, a entrada aconteceu com **1min12s e 157 m percorridos**. O tempo da investigação externa passou para depois do bilhete de Helena. O percurso inclui paradas opcionais. Estes tempos medem apenas o teste automatizado. Uma segunda passagem com queda no escritório e retorno pelo hall terminou em 21min15s.
+O roteiro `Traversal.gd` percorre o mapa com colisão. Ele conhece as respostas e avança sem esperar pela leitura ou pela narração. Na edição 1.5.0, Lucas entrou na casa com **1min12s e 157 m percorridos**. A investigação externa acontece depois do bilhete de Helena. O roteiro inclui visitas opcionais e passa pelo hall sem pegar a arma nem atender ao telefone. Estes tempos medem apenas o teste automatizado. As quedas, os desvios e as escolhas de quem joga podem mudar os resultados.
 
 | Evento | Relógio do jogo | Caminho acumulado |
 |---|---:|---:|
@@ -111,6 +134,18 @@ O roteiro `Traversal.gd` percorre o mapa com colisão. Ele conhece as respostas 
 Para medir uma primeira partida, entregue a uma pessoa que desconhece os enigmas apenas o jogo e o guia de controles. Peça que explore como preferir. Observe em que locais a pessoa volta por ter perdido a orientação e em quais para para ler, escutar ou pensar. Na tela final, anote o tempo de cada trecho, o total e as fitas restauradas. Registre separadamente pausas fora do jogo, número de consultas às dicas e erros de interação. Repita com jogadores diferentes antes de anunciar uma duração típica.
 
 A pausa comum congela o relógio. O caderno conta leitura e ajustes por até dois minutos sem entrada. As cenas do ato e o deslocamento no mundo contam normalmente. A exploração após o encerramento preserva os tempos finais.
+
+## Vídeo de Linha Morta 1.5.0
+
+[Ver a fuga gravada em jogo](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/Gameplay-1.5.0.mp4). `tests/LineTour.gd` começa no hall, usa um perfil temporário, move Lucas pelos controles do jogo e acompanha a criatura até o corredor. A cena não tem cortes. O vídeo foi capturado durante o desenvolvimento, antes dos últimos ajustes de distância dos golpes, sincronização de áudio e reprodução pelo caderno. A tomada usa 474 quadros a 20 quadros por segundo, 23,7 s no total, H.264 e AAC estéreo a 48 kHz.
+
+A gravação usa uma cópia do projeto com `viewport_width=1280` e `viewport_height=720`. O executável distribuído mantém 1920 × 1080. Para gerar o vídeo bruto, reserve espaço para o arquivo AVI e execute o comando em uma cópia de trabalho.
+
+```powershell
+$Filme = Join-Path $env:TEMP "Linha-Morta.avi"
+& $Godot --path . --windowed --resolution 1280x720 --rendering-driver vulkan --disable-vsync --fixed-fps 20 --write-movie $Filme --script res://tests/LineTour.gd
+if ($LASTEXITCODE -ne 0) { throw "Erro na gravação" }
+```
 
 ## Vídeo de sobrevivência da edição 1.4.0
 

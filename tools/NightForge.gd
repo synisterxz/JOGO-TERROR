@@ -81,7 +81,7 @@ func teeth(row:Vector3,span:float,curve:float,sign_y:float,count:int,length:floa
 		tube(BONE,a,b,girth*rand(.79,1.04),girth*.56,Color("c19a77"),8)
 		tube(BONE,b,c,girth*.57,.0008,Color("efdec0"),8)
 
-func form(k:int,profile:Array,col:Color=W,sides:=28,flutes:=0,amount:=0.,ragged:=0.,warp:=false) -> void:
+func form(k:int,profile:Array,col:Color=W,sides:=28,flutes:=0,amount:=0.,ragged:=0.,warp:=false,opening:=0.) -> void:
 	# (height, width radius, depth radius, forward offset), bottom to top.
 	# The biased UV seam sits on the back, out of sight from the front.
 	var rings:Array[PackedVector3Array] = []
@@ -93,6 +93,11 @@ func form(k:int,profile:Array,col:Color=W,sides:=28,flutes:=0,amount:=0.,ragged:
 		var v := float(j)/(profile.size()-1)
 		for i in sides:
 			var t := (float(i)/sides-.5)*TAU
+			if opening>0.:
+				var split := opening*(1.-smoothstep(.37,.94,v))
+				if i==sides/2:
+					split = 0.
+				t = signf(t)*split+t*(1.-split/PI)
 			var rib := 0.
 			if flutes>0:
 				rib = amount*(sin(t*flutes+v*.97)+.42*sin(t*(flutes+4)-v*1.32)+.24*sin(t*3+v*4.))
@@ -101,7 +106,7 @@ func form(k:int,profile:Array,col:Color=W,sides:=28,flutes:=0,amount:=0.,ragged:
 			if ragged>0.:
 				var torn := absf(sin(t*11.19+.82)*.48+sin(t*37.74)*.26+sin(t*4.2)*.26)
 				if j==0:
-					a.y += ragged*(torn+.97*pow(maxf(0.,cos(t)),5.))
+					a.y += ragged*(torn+(.97*pow(maxf(0.,cos(t)),5.) if opening==0. else 0.))
 				elif j==1:
 					a.y += ragged*.4*torn
 				dye = col.lerp(TEA,.62*pow(1.-v,5.)*torn)
@@ -122,6 +127,8 @@ func form(k:int,profile:Array,col:Color=W,sides:=28,flutes:=0,amount:=0.,ragged:
 	var surf := _surface(k)
 	for j in range(rings.size()-1):
 		for i in sides:
+			if opening>0. and i in [sides/2-1,sides/2]:
+				continue
 			for idx in [0,2,1,0,3,2]:
 				var jj := j+int(idx>1)
 				var raw := i+int(idx==2 or idx==1)

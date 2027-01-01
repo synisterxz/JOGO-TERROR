@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/act/Token/000_Coin.res" id="1_clxbu"]
+
+[node name="Token" type="Node3D" unique_id=482828339]
+
+[node name="Coin" type="Node3D" parent="." unique_id=2051950230]
+
+[node name="Mesh" type="MeshInstance3D" parent="Coin" unique_id=228529721]
+layers = 9
+mesh = ExtResource("1_clxbu")

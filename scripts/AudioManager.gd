@@ -14,7 +14,9 @@ const CUES := [
 	"well_voice", "upstairs", "bell", "train", "tin_rain", "bird", "clara_eyes",
 	"clara_bells", "clara_train", "clara_record",
 	"report", "rack", "eject", "keeper_cry", "keeper_inhale",
-	"hound_cry", "hound_growl", "knock_deep", "break_mask"
+	"hound_cry", "hound_growl", "knock_deep", "break_mask",
+	"line_ring", "line_hook", "line_call", "line_reply",
+	"token_flick", "token_land", "token_skip", "veil_listen", "veil_cry", "veil_drag"
 ]
 const ROOMS := [
 	# Room size, absorption, wet energy, pre-delay in milliseconds.
@@ -34,6 +36,7 @@ var rng := RandomNumberGenerator.new()
 var _last_step := {}
 var _zone := Space.OUTSIDE
 var _room: Vector4 = ROOMS[0]
+var _sent_room := Vector4.INF
 var _inside := 0.0
 var _roof := 0.0
 var _stress := 0.0
@@ -64,7 +67,10 @@ func _ready() -> void:
 			var fx := AudioServer.get_bus_effect(index, 0) as AudioEffectReverb
 			if fx:
 				sends[bus] = fx
+	_sent_room = Vector4.INF
 	_apply_reverb()
+	# This signal also runs while Lucas reads or the scene is paused.
+	get_tree().process_frame.connect(_apply_reverb)
 	for key in LOOPS:
 		if not streams.has(key):
 			continue
@@ -194,12 +200,22 @@ func set_tension(danger: float, exertion: float) -> void:
 	_effort = clampf(exertion, 0, 1)
 
 func _apply_reverb() -> void:
-	for key in sends:
-		var effect: AudioEffectReverb = sends[key]
-		effect.room_size = _room.x
-		effect.damping = _room.y
-		effect.predelay_msec = _room.w
-		effect.wet = _room.z * (0.52 if key == "Ambience" else 1.19 if key == "House" else 1.0)
+	# Godot 4.8 retires old per-voice bus layouts on the next main frame.
+	# In an accelerated run that can be sooner than the end of a mix.
+	# Cross the driver mutex once a frame, even if the room is steady.
+	# Only change the four scalar properties here. No playback or signals
+	# are started while the audio driver is held.
+	var changed := _sent_room!=_room
+	AudioServer.lock()
+	if changed:
+		for key in sends:
+			var effect: AudioEffectReverb = sends[key]
+			effect.room_size = _room.x
+			effect.damping = _room.y
+			effect.predelay_msec = _room.w
+			effect.wet = _room.z * (0.52 if key == "Ambience" else 1.19 if key == "House" else 1.0)
+	AudioServer.unlock()
+	_sent_room = _room
 
 func _bed(key: String, db: float, dt: float) -> void:
 	if beds.has(key):
@@ -209,7 +225,6 @@ func _bed(key: String, db: float, dt: float) -> void:
 func _process(dt: float) -> void:
 	_room = _room.lerp(ROOMS[_zone], 1.0 - exp(-3.3 * dt))
 	_inside = move_toward(_inside, 0.0 if _zone == Space.OUTSIDE else 1.0, dt * 1.3)
-	_apply_reverb()
 	var under := maxf(_roof, _inside)
 	var soft := -8.0 if not _enabled else 0.0
 	var floor_db := -74.0 if _zone == Space.BASEMENT else -18.0
@@ -258,4 +273,7 @@ func stop_all() -> void:
 			emitter.stop()
 
 func _exit_tree() -> void:
+	if get_tree().process_frame.is_connected(_apply_reverb):
+		get_tree().process_frame.disconnect(_apply_reverb)
 	stop_all()
+	_apply_reverb()

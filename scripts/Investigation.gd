@@ -68,6 +68,7 @@ var _announcement := ""
 var _prompt := 0.
 var _bad := false
 var _recording := ""
+var _other_call := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -126,6 +127,7 @@ func _play(key: String) -> void:
 
 func _silence() -> void:
 	hands.clear()
+	_other_call = false
 	memory = false
 	zoom_photo = false
 	reading = false
@@ -233,7 +235,14 @@ func _play_edit(slot: int) -> void:
 		voice.volume_db = -2.8
 		voice.play()
 
+func _two_calls() -> bool:
+	return selected=="token" and case.has("line_heard") and case.has("line_reply")
+
 func _clip() -> String:
+	if selected=="token":
+		if not case.has("line_heard"):
+			return ""
+		return "line_reply" if _other_call and case.has("line_reply") else "line_call"
 	if selected in CaseFile.ARCHIVE:
 		return "reel"
 	return {"radio":"cassette","cassette":"cassette","well":"well_voice","recorder":"clara_record",
@@ -261,6 +270,8 @@ func _process(dt: float) -> void:
 			_sequence_t = .37
 	if not voice.playing and _sequence.is_empty():
 		_announcement = ""
+	if voice.playing and _recording in ["line_call","line_reply"]:
+		_announcement = HouseLine.caption(_recording=="line_reply",voice.get_playback_position())
 	if voice.playing and _recording=="cassette":
 		var t := voice.get_playback_position()
 		if t<1.33:
@@ -369,6 +380,9 @@ func handle(event: InputEvent) -> void:
 		return
 	if event.keycode==KEY_N and page in ["journal","record"] and not zoom_photo:
 		_act("next_letter")
+		return
+	if page in ["journal","record"] and event.keycode==KEY_F and _two_calls():
+		_act("switch_call")
 		return
 	if reading or zoom_photo:
 		if event.is_action_pressed("pause_game") or event.keycode in [KEY_V,KEY_ENTER,KEY_E]:
@@ -637,6 +651,13 @@ func _act(key: String,dir := 1) -> void:
 				_tone("paper")
 			elif selected in CaseFile.ARCHIVE:
 				present("puzzle",selected)
+		"switch_call":
+			if _two_calls():
+				voice.stop()
+				_recording = ""
+				_announcement = ""
+				_other_call = not _other_call
+				_tone("line_hook",-12.5)
 		"listen":
 			_listen()
 		"prev","next":
@@ -832,6 +853,8 @@ func _draw_reader() -> void:
 	_button("read",Rect2(1144,823,338,53),text("Return   V / Esc","Voltar   V / Esc"),true,20)
 	if selected in Letters.SIDES:
 		_button("turn_page",Rect2(94,823,286,53),text("Read front   F","Ler frente   F") if verso else text("Read back   F","Ler verso   F"),false,20)
+	elif selected=="token" and _clip()!="":
+		_call_controls(94.,823.,1126.)
 	elif _clip()!="":
 		_button("listen",Rect2(94,823,208,53),text("Stop   L","Parar   L") if voice.playing else text("Listen   L","Ouvir   L"),voice.playing,20)
 		if _announcement!="":
@@ -907,6 +930,35 @@ func _index() -> void:
 		_center(Vector2(1001,604),text("New finds will appear in this section.","Os próximos achados vão aparecer nesta seção."),24,ASH)
 	draw_line(Vector2(481,170),Vector2(481,800),Color(GOLD,.27),1.2)
 
+func _call_controls(x:float,y:float,end:float) -> void:
+	var playing := voice.playing
+	var track := 2 if _other_call else 1
+	var start := x
+	if _two_calls():
+		var which := text("Call","Chamada")+"  %02d   /   F"%track
+		_button("switch_call",Rect2(start,y,186.,56.),which,_other_call,19)
+		start += 201.
+	_button("listen",Rect2(start,y,159.,56.),text("Stop   L","Parar   L") if playing else text("Listen   L","Ouvir   L"),playing,20)
+	var origin := start+182.
+	var width := end-origin-4.
+	var pos := voice.get_playback_position() if playing else 0.
+	var audio_clip:AudioStream = audio.streams.get(_clip())
+	var duration := audio_clip.get_length() if audio_clip else 0.
+	var ratio := clampf(pos/maxf(duration,.01),0.,1.)
+	var header := text("CLARA   /   LINE 07","CLARA   /   LINHA 07")
+	if _announcement!="":
+		_paragraph(_announcement,Rect2(origin,y-9.,width,42.),27,CREAM,L.ITALIC)
+	else:
+		_word(Vector2(origin,y+19),header,17,GOLD,A.TYPE,HORIZONTAL_ALIGNMENT_LEFT,560,1)
+		_word(Vector2(end-3.,y+19),"%02d / %02d s"%[int(pos),ceili(duration)],16,SEA,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
+	var bar := Vector2(origin,y+42.)
+	draw_line(bar,bar+Vector2(width,0),DIM,2.,true)
+	for i in 11:
+		var a := bar+Vector2(i*width*.1,0.)
+		draw_line(a-Vector2(0,3),a+Vector2(0,3),DIM,1.,true)
+	draw_line(bar,bar+Vector2(width*ratio,0),SEA,2.3,true)
+	L.diamond(self,bar+Vector2(width*ratio,0),5.1,SEA,true)
+
 func _draw_record() -> void:
 	var journal := page=="journal"
 	var archive := selected in CaseFile.ARCHIVE
@@ -953,6 +1005,9 @@ func _draw_record() -> void:
 		next_x += 216.
 	else:
 		_button("read",Rect2(x,735,212,59),text("Enlarge   V","Ampliar   V"),false,21)
+	if selected=="token" and taped:
+		_call_controls(next_x,735.,1514.)
+		return
 	if not taped:
 		_paragraph(case.guidance(),Rect2(next_x,726.,1511-next_x,90.),22,GOLD)
 		return
@@ -1129,7 +1184,11 @@ func _draw_map() -> void:
 		_word(Vector2(x,528),text("CURRENT ROOM","CÔMODO ATUAL"),17,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,640,2)
 		_word(Vector2(x,568),room,32,CREAM,L.ITALIC)
 		var advice := text("Use E at the front door to release the bolt. You can come back inside at any time.","Use E na porta da frente para soltar o ferrolho. Você pode entrar de novo a qualquer hora.")
-		if not case.has("pistol"):
+		if not case.has("line_survived"):
+			advice = text("Phone left of the stairs. Pistol on the right. Use E at the front door to get back out.","Telefone à esquerda da escada. Pistola à direita. Para voltar ao jardim, use E na porta da frente.")
+		elif case.has("well") and not case.has("line_reply"):
+			advice = text("The phone is ringing again, left of the stairs. Use E to pick up the receiver.","O telefone voltou a tocar à esquerda da escada. Use E para atender.")
+		elif not case.has("pistol"):
 			advice = text("The warden left his pistol to the right of the stairs. Use E at the front door to get back out.","A pistola do caseiro fica à direita da escada. Para voltar ao jardim, use E na porta da frente.")
 		elif case.has("unlatched"):
 			advice = text("The front door is open. The upstairs and basement doors are locked.","A porta da frente está aberta. O andar superior e o porão continuam trancados.")

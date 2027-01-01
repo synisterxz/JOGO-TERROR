@@ -1,21 +1,21 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · Versão 1.4.0
+## Ato I · A Volta para Casa · Versão 1.5.0
 
 Lucas Mendes restaura fitas de áudio. Vinte anos depois do desaparecimento de Clara, chega pelo correio uma fita de doze segundos. Chove num telhado de zinco. Alguém bate na madeira. Lucas volta ao sítio.
 
 ### Instalar o jogo completo para Windows
 
-1. Baixe [**Ecos-Windows-x64.zip**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.4.0/Ecos-Windows-x64.zip) na [página da versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.4.0). É um arquivo único. O pacote `Source code` é para quem deseja editar o projeto.
+1. Baixe [**Ecos-Windows-x64.zip**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.5.0/Ecos-Windows-x64.zip) na [página da versão 1.5.0](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.5.0). É um arquivo único. O pacote `Source code` é para quem deseja editar o projeto.
 2. Clique no ZIP com o botão direito, escolha **Extrair tudo** e selecione uma pasta nova.
-3. Entre em `Ecos-1.4.0` e abra **Ecos.exe**. O executável já inclui o jogo inteiro. Deixe `AjustarMenu.gd` e `override.cfg` da versão antiga fora dessa pasta.
-4. O menu abre sobre uma casa iluminada sob a chuva. Em **Opções**, confira **VERSÃO 1.4.0** e ajuste o volume da música. Escolha **Iniciar jogo**. Se já houver uma partida, escolha **Continuar** ou confirme **Novo jogo**.
+3. Entre em `Ecos-1.5.0` e abra **Ecos.exe**. O executável já inclui o jogo inteiro. Deixe `AjustarMenu.gd` e `override.cfg` da versão antiga fora dessa pasta.
+4. O menu abre sobre uma casa iluminada sob a chuva. Em **Opções**, confira **VERSÃO 1.5.0** e ajuste o volume da música. Escolha **Iniciar jogo**. Se já houver uma partida, escolha **Continuar** ou confirme **Novo jogo**.
 
 ### Usar uma versão anterior para baixar menos
 
-1. Baixe [**Atualizar-Ecos.zip**](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/Atualizar-Ecos.zip) e extraia tudo em uma pasta nova. Reserve pelo menos 400 MB livres para a nova cópia.
+1. Baixe [**Atualizar-Ecos.zip**](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/Atualizar-Ecos.zip) e extraia tudo em uma pasta nova. Reserve pelo menos 400 MB livres para a nova cópia.
 2. Abra **Atualizar.exe** e escolha o **Echoes.exe** ou **Ecos.exe** original. Também pode escolher um ZIP completo do jogo anterior. Se você guardou as quatro partes **Ecos.zip.001** a **Ecos.zip.004**, mantenha-as juntas e selecione apenas a **.001**.
-3. Aguarde a confirmação. Ao lado de **Atualizar.exe**, entre em **Ecos-1.4.0** e abra **Ecos.exe**.
-4. O atualizador funciona offline com as duas edições originais de quatro partes e com as versões 1.1, 1.2, 1.2.1 e 1.3.0 do Ato I. Ele verifica os arquivos e preserva a instalação anterior. Para repetir, extraia o atualizador em outra pasta vazia. Se a edição não for reconhecida, use o jogo completo.
+3. Aguarde a confirmação. Ao lado de **Atualizar.exe**, entre em **Ecos-1.5.0** e abra **Ecos.exe**.
+4. O atualizador funciona offline com as duas edições originais de quatro partes e com as versões 1.1, 1.2, 1.2.1, 1.3.0 e 1.4.0 do Ato I. Ele verifica os arquivos e preserva a instalação anterior. Para repetir, extraia o atualizador em outra pasta vazia. Se a edição não for reconhecida, use o jogo completo.
 
 ### Compatibilidade e conforto
 
@@ -38,6 +38,9 @@ Ao escolher **Continuar**, você retoma a partida salva. Para conhecer o primeir
 | Correr ou agachar | Segure Shift ou segure Ctrl / C |
 | Examinar, abrir ou recolher | E |
 | Lanterna e troca de pilha | F e B |
+| Atender ou desligar o telefone | E no aparelho |
+| Ouvir de novo as ligações | I, selecione a moeda, L para tocar ou parar, F para alternar as chamadas já ouvidas |
+| Lançar a moeda | Toque G ou segure G para mirar e solte para lançar |
 | Forçar um mecanismo ou revelar uma foto iluminada | Segure X no cenário |
 | Guardar ou equipar a pistola | 1 durante a caminhada |
 | Mirar e disparar | Segure o botão direito e clique com o esquerdo |
@@ -63,6 +66,18 @@ Ao escolher **Continuar**, você retoma a partida salva. Para conhecer o primeir
 | Alternar tela cheia | F11 |
 
 Sem pilhas de reserva, use **B** com a carga baixa para recuperar energia pelo dínamo. Se a lanterna já apagou, ligue-a de novo com **F**.
+
+### Linha Morta
+
+À esquerda da escada, procure o telefone junto à porta do estar. O símbolo do telefone aparece na planta do térreo. Você pode continuar uma partida antiga e atender na próxima visita à casa.
+
+1. Mire no telefone e aperte **E**. A moeda fica com Lucas assim que ele atende. Se desligar antes do fim, volte ao aparelho para ouvir a mensagem. A gravação não imobiliza o jogador.
+2. Ao ouvir os sinos, segure **C** ou **Ctrl**. Observe o aviso de ruído no canto esquerdo. A Escuta é cega. Você pode caminhar agachado com a lanterna acesa, mas o clique do interruptor denuncia sua posição de perto. Fique fora do alcance das mãos dela.
+3. Segure **G** e olhe para o corredor. O círculo indica o primeiro impacto. Solte a tecla para jogar. A moeda quica e reaparece no bolso em sete segundos. Veja a contagem no canto da tela. Um toque curto faz um arremesso mais fraco. Correr ou atirar pode atrair a criatura de volta.
+4. Também é possível sair pela porta da frente. Se ainda estiver trancada, solte o ferrolho com **E**. Quem escolheu a pistola pode mirar no disco de latão da Escuta.
+5. Depois de sobreviver e visitar o poço, volte ao telefone para ouvir a segunda mensagem. Abra **I** e escolha a moeda. **L** toca ou interrompe a gravação, **F** alterna entre as chamadas já ouvidas e **V** amplia a folha. Ouvir no caderno não chama a criatura. As duas chamadas são opcionais e não contam entre os 14 achados.
+
+A moeda pode distrair as três criaturas. Quando uma delas já partiu para o golpe, saia do caminho. Com o mapa aberto, a tecla **G** continua reservada ao alfinete.
 
 ### Sobreviver à noite
 
@@ -96,6 +111,6 @@ O jogo salva automaticamente ao progredir, nas pausas e em intervalos regulares.
 
 No Explorador de Arquivos, cole `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. O arquivo `santa-monica-act1.json` guarda a partida. O arquivo `santa-monica-act1.previous` é a cópia anterior. As preferências estão em `preferences.cfg` e os registros de erro em `logs\godot.log`. Faça uma cópia da pasta antes de recomeçar se quiser manter o progresso anterior.
 
-Se o fundo parecer cinza, confira se abriu **Ecos.exe**, versão **1.4.0.0**, na nova pasta extraída. Use **F11** uma vez para conferir a janela. Se o arquivo não iniciar, verifique a integridade do pacote e a compatibilidade com Vulkan. Não é necessário desativar as proteções do Windows.
+Se o fundo parecer cinza, confira se abriu **Ecos.exe**, versão **1.5.0.0**, na nova pasta extraída. Use **F11** uma vez para conferir a janela. Se o arquivo não iniciar, verifique a integridade do pacote e a compatibilidade com Vulkan. Não é necessário desativar as proteções do Windows.
 
 A edição preserva as duas artes de chegada e as três famílias tipográficas da v1. Caveat e Courier Prime dão voz às cartas e às fichas de arquivo. O álbum e as gravuras são ilustrações ficcionais criadas para este projeto. A voz de Clara em português, as composições originais “Chave de casa” e “Lastro” e parte dos efeitos foram criadas com OpenAI Sound. O controle Música regula a abertura e a trilha de perseguição. Consulte as licenças do Godot, das fontes e os créditos das gravações que acompanham o jogo.

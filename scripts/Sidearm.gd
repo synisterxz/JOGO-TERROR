@@ -22,6 +22,7 @@ var finger:Node3D
 var flash:OmniLight3D
 var fill:OmniLight3D
 var flare:MeshInstance3D
+var tossing := false
 var aim := 0.
 var kick := 0.
 var cooldown := 0.
@@ -148,7 +149,7 @@ func clear() -> void:
 	_swing = Vector2.ZERO
 
 func _unhandled_input(event:InputEvent) -> void:
-	if not available() or not state.has("pistol"):
+	if not available() or not state.has("pistol") or tossing:
 		return
 	if event.is_action_pressed("wield"):
 		_ticket = "wield"
@@ -206,7 +207,7 @@ func _eject() -> void:
 	tween.chain().tween_callback(brass.queue_free)
 
 func fire() -> bool:
-	if not drawn() or not available() or cooldown>0. or reloading>0. or lift<.8:
+	if not drawn() or tossing or not available() or cooldown>0. or reloading>0. or lift<.8:
 		return false
 	if state.sidearm.rounds<1:
 		if state.sidearm.reserve>0:
@@ -253,6 +254,8 @@ func fire() -> bool:
 
 func tick(dt:float,free:bool) -> void:
 	ready_to_use = free
+	if tossing:
+		_ticket = ""
 	player.holding = drawn()
 	if not free:
 		if visible or reloading>0. or _ticket!="":
@@ -283,7 +286,7 @@ func tick(dt:float,free:bool) -> void:
 		fire()
 	_ticket = ""
 	lift = move_toward(lift,float(drawn()),dt*3.16)
-	var sight := drawn() and Input.is_action_pressed("aim") and reloading<=0. and lift>=.92
+	var sight := drawn() and not tossing and Input.is_action_pressed("aim") and reloading<=0. and lift>=.92
 	aim = move_toward(aim,float(sight),dt*5.7)
 	player.rig.shouldering = smoothstep(0.,1.,aim)
 	visible = lift>0.

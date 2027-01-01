@@ -1,15 +1,15 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · 1.4.0
+## Ato I · A Volta para Casa · 1.5.0
 
 Jogo de terror e investigação em primeira pessoa para Windows x86-64. Lucas Mendes, restaurador de áudio de 28 anos, retorna ao sítio vinte anos depois da noite de 14 de novembro de 2006. Uma fita de doze segundos dá início ao percurso. A primeira visita à casa revela onde procurar as peças no sítio. O ato termina no térreo. O andar superior e o porão têm estrutura física e acessos trancados.
 
 **Para jogar**, extraia o pacote do Windows e abra `Ecos.exe` em uma pasta nova. O menu **Opções** indica a versão instalada. Quem já tem o jogo pode usar o atualizador local. Consulte [LEIA-ME.md](LEIA-ME.md).
 
-**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.4.0.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
+**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.5.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.5.0.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
 
 ### 1 · Abrir e testar o projeto
 
-1. Extraia o diretório `JOGO-TERROR-1.4.0` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
+1. Extraia o diretório `JOGO-TERROR-1.5.0` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
 2. No Gerenciador de Projetos do Godot 4.8 Standard, escolha **Importar** e selecione `project.godot`. Espere a primeira importação de imagens, sons, fontes e scripts acabar.
 3. Pressione **F5** para abrir o menu. A arte deve mostrar a casa sob chuva. Escolha **Iniciar jogo**. Ao testar novamente, use **Continuar** para retomar ou **Novo jogo** para reiniciar.
 4. Para ir direto ao ponto inicial durante a edição, abra `scenes/Exterior.tscn` e pressione **F6**. O controlador lê as entradas e grava pontos de retomada. Os testes em `tests/` usam modo de ensaio ou um diretório de teste separado.
@@ -57,6 +57,16 @@ A câmera, a colisão e os objetos do mapa funcionam no mesmo mundo. O gerenciad
 3. `Sidearm.gd` equipa o modelo na câmera. O disparo usa máscara 9 e separa a cabeça do corpo. A lanterna exclui a camada visual da arma para evitar o brilho excessivo da mira. `SurvivalInk.gd` desenha a munição e os avisos contextuais. O campo opcional `sidearm` da revisão 3 aceita um save anterior sem pistola e mantém o inventário e os dois mapas.
 4. `NightHunt.FORCE` aponta para as 15 bancadas com alternativa barulhenta. `SilverPrint.FRAMES` contém os quatro planos das fotografias. O teste de foco lê o ponto real do raio, a direção da lanterna e a carga. Ao completar a ação, `Act1Manager._solve` preserva a progressão normal e consome a montagem pendente.
 5. `Nocturne.gd` mantém as duas gravações de exploração e perseguição sincronizadas no canal `Music`. A tensão informada pelo jogo regula o volume relativo das camadas. Consulte [o guia de som](docs/AUDIO.md).
+
+#### Telefone, moeda e audição na edição 1.5.0
+
+Na chamada `NightHunt.bind`, `HouseLine.gd` instancia `Callbox.tscn` como filho de `HouseInterior`. A placa se apoia na parede esquerda do hall. O gancho, o fone, o disco, a lâmpada e o troco têm movimentos separados. Uma área de interação da camada 4, além dos 71 alvos coletados na inicialização, funciona só com o jogador no interior.
+
+`TokenFlight.gd` prende `TossHand.tscn` e uma cópia de `Token.tscn` à câmera, na camada 64 da arma. Outra cópia percorre a cena física. A ação `toss`, em **G**, calcula a trajetória e o primeiro contato em passos de 1/60 s. `SurvivalInk.gd` projeta a curva, o impacto, o retorno e o aviso de ruído. A tecla do alfinete continua disponível na planta.
+
+`HallSound.gd` cria uma grade A* de 23,6 cm a partir da colisão do térreo. `EchoHunter.gd` percorre a rota até o último som. A grade é refeita na troca de ambiente ou ao mover a cadeira. `HunterPose.gd` articula o véu, o disco e os sinos de `Listener.tscn`. As marcas `token`, `line_heard`, `line_survived` e `line_reply` ficam na revisão 3 do perfil. A posição de uma criatura ou de uma moeda no ar é transitória.
+
+Para repetir as ligações, abra **I**, selecione a moeda e use **L**. **F** escolhe a chamada quando ambas já foram ouvidas. **V** abre a leitura ampliada. `Investigation.gd` confere as marcas da partida antes de mostrar os controles. `EvidencePage.gd` desenha a moeda e o texto no papel. A ficha usa os mesmos arquivos e as mesmas legendas de `HouseLine.caption`. O áudio do caderno não produz eventos de perseguição.
 
 ### 2 · Montar Exterior.tscn
 
@@ -130,19 +140,25 @@ A geração das texturas é separada. Após editar os originais de `tools/master
 
 #### Reconstruir a iluminação e os personagens
 
-Os recursos já vêm prontos. Para alterar as texturas, edite `tools/NightSkins.gd`. Para mudar silhuetas e articulações, edite `CreatureForge.gd`, `WeaponForge.gd` ou `LampForge.gd` em `tools/`. `NightForge.gd` fornece as malhas, as UVs e o acabamento. Execute as etapas na ordem abaixo para que o construtor carregue as texturas reimportadas.
+Os recursos já vêm prontos. Para alterar as texturas, edite `tools/NightSkins.gd`. Para mudar silhuetas e articulações, edite `CreatureForge.gd`, `WeaponForge.gd`, `LampForge.gd`, `ListenerForge.gd` ou `LineForge.gd` em `tools/`. `NightForge.gd` fornece as malhas, as UVs e o acabamento. Execute as etapas na ordem abaixo para que o construtor carregue as texturas reimportadas.
 
 ```powershell
 & $Godot --headless --path . --script res://tools/NightSkins.gd
 & $Godot --headless --path . --import
-& $Godot --headless --path . --script res://tools/BakeNight.gd -- Watchman Hound Sidearm Holster Sanctuary
+& $Godot --headless --path . --script res://tools/BakeNight.gd -- Watchman Hound Sidearm Holster Sanctuary Callbox Token TossHand Listener
 & $Godot --headless --path . --import
 & $Godot --headless --path . --fixed-fps 60 --script res://tests/Night.gd
 & $Godot --headless --path . --fixed-fps 60 --script res://tests/ShadowRoute.gd
 & $Godot --headless --path . --fixed-fps 60 --script res://tests/NoisyRoute.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/Line.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/LineSave.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/LineDanger.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/LineBook.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/LineTour.gd
+& $Godot --headless --path . --fixed-fps 60 --script res://tests/AudioLoad.gd
 ```
 
-O ensaio de sobrevivência mede o desvio entre a base de cada poste novo e a colisão do chão. A segunda verificação simula uma partida 1.3.0, a coleta da arma e o retorno ao quintal. A última verifica as alternativas sem abrir as 19 bancadas.
+O ensaio de sobrevivência mede o desvio entre a base de cada poste novo e a colisão do chão. A segunda verificação simula uma partida 1.3.0, a coleta da arma e o retorno ao quintal. `NoisyRoute` verifica as alternativas sem abrir as 19 bancadas. `Line` acompanha as duas chamadas e os impactos. `LineSave` usa um perfil 1.4.0. `LineDanger` provoca três golpes, testa a recuperação no hall e cruza a porta durante a segunda tentativa. `LineBook` testa o acesso às gravações no caderno nos dois idiomas. `LineTour` encena a fuga sem arma. `AudioLoad` exercita as 32 fontes de áudio em mudanças de ambiente, pausas e retomadas.
 
 #### Regenerar a papelaria
 
@@ -175,7 +191,7 @@ As três configurações completas estão na raiz. As propriedades da atmosfera 
 
 | Local | Valores na edição entregue |
 |---|---|
-| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.4.0` |
+| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.5.0` |
 | Tela | viewport 1920 × 1080, tela cheia `mode=3`, `canvas_items`, proporção `expand`, HiDPI e VSync |
 | Renderização | `renderer/rendering_method="forward_plus"`, `rendering_device/driver.windows="vulkan"`, escala 3D `1.0`, `msaa_3d=2` (4×), TAA desligado |
 | Luz e reflexos | sombras direcionais e atlas local de 4096 px, filtros suaves nível 3, 8 posições no atlas de reflexos, resolução 256 |
@@ -211,7 +227,7 @@ $Teste.ExitCode
 
 Na raiz do projeto, `python tools/verify_release.py .\build\Ecos.exe` valida os recursos embutidos da predefinição Windows Desktop. O verificador lê o executável sem alterar dados.
 
-O diagnóstico abre o menu, testa a estrada, o caderno, a pistola, o negativo e as duas criaturas e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As 19 capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas, próximo verso, peças no mapa, inventário, guincho, estojo, recado, negativo, Vigia e Farejador. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
+O diagnóstico abre o menu, testa a estrada, o caderno, o telefone, a moeda, a pistola, o negativo e as três criaturas e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As 22 capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas, próximo verso, peças no mapa, inventário, guincho, estojo, recado, negativo, Vigia, Farejador, telefone, Escuta e arremesso. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
 
 ### 7 · Material de apoio
 

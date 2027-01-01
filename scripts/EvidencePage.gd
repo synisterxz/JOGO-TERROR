@@ -2,6 +2,7 @@ class_name EvidencePage
 extends RefCounted
 ## Typesets each paragraph independently, preserving explicit line breaks.
 ## Text mode uses the same strings, without handwriting, folds or watermarks.
+const KIT := preload("res://scripts/FieldKit.gd")
 const R := preload("res://scripts/RelicArt.gd")
 const L := preload("res://scripts/Letterpress.gd")
 const C := preload("res://scripts/Correspondence.gd")
@@ -103,7 +104,18 @@ static func layout(id:String,back:=false,side_b:=false,reader:=false) -> Diction
 	return info
 
 static func _seal_for(c:CanvasItem,id:String,p:Vector2,back:bool) -> void:
-	if id=="helena" or id=="recipe":
+	if id=="token":
+		c.draw_circle(p+Vector2(3.,4.),40.,Color("6e391c3b"),true,-1.,true)
+		c.draw_circle(p,39.,Color("b77534"),true,-1.,true)
+		c.draw_arc(p,37.,-.29,3.64,46,Color("5c321e"),3.1,true)
+		c.draw_arc(p,37.,3.64,TAU-.29,46,Color("f3be67"),3.1,true)
+		KIT.icon(c,"token",p+Vector2(1.6,1.8),89.,Color("f5c070"))
+		KIT.icon(c,"token",p,89.,Color("6e351f"))
+		for i in 34:
+			var d := Vector2.RIGHT.rotated(TAU*i/34.)
+			c.draw_line(p+d*35.1,p+d*37.8,Color("5b321baa"),1.55,true)
+		c.draw_circle(p,4.8,Color("f4deb3"),true,-1.,true)
+	elif id=="helena" or id=="recipe":
 		R.sun(c,p,31.5,Color("905123"))
 	elif id in C.STAMPS:
 		R.seal(c,p,38.,C.STAMPS[id],RED,true)
@@ -165,6 +177,15 @@ static func _folio(c:CanvasItem,id:String,r:Rect2,back:bool) -> void:
 				c.draw_circle(pt,4.3,Color("51391f"))
 				c.draw_circle(pt+Vector2(0,1.5),3.2,Color("161e19"))
 		R.brass_clip(c,Vector2(b-219.,y-3.))
+	elif id=="token":
+		R.paper(c,r,Color("f7e5b9"),2,true)
+		c.draw_rect(r.grow(-19.),Color(OXIDE,.41),false,1.08,true)
+		R.corners(c,r.grow(-19.),Color(OXIDE,.86),33.,false)
+		for i in 7:
+			var pos := Vector2(a+32.,y+72.+i*65.7)
+			c.draw_circle(pos,4.,Color("562719"),true,-1.,true)
+			c.draw_arc(pos,5.,1.1,4.85,18,Color("ffefba"),1.4,true)
+		R.strip(c,Vector2(a+149.,y+6.),-.04,149.,26.)
 	elif id in ["helena","recipe","fridge"]:
 		R.paper(c,r,Color("f9ecc9"),1,true)
 		c.draw_rect(r.grow(-17.),Color(RED,.39),false,1.12,true)
@@ -221,6 +242,9 @@ static func draw(c:CanvasItem,id:String,back:bool,side_b:bool,reader:bool) -> vo
 		elif id in CaseFile.ARCHIVE:
 			L.line(c,Vector2(x,footer_y),GameOptions.text("SIDE","LADO")+("  B" if side_b else "  A"),17,JADE,R.TYPE,610,1,HORIZONTAL_ALIGNMENT_LEFT,false)
 			L.line(c,Vector2(end,footer_y),"C–60    /    %02d"%(CaseFile.ARCHIVE.find(id)+1),17,JADE,R.TYPE,610,1,HORIZONTAL_ALIGNMENT_RIGHT,false)
+		elif id=="token":
+			var label := GameOptions.text("EXCHANGE  07","CENTRAL  07")
+			L.line(c,Vector2(x,footer_y-10.),"SANTA MÔNICA     /     "+label,16,OXIDE,R.TYPE,600,1,HORIZONTAL_ALIGNMENT_LEFT,false)
+			KIT.icon(c,"line",Vector2(end-16.,footer_y-17.),37.,OXIDE)
 		elif id!="press":
 			R.flourish(c,Vector2(rect.get_center().x,footer_y-3.),87.,Color(PEN,.58))
-

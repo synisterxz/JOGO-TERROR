@@ -1,19 +1,34 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · 1.4.0
+## Ato I · A Volta para Casa · Linha Morta 1.5.0
 
-[**Baixar o jogo para Windows x64 · ZIP único de 163,1 MB**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.4.0/Ecos-Windows-x64.zip) · [Atualizar uma cópia antiga · 47,6 MB](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/Atualizar-Ecos.zip) · [Ver 18 segundos de jogo](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/Gameplay-1.4.0.mp4)
+[**Baixar o jogo para Windows x64 · ZIP único**](https://media.githubusercontent.com/media/synisterxz/JOGO-TERROR/windows-v1.5.0/Ecos-Windows-x64.zip) · [Atualizar uma cópia antiga](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/Atualizar-Ecos.zip) · [Ver a ligação em vídeo](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/Gameplay-1.5.0.mp4)
 
-Extraia **Ecos-Windows-x64.zip** em uma pasta nova e abra **`Ecos-1.4.0\Ecos.exe`**. O jogo roda offline no Windows 10 ou 11 de 64 bits com suporte a Vulkan. O pacote inclui o motor e todos os recursos. Deixe as correções de menu das primeiras versões fora dessa pasta.
+Extraia **Ecos-Windows-x64.zip** em uma pasta nova e abra **`Ecos-1.5.0\Ecos.exe`**. O jogo roda offline no Windows 10 ou 11 de 64 bits com suporte a Vulkan. O pacote inclui o motor e todos os recursos. Deixe as correções de menu das primeiras versões fora dessa pasta.
 
 Quem já tem o jogo pode usar o [atualizador local](tools/update/README.md). Ele também aceita as quatro partes antigas juntas. Selecione a primeira, com final `.001`. Para retomar o progresso, use **Continuar**. Para experimentar a primeira perseguição desde o começo, guarde uma cópia da partida antes de escolher **Novo jogo**.
 
-[Versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.4.0) · [Todos os downloads](https://github.com/synisterxz/JOGO-TERROR/tree/windows-v1.4.0) · [Verificação SHA-256](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.4.0/SHA256.txt) · [Guia de controles](LEIA-ME.md)
+[Versão 1.5.0](https://github.com/synisterxz/JOGO-TERROR/releases/tag/v1.5.0) · [Todos os downloads](https://github.com/synisterxz/JOGO-TERROR/tree/windows-v1.5.0) · [Verificação SHA-256](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/SHA256.txt) · [Guia de controles](LEIA-ME.md)
 
-![O Vigia de máscara de porcelana surpreende Lucas na alameda](.github/previa/Vigia.jpg)
+![A Escuta na porta do escritório, vista por Lucas](.github/previa/Escuta.jpg)
 
 Vinte anos depois do desaparecimento de Clara, Lucas recebe uma fita de doze segundos. Ele reconhece o barulho da chuva no telhado da casa onde cresceu. Então escuta a voz da irmã.
 
+## Linha Morta
+
+O telefone à esquerda da escada começa a tocar. O fio termina no meio da parede. **Aperte E para atender.** No compartimento de troco, Lucas encontra a moeda com que brincava de esconde-esconde com Clara.
+
+| O telefone do hall | A moeda de Clara |
+|---|---|
+| ![Telefone de disco com a luz vermelha acesa](.github/previa/Telefone.jpg) | ![Lucas calcula onde a moeda vai cair no corredor](.github/previa/Arremesso.jpg) |
+
+- **Agache com C ou Ctrl.** A Escuta percebe seus passos e o clique da lanterna. O facho de luz não a detém. Acompanhe o ruído no canto esquerdo.
+- **Segure G, mire longe e solte.** A criatura segue o primeiro impacto, mesmo que precise dar a volta na escada. A moeda reaparece no bolso em sete segundos. Também distrai o Vigia e o Farejador antes da investida.
+- Se preferir enfrentar a Escuta, mire no disco de latão. Se quiser escapar sem atirar, ande agachado ou saia pela porta da frente. A ligação é opcional. **Volte ao telefone depois de visitar o poço.** Clara ainda tem algo a dizer.
+- Abra **I**, escolha [a moeda no caderno](.github/previa/Moeda.jpg) e pressione **L** para ouvir ou parar. **V** amplia a folha. Depois de ouvir as duas chamadas, use **F** para escolher entre elas.
+
 ## Quando a luz acende
+
+![O Vigia de máscara de porcelana surpreende Lucas na alameda](.github/previa/Vigia.jpg)
 
 Na estrada, algo respirou atrás de Lucas. O Vigia para quando a lanterna atinge a máscara. **Segure o facho ali por dois segundos.** Na volta ao quintal, o Farejador abaixa a cabeça antes de saltar. Saia da frente e corra para o poste mais próximo. Debaixo da luz, Lucas recupera o fôlego e os ferimentos começam a fechar.
 
@@ -24,7 +39,7 @@ Na estrada, algo respirou atrás de Lucas. O Vigia para quando a lanterna atinge
 - À direita da escada, use **E** para pegar a pistola. **1** guarda ou equipa. Segure o **botão direito** para mirar, clique com o **esquerdo** para disparar e use **R** para recarregar. Em **I**, selecione a arma para ler o papel escondido sob o veludo. Os cartuchos são escassos. Mire na máscara ou tente escapar sem atirar.
 - **F** liga a lanterna. **B** troca a pilha. Nas quatro fotos da casa, mantenha a luz sobre o papel e segure **X** para revelar uma pista. [Repare na marca que aparece no vidro.](.github/previa/Negativo.jpg)
 - Em 15 mecanismos, segure **X** para forçar a passagem assim que tiver as pistas necessárias. O barulho atrai um perseguidor. **E** abre a bancada, uma alternativa silenciosa.
-- **M** mostra 43 refúgios e as seis reservas de munição do sítio. Amplie a folha para ver até onde vai a luz. A planta do térreo mostra o estojo até que você recolha a pistola.
+- **M** mostra 43 refúgios e as seis reservas de munição do sítio. Amplie a folha para ver até onde vai a luz. A planta do térreo mostra o telefone e o estojo da pistola.
 
 ## Primeiro, a casa
 
@@ -61,7 +76,7 @@ O jogo contém clarões de tempestade e sons repentinos. Em **Opções**, reduza
 
 ## Abrir o projeto
 
-1. Clone este repositório ou baixe o [projeto Godot completo da versão 1.4.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.4.0.zip) e extraia tudo.
+1. Clone este repositório ou baixe o [projeto Godot completo da versão 1.5.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.5.0.zip) e extraia tudo.
 2. Importe `project.godot` no **Godot 4.8 Standard**. Aguarde o fim da importação.
 3. Pressione **F5** para jogar. Para exportar, instale os modelos oficiais da mesma versão e use a predefinição **Windows Desktop**.
 

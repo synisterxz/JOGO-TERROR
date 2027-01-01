@@ -22,6 +22,11 @@ var lights:NightLights
 var gun:Sidearm
 var overlay:Reticle
 var house:GroundFloor
+var token := TokenFlight.new()
+var line := HouseLine.new()
+var acoustics := HallSound.new()
+var noise := 0.
+var impact_alerts := 0
 var foes:Array[EchoHunter] = []
 var threat := 0.
 var safe := false
@@ -83,13 +88,44 @@ func bind(actor:LucasController,case:ActState,bgm:Nocturne,weapon:Sidearm,networ
 	_shape.shape = hull
 	_shape.collision_mask = 1
 	gun.report.connect(_heard)
+	token.install(self,player,sound)
+	token.landed.connect(_lure)
+	line.install(self)
 	name = "Hunt"
 
 func _cue(en:String,pt:String,length:=3.65) -> void:
 	warning = GameOptions.text(en,pt)
 	warn_time = length
 
+func _lure(where:Vector3) -> void:
+	for enemy in foes:
+		if is_instance_valid(enemy):
+			var count := enemy.stimuli
+			enemy.notify(where,true)
+			if count!=enemy.stimuli:
+				impact_alerts += 1
+				if enemy.listener:
+					sound.at("veil_drag",enemy.pose.aim_at(),-4.7,"House",18.,1.13,.03,4.)
+	if hunting() and active:
+		score.sting(.32)
+
+func _unhandled_input(event:InputEvent) -> void:
+	if event.is_action_pressed("toss") and active and player.enabled and state.has("token"):
+		if not get_tree().paused and rewind<=0. and gun.reloading<=0. and gun.aim<=.21:
+			token.queue_toss()
+
+func small_noise() -> void:
+	# A metallic click matters to the blind pursuer but carries for only
+	# a few metres. Clothing and the lamp beam are otherwise harmless.
+	if not active or rewind>0.:
+		return
+	noise = maxf(noise,.75)
+	for enemy in foes:
+		if is_instance_valid(enemy) and enemy.listener and enemy.distance<6.:
+			enemy.notify(player.global_position)
+
 func _heard(where:Vector3) -> void:
+	noise = 1.
 	_noise_position = where
 	_anger = maxf(_anger,.76)
 	for f in foes:
@@ -105,6 +141,7 @@ func hunting() -> bool:
 	return false
 
 func resume() -> void:
+	token.cancel()
 	grace = maxf(grace,1.74)
 	gun.clear()
 	_clear_force()
@@ -123,7 +160,12 @@ func clear_wave() -> void:
 	foes.clear()
 
 func transition(inside:bool) -> void:
+	if line.sequence and not inside and rewind<=0.:
+		state.mark("line_survived")
+	line.disconnect_line()
+	token.recall(true)
 	_room = inside
+	acoustics.ready = false
 	_door_age = 0.
 	_pending = false
 	_by_noise = 0.
@@ -169,6 +211,8 @@ func _hit(foe:EchoHunter) -> void:
 		_cue("One more hit. Run!","Mais um golpe e eu caio. Corre!",3.5)
 	else:
 		rewind = REWIND
+		line.disconnect_line()
+		token.recall()
 		_rehomed = false
 		state.transient = true
 		player.clear_input()
@@ -278,12 +322,13 @@ func ahead(ghost:bool,ambush:bool) -> Vector3:
 				return point
 	return Vector3.INF
 
-func bring(at:Vector3,hound:bool,phantom:=false) -> EchoHunter:
+func bring(at:Vector3,hound:bool,phantom:=false,blind:=false) -> EchoHunter:
 	if not at.is_finite():
 		return null
 	var foe := EchoHunter.new()
 	add_child(foe,true)
-	foe.spawn(player,sound,lights,at,hound,phantom)
+	foe.acoustics = acoustics if _room else null
+	foe.spawn(player,sound,lights,at,hound,phantom,blind)
 	foe.strike.connect(_hit)
 	foe.banished.connect(_banish)
 	foe.retreated.connect(_escaped)
@@ -297,10 +342,14 @@ func bring(at:Vector3,hound:bool,phantom:=false) -> EchoHunter:
 	return foe
 
 func _start(hound:bool,ambush:bool) -> bool:
-	var foe := bring(ahead(false,ambush),hound)
+	var listen := not hound and state.has("line_survived") and chase_count%3==2
+	var foe := bring(ahead(false,ambush),hound,false,listen)
 	if not foe:
 		return false
-	if hound and not state.has("heard_hound"):
+	if listen:
+		_cue("That bell again. G to throw a coin.",
+			"O sino de novo. Use G para jogar a moeda.",3.47)
+	elif hound and not state.has("heard_hound"):
 		state.mark("heard_hound")
 		_cue("When it crouches, step aside. Run to the light.",
 			"Quando ele abaixar, desvie para o lado. Corra para a luz.",4.58)
@@ -374,6 +423,8 @@ func _ambience(dt:float) -> void:
 		score.sting(.46)
 
 func _director(dt:float) -> void:
+	if line.occupied():
+		return
 	_silence = maxf(0.,_silence-dt)
 	_until -= dt
 	_door_age += dt
@@ -437,7 +488,7 @@ func _negative(id:String) -> void:
 	forced.emit(id)
 
 func _force(dt:float) -> void:
-	var focus := player.focus
+	var focus := "" if token.aim else player.focus
 	opportunity = focus if forceable(focus) else ""
 	exposing = opportunity in silver.FRAMES
 	beam_aligned = exposing and silver.focused(player,opportunity)
@@ -513,7 +564,10 @@ func tick(dt:float,blocked:bool,inside:bool) -> void:
 		_recover(dt)
 		return
 	active = not blocked and player.enabled
+	token.tick(dt,active and state.has("token"),gun.reloading>0. or gun.aim>.21)
+	gun.tossing = token.aim or token.thrown
 	gun.tick(dt,active)
+	line.tick(dt,active)
 	if not active:
 		if not _shut:
 			clear_wave()
@@ -529,6 +583,11 @@ func tick(dt:float,blocked:bool,inside:bool) -> void:
 	warn_time = maxf(0.,warn_time-dt)
 	grace = maxf(0.,grace-dt)
 	_anger = maxf(0.,_anger-dt*.414)
+	var speed := Vector2(player.velocity.x,player.velocity.z).length()
+	var sound_level := .0
+	if speed>.38 and (player.crouch<=.61 or speed>=1.43):
+		sound_level = 1. if player.sprinting else .57
+	noise = move_toward(noise,sound_level,dt*3.6)
 	_shelter(dt)
 	_force(dt)
 	for i in range(foes.size()-1,-1,-1):

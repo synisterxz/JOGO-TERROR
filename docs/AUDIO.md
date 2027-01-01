@@ -28,7 +28,19 @@ Os dois ciclos de Lastro tocam em paralelo no canal `Music`. Dois ciclos longos 
 
 `tools/audio/night_score.py` usa os sete arquivos de origem em `tools/masters/night/`. Para refazer apenas esse material em uma cópia do projeto, use Python com NumPy e SciPy e instale FFmpeg com suporte a Vorbis. Execute `python tools/audio/night_score.py` e reimporte o projeto. O processo grava os dois ciclos e nove efeitos mono a 48 kHz. Os disparos recebem reflexos breves, as duas criaturas têm respirações distintas, as pancadas são espaciais e a quebra de máscara tem um efeito próprio.
 
+## Linha Morta
+
+As chamadas de Clara têm 8,61 s e 10,46 s. A gravação no fone usa o canal `SFX` e mantém a fala inteligível mesmo ao olhar para outra direção. A campainha e o gancho vêm da posição do telefone. Sons da criatura, primeiro impacto e repiques da moeda são espaciais. A pausa congela a cena e os tempos das legendas. A música de perseguição recua durante a fala.
+
+Abra o inventário com **I** e escolha a moeda de Clara. A tecla **L** reproduz uma ligação já ouvida ou interrompe a reprodução. Com as duas chamadas disponíveis, use **F** para alternar. O caderno usa o relógio de reprodução do áudio para sincronizar o texto em português ou inglês, inclusive no modo de leitura ampliada. A gravação é a mesma ouvida na casa. A cena fica pausada e a Escuta não recebe um novo estímulo.
+
+Em `tools/masters/line/` estão as gravações de origem feitas com OpenAI Sound. `distant.wav` contém as duas falas da mesma voz brasileira ficcional de Clara. `bell.wav` fornece o telefone, `nickel.wav` a moeda e `veil.wav` a Escuta. Para gerar os dez efeitos mono a 48 kHz em uma cópia do projeto, use `python tools/audio/line.py` com NumPy e SciPy e reimporte no Godot. O gerador de ensaio `generate_audio.py` produz sinais de teste para esses mesmos nomes.
+
 ## Em jogo
+
+O Godot 4.8 usa um processo de mistura de áudio que pode continuar lendo os parâmetros de uma voz depois que a cena já avançou para o quadro seguinte. `AudioManager.gd` sincroniza as trocas com o driver em `process_frame`, inclusive com o caderno aberto. Durante o bloqueio curto, atualiza somente os parâmetros escalares dos três reverberadores quando há mudança de ambiente. Inicialização de sons, troca de arquivos e controle de volume ficam fora desse trecho.
+
+Para exercitar a troca de ambiente, rode `godot --headless --fixed-fps 60 --script tests/AudioLoad.gd`. O teste silencia a saída principal, ocupa as 32 fontes, faz 48 trocas de ambiente, pausa e retoma 24 vezes e recria o banco três vezes. Confere os parâmetros dos canais e o encerramento dos sons. Não acessa a partida.
 
 `scripts/AudioManager.gd` pertence ao nó `AudioManager` em `Exterior.tscn`. O ouvinte acompanha `Player/CameraJuice/Camera3D/Ears`. Cada disparo de `at()` nasce em um ponto do mundo com ganho aleatório entre −1,6 e +1,2 dB sobre a base. A variação padrão de altura é ±6,4%, ajustável por efeito. Os passos evitam repetir a mesma variante consecutivamente. A reprodução de uma fala ou montagem pelo caderno conserva a velocidade.
 
@@ -69,7 +81,7 @@ Em `assets/audio/reels/index.json`, cada unidade representa 0,1 s ou 2.400 amost
 
 ## Arquivos exatos
 
-Os caminhos abaixo são relativos a `res://assets/audio/`. Há 69 sons principais e 14 rolos. As três faixas musicais estão na pasta `assets/music/`.
+Os caminhos abaixo são relativos a `res://assets/audio/`. Há 79 sons principais e 14 rolos. As três faixas musicais estão na pasta `assets/music/`.
 
 ```text
 bell.wav
@@ -119,6 +131,10 @@ keeper_cry.wav
 keeper_inhale.wav
 knock.wav
 knock_deep.wav
+line_call.wav
+line_hook.wav
+line_reply.wav
+line_ring.wav
 paper.wav
 rack.wav
 radio_loop.wav
@@ -146,10 +162,16 @@ scratch.wav
 switch.wav
 thunder_distant.wav
 tin_rain.wav
+token_flick.wav
+token_land.wav
+token_skip.wav
 train.wav
 tv_static.wav
 tv_switch.wav
 upstairs.wav
+veil_cry.wav
+veil_drag.wav
+veil_listen.wav
 water_drip.wav
 well_echo.wav
 well_voice.wav

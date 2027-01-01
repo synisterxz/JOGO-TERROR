@@ -171,6 +171,7 @@ func _notice(key: String) -> void:
 	hud.say(key,2.2)
 
 func _equipment(cue: String) -> void:
+	hunt.small_noise()
 	audio.at(cue,player.lamp.global_position,-11.0,"SFX",6.,1.,.037,.52)
 
 func _flock(number: int) -> void:
@@ -182,6 +183,7 @@ func _on_thunder(metres: float) -> void:
 	_shock = maxf(_shock,.7*(1.-smoothstep(205,1080,metres)))
 
 func _chair_moved() -> void:
+	hunt.acoustics.ready = false
 	case.mark("chair")
 	hud.say("chair")
 	checkpoint()
@@ -348,6 +350,9 @@ func _equipment_changed() -> void:
 
 func _use(id: String) -> void:
 	if cut!="" or not player.enabled or get_tree().paused:
+		return
+	if id=="line":
+		hunt.line.answer()
 		return
 	if id=="pistol":
 		gun.acquire()
@@ -591,6 +596,9 @@ func _unbolt() -> void:
 	checkpoint()
 
 func _outside() -> void:
+	# Record an escape through the open door in the same save as the crossing.
+	if hunt and hunt.line.sequence and hunt.rewind<=0.:
+		case.mark("line_survived")
 	locked = false
 	case.set_indoors(false)
 	house.leave()
@@ -787,7 +795,7 @@ func _physics_process(dt: float) -> void:
 	hunt.tick(dt,cut!="" or house.mirror_phase in [1,2,3,4],locked)
 	player.threat = maxf(hunt.threat,maxf(_shock,maxf(storm.foreground_threat,house.tension)))
 	audio.set_tension(player.threat,player.exertion)
-	score.mix_scene(dt,player.threat,locked,audio.tape.playing or cut=="ending",finished)
+	score.mix_scene(dt,player.threat,locked,audio.tape.playing or hunt.line.speaking or cut=="ending",finished)
 	_animate(dt)
 	if hunt.rewind<=0.:
 		_watch(p)
@@ -824,6 +832,64 @@ func _test_pose(point:Vector3,look:Vector3,lit:bool) -> void:
 
 # --verify-act1 is restricted to a throwaway playthrough. The pictures use
 # procedural poses and normal rendering, interaction rays and hit detection.
+func _check_line(photos:bool) -> bool:
+	var wire := hunt.line
+	var coin := hunt.token
+	var start := Vector3(-.699,1.591,-3.122)
+	await _test_pose(start,wire.point(),true)
+	var focus := player.inspect()
+	var ok := focus=="line" and not case.has("token")
+	if not ok:
+		print("LINE | missing receiver ",focus)
+		return false
+	wire._ring()
+	for i in 3:
+		await get_tree().physics_frame
+	if photos:
+		ok = await _capture_desk("telefone") and ok
+	_use(focus)
+	ok = ok and wire.speaking and case.has("token") and not wire.change.visible
+	# This smoke test only samples the call. tests/Line.gd plays both
+	# conversations on the physics clock and verifies the full gestures.
+	wire.age = -.001
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	ok = ok and wire.voice.stream==audio.streams.line_call
+	wire.age = 8.681
+	await get_tree().physics_frame
+	wire._wait = .52
+	for i in 3:
+		await get_tree().physics_frame
+	var foe := wire.current
+	if not is_instance_valid(foe):
+		print("LINE | missing listener")
+		return false
+	var reveal := Vector3(.572,1.57,-2.86)
+	await _test_pose(reveal,foe.pose.aim_at()-Vector3.UP*.39,true)
+	ok = ok and foe.listener and not foe.animal and not foe.seen
+	if photos:
+		ok = await _capture_desk("escuta") and ok
+	await _test_pose(Vector3(-1.44,1.58,-3.46),Vector3(-1.479,3.11,-10.69),true)
+	Input.action_press("toss")
+	coin.held = .71
+	coin._lift = 1.
+	for i in 3:
+		await get_tree().physics_frame
+	ok = ok and coin.aim and coin.glove.visible and coin.prediction.is_finite()
+	if photos:
+		ok = await _capture_desk("arremesso") and ok
+	Input.action_release("toss")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	coin._advance(.9)
+	ok = ok and foe.diverted>0. and coin.landed_at.is_finite()
+	print("LINE | receiver=",focus," | listener=",foe.listener," | token=",case.has("token"),
+		" | decoy=",foe.diverted>0.," | result=",ok)
+	hunt.clear_wave()
+	coin.recall()
+	wire.disconnect_line()
+	return ok
+
 func _check_night(photos:bool) -> bool:
 	var ok := lights.pools.size()==43 and lights.caches.size()==6
 	ok = ok and score.room.playing and score.pursuit.playing and score.room.stream.loop and score.pursuit.stream.loop
@@ -832,6 +898,7 @@ func _check_night(photos:bool) -> bool:
 	_intro = true
 	storm.indoor = 1.
 	hunt.transition(true)
+	ok = await _check_line(photos) and ok
 	await _test_pose(Vector3(.4,1.575,-2.81),targets.pistol.global_position,false)
 	var held := player.inspect()
 	if photos:
@@ -885,7 +952,7 @@ func _native_check() -> void:
 	hunt.normal_spawns = false
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var ok := targets.size()>=71 and audio.missing.is_empty() and audio.streams.size()>=69
+	var ok := targets.size()>=71 and audio.missing.is_empty() and audio.streams.size()>=79
 	ok = ok and is_instance_valid(house.mirror.lens) and is_instance_valid(house.tv.shader)
 	ok = ok and is_instance_valid(_lamp_material) and is_instance_valid(_headlights)
 	ok = ok and hud.plate.texture!=null and GameOptions.values.has("pt")
@@ -1030,6 +1097,7 @@ func shutdown() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	score.room.stop()
 	score.pursuit.stop()
+	hunt.line.disconnect_line()
 	audio.stop_all()
 	hud.desk.rain.stop()
 	hud.desk._silence()

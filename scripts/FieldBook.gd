@@ -21,6 +21,7 @@ const DUO := [
 	["Replace battery", "Trocar pilha", "B"], ["Force or expose • hold","Forçar ou revelar • segure","X"],
 	["Equip / Reload","Sacar ou guardar / Recarregar","1  /  R"],
 	["Aim / Fire","Mirar / Atirar","RMB  /  LMB","DIR  /  ESQ"],
+	["Toss coin • hold to aim","Jogar moeda • segure para mirar","G"],
 	["Notes / Bag / Map", "Caderno / Itens / Mapa", "TAB  /  I  /  M"],
 	["Pause", "Pausar", "ESC  /  P"], ["Full screen", "Tela cheia", "F11"]
 ]
@@ -208,7 +209,7 @@ func _draw() -> void:
 			Letterpress.line(self,Vector2(X,814),GameOptions.text("ACT I     /     THE HOMECOMING","ATO I     /     A VOLTA PARA CASA"),17,gold,Letterpress.BODY,540,5)
 		"controls":
 			for i in DUO.size():
-				var y := 211+i*46
+				var y := 208+i*42
 				var entry: Array = DUO[i]
 				Letterpress.line(self,Vector2(103,y),GameOptions.text(entry[0],entry[1]),24,Letterpress.FOG,Letterpress.BODY,510,0,HORIZONTAL_ALIGNMENT_LEFT)
 				var cap:String = entry[3] if entry.size()>3 and GameOptions.values.pt else entry[2]

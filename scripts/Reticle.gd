@@ -222,12 +222,12 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,2.35,Color(w,.84*_cross))
 	if hunt:
 		NightInk.reticle(self,hunt)
-	if _attention>.01 and not _prompt.is_empty():
+	if _attention>.01 and not _prompt.is_empty() and not (hunt and hunt.token.aim):
 		var tint := Color(gold,.94*_attention)
 		L.diamond(self,Vector2.ZERO,10+3*_attention,tint,false)
 		for side:float in [-1.,1.]:
 			L.diamond(self,Vector2(side*21.,0.),1.75,tint,true)
-		var words := CaseFile.title(_prompt)
+		var words := hunt.line.prompt() if hunt and _prompt=="line" else CaseFile.title(_prompt)
 		var length := L.face(L.BODY,560,0).get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
 		var x := roundf(-length*.5-18)
 		R.ribbon(self,Rect2(x-11,49,length+71,57),Color(.005,.014,.016,.81*_attention))
@@ -244,7 +244,8 @@ func _draw() -> void:
 		L.bookend(self,Vector2(0,-36),measure*.5+23,79,tint,false)
 		L.line(self,Vector2(2,36),GameOptions.text("THE HOMECOMING","A VOLTA PARA CASA"),48,Color(w,opacity),L.TITLE,510,5)
 		R.flourish(self,Vector2(0,65),136.,Color(gold,opacity*.8))
-	if key!="" and caption=="":
+	var talking := hunt!=null and hunt.line.speaking
+	if key!="" and caption=="" and not talking:
 		var alpha := smoothstep(0,.25,_duration-time_left)*smoothstep(0,.50,time_left)
 		var thought := _translation(CaseFile.THOUGHT[key])
 		draw_set_transform(Vector2(center.x,size.y-153.*unit),0,Vector2.ONE*unit)
@@ -280,8 +281,9 @@ func _draw() -> void:
 		elif not case.indoors() and (case.has("radio") or case.has("pier")):
 			draw_set_transform(Vector2(size.x-87.*unit,91.*unit),0.,Vector2.ONE*unit)
 			_compass()
-	if custom_time>0. or caption!="":
-		var body := custom if caption=="" else caption
+	var words_spoken := hunt.line.subtitle if talking else ""
+	if words_spoken!="" or (custom_time>0. and not talking) or caption!="":
+		var body := words_spoken if words_spoken!="" else (custom if caption=="" else caption)
 		var f := L.face(L.ITALIC,600,0)
 		var max_width := minf(1146.,size.x/unit*.89)
 		var metrics := f.get_multiline_string_size(body,HORIZONTAL_ALIGNMENT_CENTER,max_width,36)

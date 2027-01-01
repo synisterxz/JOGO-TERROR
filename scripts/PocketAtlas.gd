@@ -313,6 +313,12 @@ func _lamp_key() -> void:
 	if not is_instance_valid(_lights):
 		return
 	if _from_map:
+		if not _state.has("line_reply"):
+			var phone := project(Vector2(HouseLine.MOUNT.x+.23,HouseLine.MOUNT.z))
+			var signal_color := Color("8c342f") if not _state.has("line_survived") or _state.has("well") else LAKE
+			draw_circle(phone,15.5,CREAM,true,-1.,true)
+			draw_circle(phone,13.9,signal_color,true,-1.,true)
+			Kit.icon(self,"line",phone,23.,CREAM)
 		if not _state.has("pistol"):
 			var pt := project(GEO.ground(_lights.cabinet.global_position))
 			draw_circle(pt,14.84,CREAM,true,-1.,true)

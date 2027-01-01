@@ -13,6 +13,14 @@ O projeto em `project.godot` é a versão nativa. Os nomes JavaScript abaixo ser
 | Player.js e CollisionManager.js | `scenes/Player.tscn`, `scripts/PlayerController.gd`, `CameraJuice.gd`, `Flashlight.gd` e `InteractionSystem.gd` |
 | HUD.js | `scenes/MainMenu.tscn`, `scenes/HUD.tscn`, `scenes/Arrival.tscn`, `scripts/Letterpress.gd`, `FieldBook.gd`, `Investigation.gd` e `Reticle.gd` |
 
+## Linha Morta na edição 1.5.0
+
+O telefone de disco integra a primeira visita ao térreo e o retorno do poço. `HouseLine` alterna o toque, a voz, o silêncio, o encontro e a chamada de volta. As legendas estão em português e inglês, com interpretação em português brasileiro. A moeda de Clara tem desenho próprio no inventário e uma lembrança no caderno. O mapa distingue o aparelho da caixa da pistola.
+
+`LineForge` constrói o aparelho, a mão enluvada e a moeda. `ListenerForge` constrói a Escuta, uma criatura de véu rasgado com um disco de latão no rosto. A luz vermelha do aparelho acompanha a campainha. Na parede do corredor, a foto mais próxima foi elevada para dar espaço ao aparelho.
+
+`TokenFlight` simula o arremesso e `HallSound` traça rotas pela geometria. O sinal de ruído informa quando a Escuta foi distraída ou percebeu passos. Os dois inimigos anteriores também podem seguir a moeda. As antigas partidas mantêm o estado das bancadas, das cartas, da arma e dos alfinetes.
+
 ## Sobrevivência na edição 1.4.0
 
 `NightHunt` coordena as aparições, os perseguidores com visão e audição e a recuperação de Lucas. O Vigia usa uma máscara rachada e se detém sob o facho da lanterna. O Farejador prepara um salto e pode ser evitado com um passo lateral. Os dois perseguem o jogador e recuam diante de uma área iluminada. O enredo, os itens e os tempos sobrevivem à queda. Depois do encerramento, a propriedade fica livre de perseguições.

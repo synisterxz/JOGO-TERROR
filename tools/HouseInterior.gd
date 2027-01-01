@@ -799,7 +799,12 @@ func service() -> void:
 	window(Vector3(.276,1.677,-16.785),0.,1.731,1.856)
 	for s: float in [-1.,1.]:
 		for j in 3:
-			photo(Vector3(1.981*s,1.772+j*.084,-4.423-j*.647),.419,.605,-T*s,j!=0,[-1,0,2][j] if s>0 else [3,1,-1][j])
+			# The first photograph hangs above the exchange. Its lower frame
+			# clears both bells and the receiver even when the player answers.
+			var point := Vector3(2.106*s,1.772+j*.084,-4.423-j*.647)
+			if s<0. and j==0:
+				point += Vector3(0,.412,-.108)
+			photo(point,.419,.605,-T*s,j!=0,[-1,0,2][j] if s>0 else [3,1,-1][j])
 		for j in 3:
 			photo(Vector3(2.017*s,1.866,-14.303-j*.779),.722,.552,-T*s,j==1,[1,2,3][j] if s>0 else [-1,0,1][j])
 	hit("station_print",Vector3(1.97,1.866,-15.082),Vector3(.251,.718,.715))

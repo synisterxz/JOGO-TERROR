@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/000_Chest.res" id="1_1jhlj"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/001_Sleeve-1.res" id="2_5yrip"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/002_Reach.res" id="3_qtm2j"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/003_Bell.res" id="4_gnpkl"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/007_Sleeve1.res" id="5_nxf7a"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/008_Reach.res" id="6_snvvr"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/009_Bell.res" id="7_wiafx"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/013_Skull.res" id="8_3gdwj"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/014_Rose.res" id="9_geon7"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/015_Jaw.res" id="10_fa5xh"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/004_Hip-1.res" id="11_4nwtk"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/005_Shin.res" id="12_bl7ml"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/006_Foot.res" id="13_4ecsq"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/010_Hip1.res" id="14_hjwu2"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/011_Shin.res" id="15_gh208"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Listener/012_Foot.res" id="16_svpgu"]
+
+[node name="Listener" type="Node3D" unique_id=623754516]
+
+[node name="Chest" type="Node3D" parent="." unique_id=131811846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.031, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest" unique_id=1004555465]
+layers = 9
+mesh = ExtResource("1_1jhlj")
+
+[node name="Sleeve-1" type="Node3D" parent="Chest" unique_id=82495066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.259, 0.678, 0.025)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Sleeve-1" unique_id=922309348]
+layers = 9
+mesh = ExtResource("2_5yrip")
+
+[node name="Reach" type="Node3D" parent="Chest/Sleeve-1" unique_id=545822275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.432, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Sleeve-1/Reach" unique_id=103105423]
+layers = 9
+mesh = ExtResource("3_qtm2j")
+
+[node name="Bell" type="Node3D" parent="Chest/Sleeve-1/Reach" unique_id=1701459581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.038, -0.422, 0.037)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Sleeve-1/Reach/Bell" unique_id=604301462]
+layers = 9
+mesh = ExtResource("4_gnpkl")
+
+[node name="Sleeve1" type="Node3D" parent="Chest" unique_id=418370066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.259, 0.678, 0.025)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Sleeve1" unique_id=1031556773]
+layers = 9
+mesh = ExtResource("5_nxf7a")
+
+[node name="Reach" type="Node3D" parent="Chest/Sleeve1" unique_id=334902410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.432, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Sleeve1/Reach" unique_id=824435641]
+layers = 9
+mesh = ExtResource("6_snvvr")
+
+[node name="Bell" type="Node3D" parent="Chest/Sleeve1/Reach" unique_id=790745186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.038, -0.422, 0.037)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Sleeve1/Reach/Bell" unique_id=588565591]
+layers = 9
+mesh = ExtResource("7_wiafx")
+
+[node name="Skull" type="Node3D" parent="Chest" unique_id=720841027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.012, 0.105)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Skull" unique_id=121802522]
+layers = 9
+mesh = ExtResource("8_3gdwj")
+
+[node name="Rose" type="Node3D" parent="Chest/Skull" unique_id=123668114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.092, 0.151)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Skull/Rose" unique_id=835071240]
+layers = 9
+mesh = ExtResource("9_geon7")
+
+[node name="Jaw" type="Node3D" parent="Chest/Skull" unique_id=2022676963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.062, 0.161)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chest/Skull/Jaw" unique_id=2028467881]
+layers = 9
+mesh = ExtResource("10_fa5xh")
+
+[node name="Hip-1" type="Node3D" parent="." unique_id=640770275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.138, 1.031, 0.016)
+
+[node name="Mesh" type="MeshInstance3D" parent="Hip-1" unique_id=1088739195]
+layers = 9
+mesh = ExtResource("11_4nwtk")
+
+[node name="Shin" type="Node3D" parent="Hip-1" unique_id=125435211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.513, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Hip-1/Shin" unique_id=944490114]
+layers = 9
+mesh = ExtResource("12_bl7ml")
+
+[node name="Foot" type="Node3D" parent="Hip-1/Shin" unique_id=631447026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.516, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Hip-1/Shin/Foot" unique_id=1531786417]
+layers = 9
+mesh = ExtResource("13_4ecsq")
+
+[node name="Hip1" type="Node3D" parent="." unique_id=28424648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.138, 1.031, 0.016)
+
+[node name="Mesh" type="MeshInstance3D" parent="Hip1" unique_id=417163921]
+layers = 9
+mesh = ExtResource("14_hjwu2")
+
+[node name="Shin" type="Node3D" parent="Hip1" unique_id=1210318027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.513, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Hip1/Shin" unique_id=2146369003]
+layers = 9
+mesh = ExtResource("15_gh208")
+
+[node name="Foot" type="Node3D" parent="Hip1/Shin" unique_id=1480397954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.516, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Hip1/Shin/Foot" unique_id=1717598039]
+layers = 9
+mesh = ExtResource("16_svpgu")

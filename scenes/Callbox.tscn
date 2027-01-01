@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/manrope.woff2" id="1_opywx"]
+[ext_resource type="FontFile" path="res://assets/fonts/cinzel.woff2" id="2_x2o52"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Callbox/000_Exchange.res" id="3_278sq"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Callbox/001_Beacon.res" id="4_ptwa0"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Callbox/002_Clapper.res" id="5_op8d5"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Callbox/003_Dial.res" id="6_cyoc5"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Callbox/004_Handset.res" id="7_j4j0f"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Callbox/005_Change.res" id="8_si28g"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0w2ef"]
+size = Vector3(0.61, 0.79, 0.31)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cabjj"]
+size = Vector3(0.548, 0.693, 0.146)
+
+[node name="Callbox" type="Node3D" unique_id=1658289700]
+
+[node name="Exchange" type="Node3D" parent="." unique_id=1642214139]
+
+[node name="Label3D" type="Label3D" parent="Exchange" unique_id=326915882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.089371845, 0.036371794, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "1"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D2" type="Label3D" parent="Exchange" unique_id=2104486332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036969543, 0.060252894, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "2"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D3" type="Label3D" parent="Exchange" unique_id=1760906866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02044034, 0.055734638, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "3"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D4" type="Label3D" parent="Exchange" unique_id=1064590457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06846166, 0.023950022, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "4"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D5" type="Label3D" parent="Exchange" unique_id=49346803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095052555, -0.027130628, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "5"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D6" type="Label3D" parent="Exchange" unique_id=238274024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.093545094, -0.0846983, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "6"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D7" type="Label3D" parent="Exchange" unique_id=1293855326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.064317286, -0.13431728, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "7"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D8" type="Label3D" parent="Exchange" unique_id=1004282189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.014698297, -0.1635451, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "8"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D9" type="Label3D" parent="Exchange" unique_id=1934486562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042869374, -0.16505256, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "9"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D10" type="Label3D" parent="Exchange" unique_id=1500810451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09395002, -0.13846165, 0.188)
+visibility_range_end = 26.0
+pixel_size = 0.0004375
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "0"
+font = ExtResource("1_opywx")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D11" type="Label3D" parent="Exchange" unique_id=1957448293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017, -0.053, 0.207)
+visibility_range_end = 26.0
+pixel_size = 0.0008125
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(0.15686275, 0.13333334, 0.13333334, 1)
+text = "07"
+font = ExtResource("2_x2o52")
+font_size = 48
+outline_size = 0
+
+[node name="Label3D12" type="Label3D" parent="Exchange" unique_id=1456234829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.006, -0.244, 0.164)
+visibility_range_end = 26.0
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+alpha_cut = 2
+texture_filter = 5
+modulate = Color(1, 0.9254902, 0.75686276, 1)
+text = "SANTA MÔNICA"
+font = ExtResource("2_x2o52")
+font_size = 48
+outline_size = 0
+
+[node name="line" type="Area3D" parent="Exchange" unique_id=2060737317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, -0.045, 0.23)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/reach = 2.62
+metadata/action = "line"
+
+[node name="Reach" type="CollisionShape3D" parent="Exchange/line" unique_id=557190172]
+shape = SubResource("BoxShape3D_0w2ef")
+
+[node name="Solids" type="StaticBody3D" parent="Exchange" unique_id=1777858906]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Exchange/Solids" unique_id=1350615204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.038, -0.018, 0.073)
+shape = SubResource("BoxShape3D_cabjj")
+
+[node name="Mesh" type="MeshInstance3D" parent="Exchange" unique_id=1662227136]
+layers = 9
+mesh = ExtResource("3_278sq")
+
+[node name="Beacon" type="Node3D" parent="Exchange" unique_id=1855495469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.287, 0.151)
+
+[node name="Ruby" type="OmniLight3D" parent="Exchange/Beacon" unique_id=1757964550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.153)
+light_color = Color(1, 0.24705882, 0.12941177, 1)
+light_energy = 0.56
+light_volumetric_fog_energy = 1.05
+shadow_bias = 0.043
+shadow_normal_bias = 1.36
+shadow_blur = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_shadow = 18.0
+omni_range = 1.53
+
+[node name="Mesh" type="MeshInstance3D" parent="Exchange/Beacon" unique_id=1768505359]
+layers = 9
+mesh = ExtResource("4_ptwa0")
+
+[node name="Clapper" type="Node3D" parent="Exchange" unique_id=1865826451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.086, 0.189)
+
+[node name="Mesh" type="MeshInstance3D" parent="Exchange/Clapper" unique_id=1598986749]
+layers = 9
+mesh = ExtResource("5_op8d5")
+
+[node name="Dial" type="Node3D" parent="Exchange" unique_id=1871908075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017, -0.053, 0.194)
+
+[node name="Mesh" type="MeshInstance3D" parent="Exchange/Dial" unique_id=165064910]
+layers = 9
+mesh = ExtResource("6_cyoc5")
+
+[node name="Handset" type="Node3D" parent="Exchange" unique_id=1913965346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.001, 0.206)
+
+[node name="Mesh" type="MeshInstance3D" parent="Exchange/Handset" unique_id=104624265]
+layers = 9
+mesh = ExtResource("7_j4j0f")
+
+[node name="Change" type="Node3D" parent="Exchange" unique_id=360874038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.123, -0.301, 0.164)
+
+[node name="Mesh" type="MeshInstance3D" parent="Exchange/Change" unique_id=1400402570]
+layers = 9
+mesh = ExtResource("8_si28g")

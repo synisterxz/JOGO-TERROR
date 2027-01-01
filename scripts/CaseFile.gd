@@ -6,6 +6,7 @@ const ITEMS := {
 	"book":["Postman’s journal","Diário do carteiro"],
 	"gate":["House key","Chave da casa"],
 	"radio":["Pocket compass","Bússola de bolso"],
+	"token":["Clara’s brass coin","Moeda de Clara"],
 	"pistol":["The warden’s pistol","Pistola do caseiro"],
 	"clock":["Clock key • 02:14","Chave do relógio • 02h14"],
 	"helena":["Helena’s letter","Bilhete de Helena"],
@@ -52,6 +53,7 @@ const ITEMS := {
 }
 const NAMES := {
 	"ammunition":["Take five cartridges","Pegar cinco cartuchos"],
+	"line":["Answer the phone","Atender o telefone"],
 	"pistol":["Take the pistol","Pegar a pistola"],
 	"prime":["Prime the pump","Acionar a bomba da cisterna"],
 	"abacus":["Use the school abacus","Usar o ábaco da escola"],
@@ -181,6 +183,7 @@ static func year() -> String:
 	return GameOptions.text("14 NOV 2026","14 NOV 2026")
 
 const RECORDS := {
+	"token":["It came down the return chute just as she spoke. Seven little marks around a hole. I made them with the point of a compass.\n\nWe used to play a game in the hall. One of us shut our eyes, and the other tossed a coin across the floor. You had to follow the sound.\n\nI threw it down the stairs. I felt it slip back into my pocket, warm.","Caiu no troco assim que ela começou a falar. Sete marcas em volta de um furo. Eu fiz essas marcas com a ponta do compasso.\n\nA gente brincava no corredor. Um fechava os olhos e o outro jogava a moeda pelo chão. Tinha que ir atrás do barulho.\n\nJoguei a moeda escada abaixo. Senti ela voltar para o meu bolso, quente."],
 	"pistol":["The warden taped a warning inside the lid.\n\n“Keep the light on the Watchman’s mask. When the Hound lowers its head, step aside. Neither will follow you under a lamp.”\n\nUnder the velvet, a scrap from my copybook. Clara used to write the L in my name backwards.\n\n“Lucas, tonight it’s your turn to be on the inside.”","O caseiro colou um aviso na tampa.\n\n“Mantenha a luz na máscara do Vigia. Quando o Farejador abaixar a cabeça, desvie. Nenhum dos dois passa pela luz dos postes.”\n\nSob o veludo, um pedaço do meu caderno de caligrafia. A Clara sempre escrevia o L do meu nome ao contrário.\n\n“Lucas, hoje é sua vez de ficar do lado de dentro.”"],
 	"cassette":["No sender. Brown wrapper. The oxide is intact along twelve seconds and gone from the rest of the reel.\n\nThree knocks. Rain on the zinc roof. Then a girl, very close to the microphone.\n\n“Lucas... open up. I promise I’ll be quiet. Just don’t leave me in the dark.”\n\nI restore tapes for a living. I know the difference between an echo and two voices. I’m afraid to check this one.","Sem remetente. Papel pardo. O óxido está intacto por doze segundos. O resto da fita foi raspado.\n\nTrês batidas. Chuva no telhado de zinco. Depois, uma menina, bem perto do microfone.\n\n“Lucas... abre. Eu prometo que não faço barulho. Só não me deixa no escuro.”\n\nEu ganho a vida restaurando fitas. Sei distinguir um eco de duas vozes. Tenho medo de conferir essa."],
 	"trunk":["LUCAS MENDES • SOUND RESTORATION\n\nThe return address has been cut out with scissors. My surname is written the way Mum wrote it, the last letter running underneath the rest. There’s a strip of yellow tape on the back.\n\n“Listen on the hill. Rádio Serra, 93.7 FM. Centre the needle on the sixth line.”\n\nIt’s 14 November. I turned twenty-eight in March. Clara would be twenty-seven.","LUCAS MENDES • RESTAURO DE ÁUDIO\n\nRecortaram o endereço do remetente com tesoura. Escreveram Mendes como a mãe escrevia, com o último esse por baixo do nome todo. No verso, um pedaço de fita amarela.\n\n“Ouça no alto da serra. Rádio Serra, 93,7 FM. Centralize a agulha no sexto traço.”\n\nHoje é 14 de novembro. Fiz vinte e oito em março. Clara teria vinte e sete."],

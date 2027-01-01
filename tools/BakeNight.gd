@@ -6,7 +6,11 @@ func _init() -> void:
 		"Hound":["CreatureForge","hound"],
 		"Sidearm":["WeaponForge","weapon"],
 		"Holster":["WeaponForge","holster"],
-		"Sanctuary":["LampForge","sanctuary"]
+		"Sanctuary":["LampForge","sanctuary"],
+		"Callbox":["LineForge","callbox"],
+		"Token":["LineForge","token"],
+		"TossHand":["LineForge","glove"],
+		"Listener":["ListenerForge","listener"]
 	}
 	for id in jobs:
 		if not requested.is_empty() and id not in requested:

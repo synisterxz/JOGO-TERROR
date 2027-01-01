@@ -4,6 +4,7 @@ const L := preload("res://scripts/Letterpress.gd")
 const A := preload("res://scripts/RelicArt.gd")
 const PARTS := ["chapel","wash","stop"]
 const LEADS := {
+	"token":["G  Toss it to draw them away","G  Jogue para distrair"],
 	"pistol":["1  Equip   •   Aim for the mask","1  Equipar   •   Mire na máscara"],
 	"book":["The postmarks open the gate.","Os carimbos abrem o portão."],
 	"helena":["Three hiding places beyond the gate.","Três esconderijos além do portão."],
@@ -91,6 +92,20 @@ class Pen:
 static func icon(c:CanvasItem,id:String,p:Vector2,sz:float,ink:Color) -> void:
 	var pen:=Pen.new(c,p,ink,sz)
 	match id:
+		"line":
+			pen.path([-42,-12,-42,-21,-35,-30,-21,-34,0,-36,21,-34,35,-30,42,-21,42,-12,25,-10,19,-19,0,-21,-19,-19,-25,-10,-42,-12],5.)
+			pen.path([-19,-9,-24,4,-36,18,-36,32,36,32,36,18,24,4,19,-9,-19,-9],4.6)
+			pen.ring(0,11,13.,3.5)
+			pen.ring(0,11,4.,2.6)
+		"token":
+			pen.ring(0,0,39,4.)
+			pen.ring(0,0,32,2.)
+			pen.ring(0,0,7.,3.)
+			for i in 7:
+				var mark := Vector2.UP.rotated(TAU*i/7.)*21.
+				pen.ring(mark.x,mark.y,3.7,2.1)
+			for i in 4:
+				pen.line(-8.+i*5.,-16.,-9.+i*5.,-11.,1.7)
 		"pistol":
 			pen.path([-43,-23,-38,-27,37,-27,43,-20,41,-5,31,1,42,31,38,36,16,39,9,19,7,11,-8,12,-17,5,-22,-6,-40,-6,-43,-9,-43,-23],4.)
 			pen.line(-41,-13,39,-13,2.)

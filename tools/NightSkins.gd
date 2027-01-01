@@ -1,5 +1,5 @@
 extends SceneTree
-## Tileable height fields for the two apparitions, the coat and the blued metal.
+## Tileable height fields for the apparitions, oiled wool, lace and blued metal.
 ## Run before the first NightForge bake. No external artwork is required.
 const S := 1024
 const PATH := "res://assets/night/"
@@ -28,7 +28,7 @@ func bake(kind:String) -> void:
 	var detail := noise(.039)
 	var vein := noise(.011 if kind=="bisque" else .021,true)
 	var small := noise(.168)
-	var dye := Image.create_empty(S,S,false,Image.FORMAT_RGB8)
+	var dye := Image.create_empty(S,S,false,Image.FORMAT_RGBA8 if kind=="lace" else Image.FORMAT_RGB8)
 	var relief := Image.create_empty(S,S,false,Image.FORMAT_RF)
 	var orm := Image.create_empty(S,S,false,Image.FORMAT_RGB8)
 	var rng := RandomNumberGenerator.new()
@@ -83,6 +83,25 @@ func bake(kind:String) -> void:
 					h = .34+.106*nap+.16*d+grain*.04-seam*.095
 					rough = .43+.18*d+.16*nap+f*.104
 					ao = .91-.24*seam+.081*fibre
+				"lace":
+					# Woven diamonds and brocade flowers, frayed holes along the hem.
+					var ux := TAU*x/S
+					var uy := TAU*y/S
+					var grid := absf(cos(ux*44.+.88*b)*cos(uy*53.+.63*f))
+					var brocade := absf(cos(ux*6.+.32*sin(uy*4.))*cos(uy*8.+.3*sin(ux*12.)))
+					var line := 1.-smoothstep(.015,.12,absf(brocade-.39-.044*b))
+					var knot := smoothstep(.84,.91,brocade)
+					var mesh := smoothstep(.34,.86,grid+grain*.09)
+					var thread := clampf(knot+.74*line+.31*mesh,0.,1.)
+					var wet := smoothstep(.24,.88,.5+a*.83+b*.48)
+					var tear := smoothstep(.64,.76,a+b*.65+f*.25)
+					c = Color("261924").lerp(Color("796263"),d)
+					c = c.lerp(Color("c79973"),thread*.61)
+					c *= (1.01+.17*grain+.14*f)*(1.-wet*.48)
+					c.a = clampf(.37+grid+.78*line+.4*knot+f*.22-tear*1.6,.0,1.)
+					ao = .87+.14*thread-.316*tear
+					rough = .69-.42*wet-.065*line+.08*grain
+					h = .28+.13*d+.114*thread+.043*mesh-.062*tear+.032*f
 				"blueing":
 					var striation := sample(small,x*.04,y*1.75,u,v,S*.04,S*1.75)
 					var bare := smoothstep(.56,.84,striation+.32*grain+a*.54)
@@ -114,6 +133,10 @@ func bake(kind:String) -> void:
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PATH))
-	for kind in ["bisque","marsh","wax","blueing"]:
-		bake(kind)
+	var requested := OS.get_cmdline_user_args()
+	for kind in ["bisque","marsh","wax","blueing","lace"]:
+		if requested.is_empty() or kind in requested:
+			bake(kind)
+		else:
+			seed_value += 12
 	quit()

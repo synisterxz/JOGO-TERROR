@@ -252,6 +252,22 @@ def night_bank():
         at = RNG.exponential(.66)
         add(pieces, at, thud(RNG.uniform(437,1533), .29, True), .29*np.exp(-at/2.))
     yield "break_mask", pieces
+    # Timing stand-ins for an isolated diagnostic bank. The recorded
+    # performances and dialogue shipped with the game remain untouched.
+    ring = timeline(2.6)
+    ring = np.zeros_like(ring)
+    for i in range(17):
+        add(ring, .07 + i * .049, thud(1340 + 580 * (i % 2), .45, True), .22)
+    yield "line_ring", ring
+    yield "line_hook", thud(217, .475, True)
+    for key, length in [("line_call", 8.61), ("line_reply", 10.46)]:
+        yield key, gate(air(length, 350, 2700), .2, .31) * .06
+    yield "token_flick", thud(2317, .163, True)
+    yield "token_land", thud(1710, .97, True)
+    yield "token_skip", thud(2495, .30, True)
+    yield "veil_listen", breath(3.47)
+    yield "veil_cry", gate(air(2.84, 73, 2180), .18, 1.1)
+    yield "veil_drag", gate(air(2.23, 680, 4490), .13, 1.4)
 
 
 def field_reels(root, force=False):

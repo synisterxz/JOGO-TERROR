@@ -3,6 +3,7 @@ extends RefCounted
 ## Catalogue headings belong to Lucas's notebook. Words on the objects have
 ## their own titles. Versos can only be read after the original item is found.
 const NAMES := {
+	"token":["Clara’s coin","Moeda de Clara"],
 	"pistol":["Inside the case","O forro do estojo"],
 	"cassette":["Unsigned tape","Fita sem remetente"],"radio":["Rádio Serra","Rádio Serra"],
 	"trunk":["Brown envelope","Envelope pardo"],"tree":["Fallen tree","Árvore caída"],
