@@ -2,6 +2,7 @@ class_name RainPools
 extends Node3D
 ## One horizontal mirror per elevation. A mirror only renders while a
 ## corresponding patch is visible. Reflection layer 4 excludes ground and water.
+const BOUNDS := preload("res://scripts/ReflectorBounds.gd")
 const SHADER := preload("res://shaders/rain_puddle.gdshader")
 const NORMAL := preload("res://assets/materials/glass_normal.png")
 const ROAD := [
@@ -30,6 +31,7 @@ var _clock := 0.0
 var _hits := PackedVector4Array([Vector4.ZERO,Vector4.ZERO,Vector4.ZERO,Vector4.ZERO])
 var _index := 0
 var _source: Camera3D
+var _patches := [[],[]]
 
 func setup(lens: Camera3D) -> void:
 	_source = lens
@@ -67,6 +69,11 @@ func setup(lens: Camera3D) -> void:
 			tile.rotation.y = patch[4]
 			tile.name = "Pool%02d" % get_child_count()
 			add_child(tile)
+			_patches[i].append([tile.position,tile.basis.x*patch[2],tile.basis.z*patch[3]])
+
+func set_detail(pixels:float) -> void:
+	for view in _views:
+		view.mesh_lod_threshold = pixels
 
 func contains(p: Vector3) -> bool:
 	for i in 2:
@@ -82,31 +89,30 @@ func ripple(p: Vector3, weight: float) -> void:
 	_hits[_index] = Vector4(p.x,p.z,_clock,weight)
 	_index = (_index + 1) % 4
 
-func _seen(i: int) -> bool:
-	var eye := _source.global_position
-	if not planar or not visible or eye.z < -0.36 or eye.y < HEIGHTS[i]:
+func _seen(i:int,planes:Array[Plane],eye:Vector3) -> bool:
+	if not planar or not is_visible_in_tree() or eye.z<-.36 or eye.y<HEIGHTS[i]:
 		return false
-	for patch in [ROAD,DECK][i]:
-		var point := Vector3(patch[0],HEIGHTS[i],patch[1])
-		if eye.distance_squared_to(point) > 735:
-			continue
-		if _source.is_position_in_frustum(point):
+	for quad:Array in _patches[i]:
+		if eye.distance_squared_to(quad[0])<=735. and BOUNDS.overlaps(planes,quad[0],quad[1],quad[2]):
 			return true
-		for corner in [Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1)]:
-			if _source.is_position_in_frustum(point+Vector3(corner.x*patch[2],0,corner.y*patch[3])):
-				return true
 	return false
 
 func _process(dt: float) -> void:
 	if not is_instance_valid(_source):
 		return
 	_clock += dt
-	var tr := _source.global_transform
+	var camera := get_viewport().get_camera_3d()
+	if not is_instance_valid(camera):
+		camera = _source
+	var tr := camera.get_camera_transform()
+	var planes:Array[Plane] = []
+	if planar and is_visible_in_tree() and tr.origin.z>=-.36:
+		planes = camera.get_frustum()
 	var flip := Vector3(1,-1,1)
 	var wh := get_viewport().get_visible_rect().size
 	var dims := Vector2i(512,clampi(roundi(512.0*wh.y/maxf(wh.x,1)),144,768))
 	for i in 2:
-		var live := _seen(i)
+		var live := not planes.is_empty() and _seen(i,planes,tr.origin)
 		_materials[i].set_shader_parameter("clock",_clock)
 		_materials[i].set_shader_parameter("impacts",_hits)
 		_materials[i].set_shader_parameter("mirror_live",live)
@@ -117,7 +123,7 @@ func _process(dt: float) -> void:
 			_views[i].size = dims
 		var eye: Vector3 = tr.origin * flip + Vector3.UP*(2.0*HEIGHTS[i])
 		var reflected := Basis(tr.basis.x*flip, -tr.basis.y*flip, tr.basis.z*flip)
-		_lenses[i].fov = _source.fov
+		_lenses[i].fov = camera.fov
 		_lenses[i].global_transform = Transform3D(reflected,eye)
 		_views[i].render_target_update_mode = SubViewport.UPDATE_ONCE
 

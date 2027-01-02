@@ -60,12 +60,28 @@ func _test() -> void:
 	state.mark("trunk")
 	hud.open("bag")
 	await snap("itens")
+	var mail_index := state.inventory(true).find("mail")
+	check(mail_index>=0 and "mail" in state.notes,"shed key has a journal entry")
+	var mail_page := floori(float(mail_index)/desk.SLOTS)
+	for page in mail_page:
+		if snaps!="":
+			click("bag_next")
+			await RenderingServer.frame_post_draw
+		else:
+			key(KEY_D)
+		check(desk.bag_page==page+1,"move to shed key page "+str(page+1))
 	if snaps!="":
+		await snap("itens_carta")
 		click("item_mail")
-		check(desk.page=="journal" and desk.selected=="mail","item opens entry")
+	else:
+		desk._act("item_mail")
+	check(desk.page=="journal" and desk.selected=="mail","item opens entry")
+	if snaps!="":
 		await RenderingServer.frame_post_draw
 		click("bag")
-		check(desk.page=="bag","back to bag")
+	else:
+		desk._act("bag")
+	check(desk.page=="bag","back to bag")
 	hud.resume()
 	for id in ["radio","seating","gate","tin","mail","map","fuel","north","breaker","chapel","stop"]:
 		hud.open("puzzle",id)

@@ -4,7 +4,7 @@ extends RefCounted
 ## opening notes or pausing cannot outrun a call or change the enemy's target.
 const PHONE := preload("res://scenes/Callbox.tscn")
 const FIREFLY := preload("res://scripts/NightFX.gd")
-const MOUNT := Vector3(-2.129,1.389,-4.178)
+const MOUNT := Vector3(-2.527,1.389,-4.255)
 const CALL := [
 	[.15,2.62,"Don’t let her hear you.","Não deixa ela ouvir você."],
 	[2.72,5.45,"Throw the coin far away.","Joga a moeda bem longe."],

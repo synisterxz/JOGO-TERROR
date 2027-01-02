@@ -1,6 +1,6 @@
 extends "res://tools/NightForge.gd"
 ## A fictional estate pistol. The foyer display and the view model use the
-## same geometry. Only the view model includes Lucas's gloved hand.
+## same geometry. Only the view model includes Lucas's right hand.
 const STEEL_EDGE := Color("95a5ab")
 const HAND := Color("714834")
 const SEAM := Color("dbab72")
@@ -16,8 +16,8 @@ func weapon() -> void:
 	_slide()
 	pivot("Magazine",O)
 	_magazine()
-	pivot("Hand",O)
-	_hand()
+	flush()
+	add(preload("res://assets/models/Grip.glb").instantiate(),root)
 	finish("res://scenes/Sidearm.tscn")
 
 func _frame() -> void:
@@ -126,47 +126,6 @@ func _magazine() -> void:
 	box(75,Vector3(0,-.108,0),Vector3(.04,.004,.06),HAND)
 	pop()
 
-func _hand() -> void:
-	# Right hand in a worn driving glove, curled along the grip. The trigger
-	# finger stays outside the guard until the shooting animation.
-	orb(75,Vector3(.031,-.075,.062),Vector3(.028,.043,.048),HAND,25,14)
-	push(Vector3(.028,-.073,.063),.287,T+.27)
-	form(75,[Vector4(-.041,.015,.025,0),Vector4(-.006,.031,.044,0),Vector4(.029,.037,.04,.005),
-		Vector4(.061,.032,.037,.003),Vector4(.118,.036,.036,0)],HAND,32,6,.002)
-	for j in 5:
-		var q := Vector3(0,.026+.004*j,.004)
-		band(75,q,.0359,.04,.0018,COAL)
-	band(19,Vector3(0,.052,.003),.032,.037,.001,BRONZE)
-	form(COAT,[Vector4(.058,.044,.039,0),Vector4(.066,.049,.046,.002),
-		Vector4(.085,.046,.041,.003),Vector4(.1,.055,.049,.001),
-		Vector4(.153,.05,.056,.004),Vector4(.221,.075,.07,0),
-		Vector4(.313,.082,.072,-.003)],SLEEVE,40,11,.003)
-	band(75,Vector3(0,.064,.003),.048,.042,.0018,COAL)
-	for j in 2:
-		band(75,Vector3(0,.086+.003*j,.003),.047,.044,.001,SEAM)
-	tube(19,Vector3(-.045,.074,.0),Vector3(-.052,.074,.0),.007,-1,BRONZE,14)
-	pop()
-	for j in 3:
-		var a := Vector3(.042,-.069-j*.018,.038+j*.009)
-		strand(75,[a,a+Vector3(.001,-.0006,-.027),a+Vector3(-.011,.001,-.039),
-			a+Vector3(-.047,.002,-.043),a+Vector3(-.065,.006,-.034),a+Vector3(-.068,.01,-.014)],
-			[.011,.012,.011,.011,.01,.0094],HAND,14)
-		strand(75,[a+Vector3(.01,.001,0),a+Vector3(.011,.002,-.021),a+Vector3(.005,.001,-.031)],
-			[.001,.001,.0006],SEAM)
-	var palm := Vector3(.019,-.067,.09)
-	strand(75,[palm,Vector3(-.014,-.061,.086),Vector3(-.027,-.039,.069),
-		Vector3(-.029,-.034,.032),Vector3(-.027,-.029,.007)],[.023,.024,.016,.014,.011],HAND,20)
-	strand(75,[Vector3(-.023,-.051,.094),Vector3(-.04,-.036,.067),Vector3(-.039,-.031,.029)],
-		[.001,.001,.0006],SEAM,8)
-	for i in 8:
-		var p := Vector3(-.025,-.035,.076-.004*i)
-		beam(75,p-U*.006-R*.012,p+U*.009-R*.013,.0014,.0013,COAL)
-	pivot("Index",Vector3(.036,-.051,.042))
-	strand(75,[O,Vector3(.003,.002,-.027),Vector3(.001,.006,-.052),
-		Vector3(-.004,.009,-.073),Vector3(-.009,.009,-.09)],[.015,.013,.011,.01,.008],HAND,16)
-	strand(75,[Vector3(.014,.003,0),Vector3(.014,.004,-.026),Vector3(.01,.008,-.051)],
-		[.0008,.001,.0004],SEAM,8)
-
 func holster() -> void:
 	prepare("Holster")
 	pivot("Shelf",O)
@@ -208,3 +167,41 @@ func holster() -> void:
 	_magazine()
 	hit("pistol",Vector3(-.01,-.051,-.025),Vector3(.356,.318,.388),2.64)
 	finish("res://scenes/Holster.tscn")
+
+func torch() -> void:
+	prepare("Torch")
+	pivot("TorchBody",O)
+	# Worn, blue-enamel torch with brass bezels and a bakelite thumb switch.
+	var black := Color("232327")
+	var enamel := Color("446067")
+	tube(STEEL,F*.062,-F*.074,.019,-1.,enamel,44)
+	tube(STEEL,F*.046,F*.07,.0212,.0214,enamel,44)
+	tube(STEEL,F*.069,F*.075,.0214,.0187,COAL,44)
+	tube(VOID,F*.074,F*.077,.0158,.0141,black,40)
+	tube(19,F*.076,F*.0774,.0096,.0093,BRONZE,30)
+	tube(VOID,F*.077,F*.078,.0077,.0074,black,32)
+	for i in 6:
+		ring(19 if i in [1,5] else VOID,F*(.0468+i*.004),.0212,.00068,W,42,true)
+	for j in 29:
+		var v := R*cos(j*TAU/29.)+U*sin(j*TAU/29.)
+		tube(STEEL,v*.0188-F*.056,v*.0188+F*.044,.001,-1.,enamel,5,false)
+	tube(STEEL,F*-.056,F*-.082,.0203,.036,enamel,48)
+	tube(STEEL,F*-.082,F*-.101,.036,-1.,enamel,48)
+	for i in 6:
+		var at := -F*(.081+i*.0032)
+		ring(19 if i==1 else VOID,at,.0363,.00074,W,52,true)
+	tube(19,F*-.099,F*-.107,.0376,-1.,BRONZE,48)
+	tube(VOID,F*-.106,F*-.109,.0332,-1.,black,42)
+	tube(RAD,F*-.108,F*-.110,.0295,-1.,W,44)
+	for j in 6:
+		var v := R*cos(j*TAU/6.)+U*sin(j*TAU/6.)
+		beam(STEEL,-.077*F+.031*v,-.057*F+.0193*v,.0038,.0037,enamel)
+	box(19,Vector3(0,.018,-.038),Vector3(.014,.003,.033),BRONZE)
+	box(VOID,Vector3(0,.019,-.038),Vector3(.011,.004,.028),black)
+	pivot("Button",Vector3(0,.019,-.039))
+	box(STEEL,O,Vector3(.01,.005,.016),Color("a65125"))
+	for j in 6:
+		box(19,U*.0025-F*(.006-j*.0024),Vector3(.01,.001,.0006),BRONZE)
+	flush()
+	add(preload("res://assets/models/Lantern.glb").instantiate(),root)
+	finish("res://scenes/Torch.tscn")

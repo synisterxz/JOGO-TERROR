@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://scenes/Roadside.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/HouseInterior.tscn" id="13"]
 
+[ext_resource type="PackedScene" path="res://scenes/Manor.tscn" id="14"]
+
 [node name="Exterior" type="Node3D"]
 script = ExtResource("9")
 [node name="Atmosphere" parent="." instance=ExtResource("2")]
@@ -21,6 +23,8 @@ script = ExtResource("9")
 [node name="Landscape" parent="." instance=ExtResource("11")]
 [node name="Roadside" parent="." instance=ExtResource("12")]
 [node name="HouseInterior" parent="." instance=ExtResource("13")]
+position = Vector3(0,1.56,0)
+[node name="Manor" parent="." instance=ExtResource("14")]
 position = Vector3(0,1.56,0)
 [node name="AudioManager" type="Node3D" parent="."]
 script = ExtResource("8")

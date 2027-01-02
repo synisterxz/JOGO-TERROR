@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/act/Torch/000_TorchBody.res" id="1_uhawq"]
+[ext_resource type="ArrayMesh" path="res://assets/act/Torch/001_Button.res" id="2_k33h7"]
+[ext_resource type="PackedScene" path="res://assets/models/Lantern.glb" id="3_8mhhh"]
+
+[node name="Torch" type="Node3D" unique_id=392498992]
+
+[node name="TorchBody" type="Node3D" parent="." unique_id=975963831]
+
+[node name="Mesh" type="MeshInstance3D" parent="TorchBody" unique_id=1692012711]
+layers = 9
+mesh = ExtResource("1_uhawq")
+
+[node name="Button" type="Node3D" parent="." unique_id=924789548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.019, -0.039)
+
+[node name="Mesh" type="MeshInstance3D" parent="Button" unique_id=1716424588]
+layers = 9
+mesh = ExtResource("2_k33h7")
+
+[node name="Lantern" type="Node3D" parent="." unique_id=1798981234 instance=ExtResource("3_8mhhh")]

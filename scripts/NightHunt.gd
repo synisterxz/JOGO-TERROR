@@ -25,6 +25,11 @@ var house:GroundFloor
 var token := TokenFlight.new()
 var line := HouseLine.new()
 var acoustics := HallSound.new()
+const RECHARGE := 13.5
+var lock:HouseLock
+var path := ManorPath.new()
+var recharge := 0.
+var _flash := false
 var noise := 0.
 var impact_alerts := 0
 var foes:Array[EchoHunter] = []
@@ -97,7 +102,88 @@ func _cue(en:String,pt:String,length:=3.65) -> void:
 	warning = GameOptions.text(en,pt)
 	warn_time = length
 
+func roaming() -> bool:
+	return is_instance_valid(lock) and lock.visible and _room and not state.has("end")
+
+func _awaken(where:Vector3) -> HouseLock:
+	if is_instance_valid(lock):
+		return lock
+	path.prepare(player.get_world_3d(),ManorPath.DEPTH*4)
+	var id := path.graph.get_closest_point(where)
+	if id<0:
+		return null
+	clear_wave()
+	lock = HouseLock.new()
+	add_child(lock)
+	lock.arrive(player,sound,lights,path,path.graph.get_point_position(id)+Y*.027)
+	lock.strike.connect(_hit)
+	lock.staggered.connect(_dazed)
+	score.sting(.54)
+	_anger = .78
+	return lock
+
+func _dazed(seconds:float) -> void:
+	if seconds>HouseLock.FLASH_TIME+.1:
+		_cue("The mask jammed. Run!","A máscara travou. Corre!",2.323)
+	elif seconds>HouseLock.BODY_TIME+.1:
+		_cue("The light stunned him. Move!","A luz atordoou o Ferrolho. Corre!",2.173)
+	else:
+		_cue("He won’t stay down.","Ele já vai levantar.",1.83)
+
+func _use_flash() -> void:
+	if not roaming() or rewind>0. or not active or line.occupied() or gun.reloading>0. or token.aim:
+		return
+	if recharge>.0:
+		_cue("Flash recharging.","O clarão está recarregando.",1.1)
+		return
+	if lock.remaining>0. or lock.immune>0.:
+		_cue("Wait until he lowers his arm.","Espere ele se recompor.",1.17)
+		return
+	player.lamp.flash()
+	player.rig.shake(.094)
+	sound.at("shutter",player.lens.global_position,-1.79,"SFX",10.,.982,.026)
+	if not lock.try_flash():
+		recharge = 2.843
+		_cue("Aim at the mask within six metres.","Mire na máscara a menos de seis metros.",2.361)
+		lock.notify(player.global_position)
+	else:
+		recharge = RECHARGE
+
+func _lock_tick(dt:float) -> void:
+	if _room and (state.has("helena") or state.has("upstairs")):
+		path.prepare(player.get_world_3d(),4)
+	var awake := normal_spawns and _room and state.has("mobile") and not state.has("end") and not line.occupied()
+	if not awake:
+		if is_instance_valid(lock):
+			lock.suspend(true)
+		return
+	if not is_instance_valid(lock):
+		var first := not state.has("ward_seen")
+		var start := Vector3(7.71,4.918,-11.47) if first else Vector3(0.,4.918,-11.413)
+		if start.distance_to(player.position)<6.3:
+			start = Vector3(-8.531,4.918,-9.68)
+		_awaken(start)
+		if first:
+			state.mark("ward_seen")
+			_cue("V   Flash his mask. Bullets only stun him.","V   Clarão na máscara. Tiros só o atordoam.",6.73)
+			checkpoint.emit()
+		grace = maxf(2.39,grace)
+	if not is_instance_valid(lock):
+		return
+	if not lock.visible:
+		lock.suspend(false)
+		grace = maxf(grace,3.864)
+		lock.notify(player.global_position)
+	lock.tick(dt,safe,grace)
+	threat = maxf(threat,lock.pressure)
+
 func _lure(where:Vector3) -> void:
+	if roaming():
+		var recorded := lock.stimuli
+		lock.notify(where,true)
+		if lock.stimuli>recorded:
+			impact_alerts += 1
+			sound.at("ward_chain",lock.pose.aim_at(),-4.,"House",11.,.911)
 	for enemy in foes:
 		if is_instance_valid(enemy):
 			var count := enemy.stimuli
@@ -110,6 +196,8 @@ func _lure(where:Vector3) -> void:
 		score.sting(.32)
 
 func _unhandled_input(event:InputEvent) -> void:
+	if event.is_action_pressed("stun") and active and player.enabled and roaming() and not get_tree().paused:
+		_flash = true
 	if event.is_action_pressed("toss") and active and player.enabled and state.has("token"):
 		if not get_tree().paused and rewind<=0. and gun.reloading<=0. and gun.aim<=.21:
 			token.queue_toss()
@@ -120,6 +208,8 @@ func small_noise() -> void:
 	if not active or rewind>0.:
 		return
 	noise = maxf(noise,.75)
+	if roaming() and lock.distance<4.84 and lock.diverted<=0.:
+		lock.notify(player.global_position)
 	for enemy in foes:
 		if is_instance_valid(enemy) and enemy.listener and enemy.distance<6.:
 			enemy.notify(player.global_position)
@@ -127,6 +217,8 @@ func small_noise() -> void:
 func _heard(where:Vector3) -> void:
 	noise = 1.
 	_noise_position = where
+	if roaming():
+		lock.notify(where)
 	_anger = maxf(_anger,.76)
 	for f in foes:
 		if is_instance_valid(f):
@@ -135,6 +227,8 @@ func _heard(where:Vector3) -> void:
 		_until = minf(_until,4.2)
 
 func hunting() -> bool:
+	if roaming() and lock.chasing and lock.distance<6.8:
+		return true
 	for f in foes:
 		if is_instance_valid(f) and not f.phantom and f.mode!=EchoHunter.Mode.FALL:
 			return true
@@ -165,6 +259,9 @@ func transition(inside:bool) -> void:
 	line.disconnect_line()
 	token.recall(true)
 	_room = inside
+	_flash = false
+	if not inside and is_instance_valid(lock):
+		lock.suspend(true)
 	acoustics.ready = false
 	_door_age = 0.
 	_pending = false
@@ -206,7 +303,10 @@ func _hit(foe:EchoHunter) -> void:
 	player.stamina = maxf(.48,player.stamina)
 	player.exhausted = false
 	if wounds==1:
-		_cue("Get clear. Rest under a lamp.","Afaste-se. Recupere o fôlego sob um poste.",3.4)
+		if roaming():
+			_cue("Rest in the winter garden. Ground floor, west.","Recupere o fôlego no jardim de inverno. Térreo, oeste.",4.)
+		else:
+			_cue("Get clear. Rest under a lamp.","Afaste-se. Recupere o fôlego sob um poste.",3.4)
 	elif wounds==2:
 		_cue("One more hit. Run!","Mais um golpe e eu caio. Corre!",3.5)
 	else:
@@ -239,6 +339,11 @@ func _recover(dt:float) -> void:
 		clear_wave()
 		var base := HOME if _room else START
 		var yaw := 0. if _room else -.38
+		if _room and state.has("mobile"):
+			base = Vector3(-8.926,1.571,-8.843)
+			yaw = -1.71
+			if is_instance_valid(lock):
+				lock.suspend(true)
 		if not _room and state.has("gate"):
 			base = Vector3(-3.48,.032,23.67)
 		if not _room and _retreat_side==state.has("gate") and _retreat_point.is_finite():
@@ -423,7 +528,7 @@ func _ambience(dt:float) -> void:
 		score.sting(.46)
 
 func _director(dt:float) -> void:
-	if line.occupied():
+	if line.occupied() or (_room and state.has("mobile")):
 		return
 	_silence = maxf(0.,_silence-dt)
 	_until -= dt
@@ -533,13 +638,15 @@ func _force(dt:float) -> void:
 func _shelter(dt:float) -> void:
 	var previous := safe
 	protection = -1 if _room else lights.shelter(player.global_position)
-	safe = protection>=0
+	safe = protection>=0 or (_room and ManorWings.refuge(player.global_position))
 	warmth = move_toward(warmth,float(safe),dt*2.86)
-	if safe and player.is_on_floor() and player.crouch<.05:
+	if safe and not _room and player.is_on_floor() and player.crouch<.05:
 		_retreat_point = player.global_position
 		_retreat_side = state.has("gate")
 		_retreat_yaw = player.rotation.y
-	if safe and not previous and hunting():
+	if safe and not previous and roaming():
+		_cue("I am safe in the winter garden.","Estou a salvo no jardim de inverno.",2.84)
+	elif safe and not previous and hunting():
 		_cue("It won’t cross the light.","Ele não atravessa a luz.",3.06)
 	_wound_time += dt
 	damage = maxf(0.,damage-dt*1.62)
@@ -564,11 +671,14 @@ func tick(dt:float,blocked:bool,inside:bool) -> void:
 		_recover(dt)
 		return
 	active = not blocked and player.enabled
-	token.tick(dt,active and state.has("token"),gun.reloading>0. or gun.aim>.21)
+	token.tick(dt,active and state.has("token"),gun.reloading>0. or gun.aim>.21,inside)
 	gun.tossing = token.aim or token.thrown
 	gun.tick(dt,active)
 	line.tick(dt,active)
 	if not active:
+		_flash = false
+		if is_instance_valid(lock):
+			lock.suspend(true)
 		if not _shut:
 			clear_wave()
 			_clear_force()
@@ -589,12 +699,17 @@ func tick(dt:float,blocked:bool,inside:bool) -> void:
 		sound_level = 1. if player.sprinting else .57
 	noise = move_toward(noise,sound_level,dt*3.6)
 	_shelter(dt)
+	recharge = maxf(0.,recharge-dt)
+	if _flash:
+		_flash = false
+		_use_flash()
 	_force(dt)
 	for i in range(foes.size()-1,-1,-1):
 		if not is_instance_valid(foes[i]):
 			foes.remove_at(i)
 	_director(dt)
 	threat = maxf(bruised*.47,_anger)
+	_lock_tick(dt)
 	for enemy in foes:
 		enemy.tick(dt,safe,grace)
 		threat = maxf(threat,enemy.pressure)

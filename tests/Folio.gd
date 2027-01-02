@@ -137,7 +137,7 @@ func _maps() -> void:
 	check(panel._from_map and panel.target()==ActState.ROOM_TARGETS.helena,"room objective")
 	state.mark("helena")
 	panel.refresh(state,actor,"",desk.hot)
-	check(state.goal()=="chapel" and panel.target()==ActState.ROOM_TARGETS.exit_house,"lead through front door")
+	check(state.goal()=="upstairs" and panel.target()==ActState.ROOM_TARGETS.stairs,"lead to gallery")
 	key(KEY_PLUS)
 	key(KEY_PLUS)
 	key(KEY_C)

@@ -21,6 +21,7 @@ const DUO := [
 	["Replace battery", "Trocar pilha", "B"], ["Force or expose • hold","Forçar ou revelar • segure","X"],
 	["Equip / Reload","Sacar ou guardar / Recarregar","1  /  R"],
 	["Aim / Fire","Mirar / Atirar","RMB  /  LMB","DIR  /  ESQ"],
+	["Stun the Lock • aim at the mask","Atordoar o Ferrolho • mire na máscara","V"],
 	["Toss coin • hold to aim","Jogar moeda • segure para mirar","G"],
 	["Notes / Bag / Map", "Caderno / Itens / Mapa", "TAB  /  I  /  M"],
 	["Pause", "Pausar", "ESC  /  P"], ["Full screen", "Tela cheia", "F11"]
@@ -30,7 +31,8 @@ const SETTINGS := [
 	["music","Music","Música"],
 	["sensitivity","Mouse sensitivity","Sensibilidade do mouse"], ["exposure","Brightness","Brilho"],
 	["motion","Camera motion","Movimento de câmera"], ["flashes","Flashes","Clarões"],
-	["reflections","Planar reflections","Reflexos planares"]
+	["reflections","Planar reflections","Reflexos planares"],
+	["lod","Distant detail","Detalhe à distância"]
 ]
 
 func _ready() -> void:
@@ -97,7 +99,7 @@ func _display(next: String, focus := "") -> void:
 		"options":
 			for i in SETTINGS.size():
 				var setting: Array = SETTINGS[i]
-				var btn := _button(setting[0],setting[1],setting[2],206+i*63.0,MenuChoice.Kind.SETTING,690,X,60)
+				var btn := _button(setting[0],setting[1],setting[2],202+i*57.0,MenuChoice.Kind.SETTING,690,X,54)
 				_read_value(btn)
 			_button("reset","Restore defaults","Restaurar padrões",754,MenuChoice.Kind.COMPACT)
 			_button("back","Back","Voltar",834)
@@ -133,6 +135,8 @@ func _read_value(btn: MenuChoice) -> void:
 	var key := btn.action
 	if key == "pt":
 		btn.value = GameOptions.text("English","Português")
+	elif key=="lod":
+		btn.value = GameOptions.text("Automatic","Automático") if GameOptions.values.lod else GameOptions.text("Maximum","Máximo")
 	elif key in GameOptions.LIMITS:
 		btn.value = str(GameOptions.values[key])+"%"
 		if key == "volume" and GameOptions.values.muted:
@@ -209,7 +213,7 @@ func _draw() -> void:
 			Letterpress.line(self,Vector2(X,814),GameOptions.text("ACT I     /     THE HOMECOMING","ATO I     /     A VOLTA PARA CASA"),17,gold,Letterpress.BODY,540,5)
 		"controls":
 			for i in DUO.size():
-				var y := 208+i*42
+				var y := 197+i*39
 				var entry: Array = DUO[i]
 				Letterpress.line(self,Vector2(103,y),GameOptions.text(entry[0],entry[1]),24,Letterpress.FOG,Letterpress.BODY,510,0,HORIZONTAL_ALIGNMENT_LEFT)
 				var cap:String = entry[3] if entry.size()>3 and GameOptions.values.pt else entry[2]
@@ -222,7 +226,7 @@ func _draw() -> void:
 			if saved_game:
 				var place := GameOptions.text("On the road","Na estrada")
 				if saved_game.indoors():
-					place = GameOptions.text("Ground floor","Térreo da casa")
+					place = GameOptions.text("Upstairs","Andar de cima") if saved_game.upper else GameOptions.text("Ground floor","Térreo da casa")
 				elif saved_game.has("gate"):
 					place = GameOptions.text("The grounds","Quintal do sítio")
 				Letterpress.line(self,Vector2(X,690),place+"   /   "+saved_game.time_label(),23,gold,Art.TYPE,570,1)

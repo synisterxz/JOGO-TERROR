@@ -19,7 +19,7 @@ func bake() -> void:
 		root.get_node(item).position += shed_delta
 	for i in 167:
 		var shape := root.get_node("Solids/Block%03d"%i) as CollisionShape3D
-		if (i>=3 and i<=70) or i==77 or (i>=91 and i<=94) or i>=121:
+		if (i>=3 and i<=70) or i in [74,76,77] or (i>=91 and i<=94) or i>=121:
 			shape.free()
 		elif i==71 or i==72:
 			shape.position += gate_delta

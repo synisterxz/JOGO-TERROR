@@ -126,7 +126,7 @@ func open_drawer(instant := false) -> void:
 
 func shift_seat(instant := false) -> void:
 	dragged = true
-	var point := Vector3(-3.261,0,-9.612)
+	var point := Vector3(-3.608,0,-9.83)
 	if instant:
 		chair.position = point
 		chair.rotation.y = -.33

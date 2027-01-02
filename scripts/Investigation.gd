@@ -1147,8 +1147,10 @@ func _draw_map() -> void:
 	atlas.refresh(case,player,hover,hot)
 	var x := 1025.
 	var title := text("Ground floor","Térreo") if inside else text("The estate","O sítio")
+	if inside and case.upper:
+		title = text("Upstairs","Andar de cima")
 	_heading(Vector2(x,209),title,475.,43)
-	_word(Vector2(1517,205),"II  /  II" if inside else "I  /  II",19,ASH,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
+	_word(Vector2(1517,205),("III  /  III" if case.upper else "II  /  III") if inside else "I  /  III",19,ASH,A.TYPE,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(x,228.),Vector2(1518.,228.),EDGE,1.3,true)
 	var following := not inside and case.pinned!=""
 	var line := text("MARKED FIND","ACHADO MARCADO") if following else text("NEXT LEAD","PRÓXIMA PISTA")
@@ -1184,14 +1186,21 @@ func _draw_map() -> void:
 		_word(Vector2(x,528),text("CURRENT ROOM","CÔMODO ATUAL"),17,GOLD,L.BODY,HORIZONTAL_ALIGNMENT_LEFT,640,2)
 		_word(Vector2(x,568),room,32,CREAM,L.ITALIC)
 		var advice := text("Use E at the front door to release the bolt. You can come back inside at any time.","Use E na porta da frente para soltar o ferrolho. Você pode entrar de novo a qualquer hora.")
-		if not case.has("line_survived"):
+		if case.has("mobile") and not case.has("end"):
+			if case.upper:
+				advice = text("Aim at his mask and press V. Shots only stun him. Brass handles open escape routes.","Mire na máscara e aperte V. Tiros só o atordoam. Os puxadores de latão abrem saídas.")
+			else:
+				advice = text("The blue bird marks a refuge in the winter garden, west of the dining room. Use E to rest.","O pássaro azul marca o refúgio no jardim de inverno, a oeste do jantar. Use E para descansar.")
+		elif case.upper:
+			advice = text("The service stair is east of the gallery. Open its gate for a second way down.","A escada de serviço fica a leste da galeria. Destranque a grade para abrir outro caminho até o térreo.")
+		elif not case.has("line_survived"):
 			advice = text("Phone left of the stairs. Pistol on the right. Use E at the front door to get back out.","Telefone à esquerda da escada. Pistola à direita. Para voltar ao jardim, use E na porta da frente.")
 		elif case.has("well") and not case.has("line_reply"):
 			advice = text("The phone is ringing again, left of the stairs. Use E to pick up the receiver.","O telefone voltou a tocar à esquerda da escada. Use E para atender.")
 		elif not case.has("pistol"):
 			advice = text("The warden left his pistol to the right of the stairs. Use E at the front door to get back out.","A pistola do caseiro fica à direita da escada. Para voltar ao jardim, use E na porta da frente.")
 		elif case.has("unlatched"):
-			advice = text("The front door is open. The upstairs and basement doors are locked.","A porta da frente está aberta. O andar superior e o porão continuam trancados.")
+			advice = text("The front door is open. The clock key fits the upstairs gate.","A porta da frente está aberta. A chave do relógio abre a grade no topo da escada.")
 		_paragraph(advice,Rect2(x,594,489,88),21,ASH)
 	else:
 		_button("trail",Rect2(x+303,448,190,42),text("Trail   T","Trilha   T"),atlas.show_trail,18)

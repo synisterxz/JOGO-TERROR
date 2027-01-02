@@ -18,7 +18,8 @@ var field:Node3D
 var rig:Node3D
 var slide:Node3D
 var mag:Node3D
-var finger:Node3D
+var hand := LucasHands.new()
+var torch := TorchHand.new()
 var flash:OmniLight3D
 var fill:OmniLight3D
 var flare:MeshInstance3D
@@ -64,7 +65,8 @@ func install(actor:LucasController,case:ActState,audio:EstateAudio,world:Node3D)
 		item.ignore_occlusion_culling = true
 	slide = rig.get_node("Slide")
 	mag = rig.get_node("Magazine")
-	finger = rig.get_node("Index")
+	hand.mount(rig.get_node("Grip"))
+	torch.attach(player)
 	flash = OmniLight3D.new()
 	flash.light_cull_mask &= ~MASK
 	flash.light_color = Color("ffad59")
@@ -78,9 +80,9 @@ func install(actor:LucasController,case:ActState,audio:EstateAudio,world:Node3D)
 	flare.hide()
 	# A faint cool bounce makes the metal readable even between lanterns.
 	fill = OmniLight3D.new()
-	fill.light_color = Color("accedf")
-	fill.light_energy = .291
-	fill.position = Vector3(-.173,.245,.006)
+	fill.light_color = Color("d7e7f0")
+	fill.light_energy = .417
+	fill.position = Vector3(-.155,.198,.127)
 	fill.light_cull_mask = MASK
 	fill.light_volumetric_fog_energy = 0.
 	fill.omni_range = .77
@@ -254,6 +256,7 @@ func fire() -> bool:
 
 func tick(dt:float,free:bool) -> void:
 	ready_to_use = free
+	torch.tick(dt,free,not drawn() and lift<.35,state.indoors())
 	if tossing:
 		_ticket = ""
 	player.holding = drawn()
@@ -314,9 +317,10 @@ func _pose(dt:float) -> void:
 	var drop := smoothstep(.12,.41,load_f)*(1.-smoothstep(.49,.72,load_f))
 	mag.position = Vector3(0,-.152,.037)*drop
 	slide.position.z = maxf(.035*smoothstep(.75,.985,kick),.026 if state.sidearm.rounds==0 else 0.)
-	finger.rotation.y = .32*smoothstep(.01,.78,kick)
+	hand.bend(smoothstep(.01,.78,kick))
+	hand.weather(dt,state.indoors())
 	var recoil := sin(PI*pow(kick,3.))*(.39+.61*player.rig.motion_scale)
-	var offset := Vector3(.131,-.116,-.361).lerp(Vector3(0,-.029,-.359),a)
+	var offset := Vector3(.127,-.094,-.364).lerp(Vector3(0,-.029,-.359),a)
 	offset += Vector3(sin(phase)*.009*move,cos(phase*2.)*.006*move+cos(_clock*1.62)*.002,0.)*sway
 	offset += Vector3(-_swing.x*.18,-_swing.y*.071,0)*sway
 	offset += Vector3(.019*tilt,-.18*rise-.076*tilt-.062*_sprint,.041*recoil+.055*tilt)

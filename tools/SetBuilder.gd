@@ -303,9 +303,9 @@ func mist(title: String,p: Vector3,d: Vector3,density: float) -> void:
 
 func save_res(resource: Resource, suffix: String) -> void:
 	var path := DIRECTORY+_tag+"/"+suffix+".res"
+	resource.take_over_path(path)
 	var result := ResourceSaver.save(resource,path,ResourceSaver.FLAG_COMPRESS|ResourceSaver.FLAG_CHANGE_PATH)
 	assert(result==OK,"Could not bake "+path)
-	resource.take_over_path(path)
 
 func mesh_from_batches() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
@@ -330,6 +330,12 @@ func flush() -> void:
 	visible.mesh = mesh
 	visible.layers = _mask
 	add(visible)
+	if _tag in ["HouseInterior","Manor","Roadside"] and _mask==9:
+		var depth := preload("res://tools/StructuralBake.gd").depth_parts(mesh)
+		if depth:
+			save_res(depth,title+"_depth")
+			visible.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add(depth.instantiate(),visible)
 
 func finish(path: String) -> void:
 	flush()

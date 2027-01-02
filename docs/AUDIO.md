@@ -28,6 +28,12 @@ Os dois ciclos de Lastro tocam em paralelo no canal `Music`. Dois ciclos longos 
 
 `tools/audio/night_score.py` usa os sete arquivos de origem em `tools/masters/night/`. Para refazer apenas esse material em uma cópia do projeto, use Python com NumPy e SciPy e instale FFmpeg com suporte a Vorbis. Execute `python tools/audio/night_score.py` e reimporte o projeto. O processo grava os dois ciclos e nove efeitos mono a 48 kHz. Os disparos recebem reflexos breves, as duas criaturas têm respirações distintas, as pancadas são espaciais e a quebra de máscara tem um efeito próprio.
 
+## O Ferrolho
+
+O chaveiro acompanha a posição do perseguidor. Respiração, grito, corrente e mola variam conforme a ação. O obturador de Lucas sinaliza o pulso defensivo mesmo com clarões reduzidos. Os efeitos da casa usam o barramento House. O disparo do obturador usa SFX.
+
+Quatro gravações originais do Sound estão em `tools/masters/lock/`. Para gerar os cinco efeitos mono a partir delas, execute `python tools/audio/lock.py` com NumPy e SciPy e reimporte no Godot. O procedimento substitui os cortes correspondentes. A música continua sendo Lastro.
+
 ## Linha Morta
 
 As chamadas de Clara têm 8,61 s e 10,46 s. A gravação no fone usa o canal `SFX` e mantém a fala inteligível mesmo ao olhar para outra direção. A campainha e o gancho vêm da posição do telefone. Sons da criatura, primeiro impacto e repiques da moeda são espaciais. A pausa congela a cena e os tempos das legendas. A música de perseguição recua durante a fala.
@@ -81,7 +87,7 @@ Em `assets/audio/reels/index.json`, cada unidade representa 0,1 s ou 2.400 amost
 
 ## Arquivos exatos
 
-Os caminhos abaixo são relativos a `res://assets/audio/`. Há 79 sons principais e 14 rolos. As três faixas musicais estão na pasta `assets/music/`.
+Os caminhos abaixo são relativos a `res://assets/audio/`. Há 84 sons principais e 14 rolos. As três faixas musicais estão na pasta `assets/music/`.
 
 ```text
 bell.wav
@@ -162,6 +168,7 @@ scratch.wav
 switch.wav
 thunder_distant.wav
 tin_rain.wav
+shutter.wav
 token_flick.wav
 token_land.wav
 token_skip.wav
@@ -172,6 +179,10 @@ upstairs.wav
 veil_cry.wav
 veil_drag.wav
 veil_listen.wav
+ward_breath.wav
+ward_chain.wav
+ward_chime.wav
+ward_cry.wav
 water_drip.wav
 well_echo.wav
 well_voice.wav

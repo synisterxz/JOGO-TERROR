@@ -2,6 +2,7 @@ class_name HunterPose
 extends RefCounted
 ## Procedural rig. Knees and wrists solve a two-link triangle in the
 ## animal's local sagittal plane. Stance contacts stay in world space.
+const LOCK := preload("res://scenes/Lock.tscn")
 const TALL := preload("res://scenes/Watchman.tscn")
 const EAR := preload("res://scenes/Listener.tscn")
 const LOW := preload("res://scenes/Hound.tscn")
@@ -11,6 +12,8 @@ var actor:CharacterBody3D
 var skin:Node3D
 var beast := false
 var listening := false
+var iron := false
+var keys:Node3D
 var searching := false
 var _disc:Node3D
 var _bells:Array[Node3D] = []
@@ -35,11 +38,14 @@ func attach(holder:CharacterBody3D,hound:bool,listener:=false) -> void:
 	actor = holder
 	beast = hound
 	listening = listener
-	skin = (EAR if listener else (LOW if beast else TALL)).instantiate()
+	iron = holder.has_meta("lock")
+	skin = (LOCK if iron else (EAR if listener else (LOW if beast else TALL))).instantiate()
 	actor.add_child(skin)
 	chest = skin.get_node("Chest")
 	skull = chest.get_node("Skull")
 	jaw = skull.get_node("Jaw")
+	if iron:
+		keys = chest.get_node("Sleeve-1/Reach/Keys")
 	_height = chest.position.y
 	_stride = .764 if beast else .927
 	_reach = .212 if beast else .317
@@ -69,6 +75,8 @@ func attach(holder:CharacterBody3D,hound:bool,listener:=false) -> void:
 	_blink.light_color = Color("69c6da") if hound else Color("ffa258")
 	if listening:
 		_blink.light_color = Color("ff4924")
+	if iron:
+		_blink.light_color = Color("ff8f47")
 	_blink.light_energy = .141 if beast else .086
 	_blink.light_volumetric_fog_energy = .61
 	_blink.position = Vector3(0,.107,.57 if beast else .36)
@@ -84,10 +92,16 @@ func attach(holder:CharacterBody3D,hound:bool,listener:=false) -> void:
 		rim.light_color = Color("8eb4cd")
 		rim.light_energy = 1.61
 		rim.position = Vector3(-.474,1.67,-.381)
+	if iron:
+		rim.position = Vector3(.302,.993,-.516)
+		rim.light_color = Color("99bac7")
+		rim.light_energy = 1.271
 	rim.light_volumetric_fog_energy = .84
 	rim.omni_range = 2.75
 	chest.add_child(rim)
-	if listening:
+	if iron:
+		_box(skull,Vector3(0,.066,.036),Vector3(.386,.38,.399),true)
+	elif listening:
 		_box(_disc,Vector3(0,0,.061),Vector3(.286,.296,.099),true)
 		_box(skull,Vector3(0,-.094,.064),Vector3(.293,.185,.23))
 	else:
@@ -213,7 +227,26 @@ func tick(dt:float,wind:float,strike:float,stagger:float,fix:float,dying:float,l
 			_arms[j].rotation = Vector3(-.079+swing*.35-.86*wind-1.95*attacked+.185*stagger,
 				-side*attacked*.121,side*(.253+.061*sin(age*2.9)+.361*wind+.131*attacked))
 			_wrists[j].rotation.x = -.159-.37*wind-.61*attacked-.123*swing
-	if listening:
+	if iron:
+		# Only the guarded right arm strikes. The left supports the keys,
+		# hanging down even when the shoulder rises for the wind-up.
+		chest.rotation.x += .073+.212*wind+.711*stagger
+		chest.rotation.y += -.39*wind+.49*attacked
+		chest.position.y -= .243*stagger
+		chest.position.z += .149*stagger
+		skull.rotation.x += .131*stagger-.04
+		skull.rotation.y += .26*wind+.066*sin(age*2.4)
+		skull.rotation.z += -.147+.176*sin(age*.91)+.308*stagger
+		_blink.light_energy = (.161+.27*wind+.046*sin(age*3.73))*(1.-.922*stagger)
+		jaw.rotation.x = .046+.041*sin(age*5.26)+.48*wind+.19*attacked+.23*stagger
+		_arms[0].rotation = Vector3(-.28-.17*beat*run+.24*wind-.26*attacked-.27*stagger,0.,-.177-.061*wind)
+		_wrists[0].rotation.x = -.238+.19*beat*run-.35*wind
+		_arms[1].rotation = Vector3(-.154+.311*beat*run-1.47*wind-1.64*attacked-.32*stagger,
+			.174-.27*attacked,.133+.986*wind+.199*attacked+.084*stagger)
+		_wrists[1].rotation.x = -.203-.861*wind-.181*run-.33*attacked
+		keys.rotation.x = -chest.rotation.x-_arms[0].rotation.x-_wrists[0].rotation.x+run*.55*sin(phase+.89)+.14*sin(age*3.1)
+		keys.rotation.z = .188+.098*sin(age*2.54)+.22*run*cos(phase)
+	elif listening:
 		# Tilt one listening horn toward the noise between steps. The weight
 		# under each wrist swings against its accelerating forearm.
 		var tilt := .36*sin(age*1.55)+.26*sin(age*.51)

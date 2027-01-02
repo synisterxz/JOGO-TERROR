@@ -137,61 +137,6 @@ func token() -> void:
 	finish("res://scenes/Token.tscn")
 
 func glove() -> void:
-	# The thumb covers the lower rim, leaving the marks Clara identifies
-	# in the journal readable. Separate pivots let the fingers release.
 	prepare("TossHand")
-	const LEATHER := Color("724a35")
-	const THREAD := Color("d9a370")
-	const SLEEVE := Color("728684")
-	var base := pivot("Palm",O)
-	orb(75,Vector3(-.042,-.055,-.01),Vector3(.039,.048,.025),LEATHER,26,16)
-	orb(75,Vector3(-.028,-.066,.003),Vector3(.032,.039,.023),LEATHER,24,14)
-	# Sleeve travels down and left, exiting the lower edge of the frame.
-	push(Vector3(-.047,-.074,.004),-.49,2.19)
-	form(75,[Vector4(-.03,.026,.023,0),Vector4(0,.038,.03,0),
-		Vector4(.033,.032,.032,.003),Vector4(.064,.034,.036,.004)],LEATHER,32,5,.0016)
-	for j in 4:
-		band(75,Vector3(0,.021+j*.004,.002),.034,.034,.0017,COAL)
-	band(19,Vector3(0,.039,.004),.033,.035,.0017,BRONZE)
-	form(COAT,[Vector4(.046,.039,.038,.003),Vector4(.05,.048,.045,.003),
-		Vector4(.063,.046,.041,.001),Vector4(.073,.049,.042,.003),Vector4(.09,.043,.041,.005),
-		Vector4(.116,.055,.051,.008),Vector4(.165,.058,.05,.005),
-		Vector4(.25,.071,.062,.01),Vector4(.32,.082,.071,0)],SLEEVE,42,11,.003)
-	for j in 2:
-		band(75,Vector3(0,.057+.0031*j,.003),.049,.045,.00095,THREAD,34)
-	band(75,Vector3(0,.049,.003),.045,.043,.002,COAL)
-	tube(19,Vector3(.031,.076,-.021),Vector3(.046,.076,-.028),.0074,-1.,BRONZE,16)
-	pop()
-	for j in 3:
-		var a := Vector3(-.057-.009*j,-.026-.012*j,-.018+.006*j)
-		var b := Vector3(-.032-.006*j,-.009-.014*j,-.037+.008*j)
-		var k := Vector3(-.012-.007*j,-.023-.014*j,-.034+.011*j)
-		var tip := Vector3(-.017-.006*j,-.04-.011*j,-.016+.008*j)
-		var r := .0119-.001*j
-		strand(75,[a,b,k,tip],[r*1.16,r,r*.93,r*.83],LEATHER,15)
-		orb(75,tip,Vector3.ONE*r*.86,LEATHER,14,7)
-		strand(75,[a-R*r,b-U*r,k+U*r],[.0008,.0006,.0005],THREAD,7)
-	# Stitched piping on the outside of the driving glove.
-	var before := Vector3(-.079,-.05,-.009)
-	for j in 16:
-		var u := float(j+1)/16.
-		var after := Vector3(-.042-.038*cos(u*1.36),-.05-.039*sin(u*1.36),-.009+.015*u)
-		tube(75,before,before.lerp(after,.68),.00079,-1.,THREAD,6)
-		before = after
-	pivot("Index",Vector3(-.056,-.03,-.009),base)
-	var index := [O,Vector3(.01,.029,-.011),Vector3(.033,.041,-.011),
-		Vector3(.052,.039,-.004)]
-	strand(75,index,[.015,.012,.011,.0093],LEATHER,19)
-	orb(75,index.back(),Vector3(.011,.0098,.0093),LEATHER,18,11)
-	strand(75,[Vector3(-.013,0,0),Vector3(0,.032,-.006),Vector3(.029,.051,-.009),
-		Vector3(.055,.047,-.003)],[.0012,.0011,.0009,.0008],THREAD,8)
-	pivot("Thumb",Vector3(-.032,-.061,.012),base)
-	var thumb := [O,Vector3(.022,.013,.011),Vector3(.031,.031,.006),Vector3(.029,.048,.001)]
-	strand(75,thumb,[.023,.018,.015,.0129],LEATHER,21)
-	orb(75,thumb.back(),Vector3(.0133,.0147,.012),LEATHER,21,12)
-	strand(75,[Vector3(.001,-.001,.022),Vector3(.025,.013,.028),Vector3(.042,.03,.015),
-		Vector3(.04,.05,.007)],[.0009,.00096,.0008,.00055],THREAD,8)
-	for j in 4:
-		var p := Vector3(.029,.023+j*.0024,.022-.0004*j)
-		tube(75,p+Vector3(-.009,0,.0003),p+Vector3(.008,.001,.0004),.00073,-1.,COAL,7)
+	add(preload("res://assets/models/Token.glb").instantiate(),root)
 	finish("res://scenes/TossHand.tscn")

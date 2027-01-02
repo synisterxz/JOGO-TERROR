@@ -64,7 +64,10 @@ func test(id: String,a: Area3D) -> Array:
 		for j in 24:
 			var x := spot+Vector3.BACK.rotated(Vector3.UP,j*TAU/24)*d
 			if a.get_parent().get_parent()==game.house:
-				if absf(x.x)>6.6 or x.z>-.36 or x.z< -16.719:
+				if absf(x.x)>12.49 or x.z>-.36 or x.z< -16.719:
+					continue
+			if a.get_parent().get_parent()==game.get_node("Manor"):
+				if absf(x.x)>12.433 or x.z>-.603 or x.z< -16.634:
 					continue
 			scan.from = x+Vector3.UP*.724
 			scan.to = x-Vector3.UP*2.59
@@ -76,6 +79,9 @@ func test(id: String,a: Area3D) -> Array:
 				continue
 			if a.get_parent().get_parent()==game.house and id!="upstairs" and absf(p.y-1.56)>.09:
 				continue
+			if a.get_parent().get_parent()==game.get_node("Manor"):
+				if absf(p.y-(1.56 if id in ["reserve","perch"] else 4.918))>.06:
+					continue
 			if id!="upstairs" and p.y>spot.y-.24:
 				continue
 			stand.transform = Transform3D(Basis(),p+Vector3.UP*.902)

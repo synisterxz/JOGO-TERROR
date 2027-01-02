@@ -1,5 +1,34 @@
 # Como verificar o Ato I
 
+## O Ferrolho 1.6.0
+
+Para testar a partida completa com colisão, use **ManorRun** para as peças dentro da casa e **Traversal** para a busca clássica no sítio. Os dois roteiros usam os controles de movimento do jogador e o raio de interação real. O bot já conhece os caminhos e as soluções. O tempo registrado serve para reproduzir a partida, sem estimar quanto tempo uma pessoa levaria para explorar.
+
+Em uma importação limpa da 1.6.0, os dois roteiros alcançaram os créditos a pé. A primeira entrada ocorreu aos 1min12s, após 157 m, nos dois casos.
+
+| Rota | Volta ao exterior | Segunda entrada | Créditos | Caminho | Interações |
+|---|---|---|---|---:|---:|
+| Casa e poço | 3min35s | 4min31s | 5min59s | 625 m | 43 |
+| Sítio e capela | 1min25s | 19min45s | 21min13s | 2.941 m | 61 |
+
+O projeto de teste, montado sem a pasta de importação nem configurações de usuário, passou na inicialização e nos 41 roteiros listados abaixo. Não houve regravação de arquivos versionados pelo Godot. O teste visual em Vulkan fica separado por depender de uma janela.
+
+| Teste | Cobertura |
+|---|---|
+| ManorRun | Estrada, soleira, duas escadas, os dois segredos, a perseguição, o jardim, o poço, a volta à casa, o espelho e os créditos em 43 interações |
+| HouseRoute | 13 interações a pé entre os andares, inclusive portas de retorno e grade de serviço. Compara a rota pelo hall com o atalho |
+| ManorSave | 105 verificações de passagens abertas, posição, alfinetes por andar, itens, chave da reserva e recuperação de um ponto dentro da nova estante |
+| Ferrolho | 56 verificações de ruído, luz, máscara, impactos, recuperação, combate, perseguição pelas duas escadas e abrigo |
+| ManorTour | Lanterna, estante, clarão, retorno do inimigo, pistola e saída lateral do arquivo em uma tomada |
+| EntryView | 6.465 pontos da malha caminhável com três alturas de câmera. Compara a visibilidade do exterior com raios de colisão para nove pontos da porta |
+| RenderIntegrity | 144 trechos do terreno, 51 da cerca, níveis dos cinco modelos de árvore, integridade das malhas de sombra, planos de reflexão e volumes opacos |
+| AtlasWings | Mudança automática de piso, planta antes e depois de descobrir os segredos, marcas e textos em português e inglês |
+| Panels | Botões e controles de volume, itens em páginas diferentes, clique na chave do galpão, leitura da anotação e volta aos pertences |
+| Finds | Todos os 51 itens distribuídos em cinco páginas, seleção, uso e retorno por teclado |
+| Systems | 48 verificações incluindo o temporizador do trovão, lanterna, corvos, colisões e troca de detalhe nas quatro câmeras |
+
+Consulte [renderização e comparação de imagens](RENDER.md) para repetir as medições em Vulkan. O teste `RenderCensus` requer uma janela e uma pasta de saída. O modo sem janela serve para as verificações de geometria e jogabilidade.
+
 ## Resultados de Linha Morta 1.5.0
 
 Use o **Godot 4.8 Standard**, revisão `6b1d9928d`. A chamada no hall é opcional. Há testes separados para ignorar o telefone, atender e se esconder, enfrentar a Escuta, ser derrubado e voltar pelo hall. Os testes de partida usam dados de ensaio.
@@ -69,7 +98,7 @@ Abra PowerShell na pasta do `project.godot` e informe a localização do Godot 4
 $Godot = "C:\Godot\Godot_v4.8-stable_win64_console.exe"
 & $Godot --headless --path . --import
 if ($LASTEXITCODE -ne 0) { throw "Erro de importação" }
-$Testes = "Forest","Supports","Finds","Fieldwork","Crossings","Mechanisms","Reach","Systems","SaveGame","LegacySave","ActI","Tapes","Photos","Notebook","Folio","Panels","Caderno","Printed","Night","ShadowRoute","NoisyRoute","Wake","Traversal","Walkthrough","InterfaceTour","FieldTour","NightTour","Line","LineDanger","LineSave","LineBook","LineTour","AudioLoad"
+$Testes = "Forest","Supports","Finds","Fieldwork","Crossings","Mechanisms","Reach","Systems","SaveGame","LegacySave","ActI","Tapes","Photos","Notebook","Folio","Panels","Caderno","Printed","Night","ShadowRoute","NoisyRoute","Wake","Traversal","Walkthrough","InterfaceTour","FieldTour","NightTour","Line","LineDanger","LineSave","LineBook","LineTour","AudioLoad","HouseRoute","ManorRun","ManorSave","ManorTour","Ferrolho","EntryView","RenderIntegrity","AtlasWings"
 foreach ($Teste in $Testes) {
     & $Godot --headless --path . --fixed-fps 60 --script "res://tests/$Teste.gd"
     if ($LASTEXITCODE -ne 0) { throw "Falha em $Teste" }
@@ -81,7 +110,7 @@ Para conferir os desenhos e as ações do mouse, use os testes com janela. `--au
 ```powershell
 $Fotos = Join-Path $env:TEMP "Ecos-Ato-I-capturas"
 New-Item -ItemType Directory -Path $Fotos -Force | Out-Null
-foreach ($Teste in "Menu","Finds","Fieldwork","Photos","Tapes","Notebook","Folio","Panels","Caderno","Printed","LineBook","Retorno") {
+foreach ($Teste in "Menu","Finds","Fieldwork","Photos","Tapes","Notebook","Folio","Panels","Caderno","Printed","LineBook","AtlasWings","Retorno") {
     & $Godot --path . --rendering-driver vulkan --audio-driver Dummy --disable-vsync --fixed-fps 60 --script "res://tests/$Teste.gd" -- $Fotos
     if ($LASTEXITCODE -ne 0) { throw "Falha em $Teste" }
 }
@@ -95,7 +124,7 @@ Para o caminho automático na velocidade do relógio, faça uma passagem separad
 
 ## Executável de Windows
 
-O executável de Windows 1.5.0.0 usa o perfil Release x86-64 e o pacote PCK embutido do Godot 4.8. `tools/verify_release.py` conferiu o tamanho, a posição e o conteúdo das 1.431 entradas. A revisão distribui 28 cenas, 54 scripts de jogo, 13 shaders, 222 recursos de malha e cena, cinco fontes e 96 arquivos de áudio. O ZIP do projeto também inclui os geradores, as gravações de origem e os testes.
+O executável do Windows 1.6.0.0 usa o perfil Release x86-64 e incorpora o pacote PCK do Godot 4.8. `tools/verify_release.py` inspeciona a posição e o conteúdo do pacote, as cenas compiladas, scripts, shaders, malhas, importações dos três GLBs, fontes e arquivos de áudio. O ZIP do projeto também inclui os geradores, as gravações de origem e os testes.
 
 Para repetir a conferência sem abrir o jogo, execute `python tools/verify_release.py .\build\Ecos.exe` na raiz do repositório. Use o executável extraído e a revisão correspondente do projeto. O script espera o executável original sem assinatura. Modificar o projeto e exportar novamente pode alterar os bytes gerados.
 
@@ -108,17 +137,17 @@ $Perfil = Join-Path $env:APPDATA "Godot\app_userdata\Echoes of Santa Mônica"
 Get-ChildItem -Path $Perfil -Filter "ato-i-*.png"
 ```
 
-O diagnóstico aciona o menu, o mapa, as duas faces dos documentos, a montagem do guincho, a pistola, o bilhete, a revelação de uma foto e as três criaturas. A linha `LINE` mostra a detecção do telefone, a entrega da moeda e a reação da Escuta ao primeiro impacto. A linha `NIGHT` deve indicar seis cartuchos no carregador após atingir a máscara do Vigia. O diagnóstico também confere os dois ciclos de música em jogo.
+O diagnóstico aciona o menu, o mapa, as duas faces dos documentos, a montagem do guincho, a pistola, o bilhete, a revelação de uma foto e as quatro criaturas. A linha `LINE` mostra a detecção do telefone, a entrega da moeda e a reação da Escuta ao primeiro impacto. A linha `NIGHT` deve indicar seis cartuchos no carregador após atingir a máscara do Vigia. O diagnóstico também confere os dois ciclos de música em jogo. A linha `MANOR` confirma a leitura dos três modelos de mão, o alvo do sol, a entrada das duas salas secretas e o atordoamento do Ferrolho com um tiro na máscara.
 
-O diagnóstico do executável terminou com código 0. As 22 capturas em 1920 × 1080 são distintas. A partida e as preferências do perfil de teste permaneceram idênticas. O Wine registrou limitações em `CreateDispatcherQueueController` e na leitura do nível de branco SDR. O menu e as cenas em 3D renderizaram em Forward+ com Vulkan.
+Com `--pictures`, confira as 27 capturas em 1920 × 1080. As cinco últimas mostram a galeria, o vão da estante, a câmara escura, o jardim de inverno e a perseguição. O diagnóstico usa um perfil de teste. Confira o código de saída 0 e a mensagem `ACT I PASS` antes de considerar o teste bem-sucedido.
 
 ### Atualização local e entrega
 
-O jogo, a atualização e a gravação têm [resumos SHA-256 publicados](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.5.0/SHA256.txt). Para comparar o valor de um pacote no PowerShell, use `Get-FileHash .\Ecos-Windows-x64.zip -Algorithm SHA256`.
+O jogo, a atualização e a gravação têm [resumos SHA-256 publicados](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.6.0/SHA256.txt). Para comparar o valor de um pacote no PowerShell, use `Get-FileHash .\Ecos-Windows-x64.zip -Algorithm SHA256`.
 
-O `Ecos-1.5.0\Ecos.exe` distribuído tem 262.795.368 bytes. Seu SHA-256 é `793be65a389f7279955d6977c5c9abace1cec7d9fcdd89a79e998f3fd3c400f3`. O atualizador produziu esses mesmos bytes para 11 entradas de sete versões, entre executáveis, pacotes únicos e volumes .001. Também recusou três entradas inválidas e preservou os arquivos existentes em quatro conflitos. Conferimos a seleção de `Ecos.zip.001` pela janela do atualizador e a integridade dos dois ZIPs com 7-Zip. Veja [como gerar e testar a atualização](../tools/update/README.md).
+O atualizador local reconhece oito originais por tamanho e SHA-256. A validação compara o executável reconstruído com o binário exportado para Windows em 12 entradas, incluindo o ZIP de Linha Morta, jogos extraídos e as primeiras partes .001. Também verifica três entradas inválidas e cinco conflitos com uma pasta de destino existente. Veja [como gerar e testar a atualização](../tools/update/README.md).
 
-O ambiente de teste usa Linux com Wine e renderização Vulkan por software. Os resultados não estimam o desempenho em uma placa de vídeo física. O uso de `--audio-driver Dummy` permite conferir os dados, buses, ciclos e respostas do jogo sem depender de um dispositivo de som.
+O ambiente de teste usa Linux com Wine e renderização Vulkan por software. O Wine informou que a fila de eventos do Windows e a consulta do nível de branco SDR estavam indisponíveis. O diagnóstico do jogo chegou a `ACT I PASS` com 27 capturas diferentes, código de saída zero e perfil de usuário inalterado. Os resultados não estimam o desempenho em uma placa de vídeo física. O uso de `--audio-driver Dummy` permite conferir os dados, buses, ciclos e respostas do jogo sem depender de um dispositivo de som.
 
 ## Duração e roteiro de teste humano
 
@@ -134,6 +163,17 @@ O roteiro `Traversal.gd` percorre o mapa com colisão. Ele conhece as respostas 
 Para medir uma primeira partida, entregue a uma pessoa que desconhece os enigmas apenas o jogo e o guia de controles. Peça que explore como preferir. Observe em que locais a pessoa volta por ter perdido a orientação e em quais para para ler, escutar ou pensar. Na tela final, anote o tempo de cada trecho, o total e as fitas restauradas. Registre separadamente pausas fora do jogo, número de consultas às dicas e erros de interação. Repita com jogadores diferentes antes de anunciar uma duração típica.
 
 A pausa comum congela o relógio. O caderno conta leitura e ajustes por até dois minutos sem entrada. As cenas do ato e o deslocamento no mundo contam normalmente. A exploração após o encerramento preserva os tempos finais.
+
+## Vídeo de O Ferrolho 1.6.0
+
+[Ver a fuga do arquivo em uma tomada](https://github.com/synisterxz/JOGO-TERROR/raw/refs/heads/windows-v1.6.0/Gameplay-1.6.0.mp4). O roteiro começa depois do gramofone, com a arma guardada. Um perfil de teste opera o jogo. A captura no Godot gera 443 quadros a 24 quadros por segundo e 18,46 segundos de áudio estéreo. Ela usa o relógio de gravação do motor. Não é uma medição de desempenho.
+
+Para reproduzir a captura, use uma cópia do projeto com `viewport_width=1280` e `viewport_height=720`, importe e execute em PowerShell.
+
+```powershell
+$Filme = Join-Path $env:TEMP "Ecos-Ferrolho.avi"
+& $Godot --path . --windowed --resolution 1280x720 --rendering-driver vulkan --disable-vsync --fixed-fps 24 --write-movie $Filme --script res://tests/ManorTour.gd
+```
 
 ## Vídeo de Linha Morta 1.5.0
 

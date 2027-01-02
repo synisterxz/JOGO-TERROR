@@ -16,7 +16,22 @@ A pistola fica à direita da escada, entre as velas. Se faltar munição, procur
 2. Passe à esquerda da árvore e procure o diário na guarita. A sequência de carimbos é **4, 7, 2**. Abra o cadeado do portão, receba a chave da casa e aguarde a passagem ficar livre.
 3. Siga pela alameda e suba a varanda. Abra a porta com **E**, entre e aguarde o vento fechar a porta.
 
-## O bilhete e as três peças
+## A rota de dentro da casa
+
+1. Examine os riscos de altura no batente, ajuste o relógio em **02h14**, pegue a chave e leia o bilhete do livro vermelho. Suba a escada e abra a grade do sol.
+2. Abra de cima a grade da escada de serviço na ala leste para ter uma rota de fuga. No quarto de Clara, acione os pássaros da janela. O som acorda o Ferrolho. Mire na máscara, espere uma linha de visão livre e use **V** a menos de seis metros. Desvie-se dele durante a recuperação.
+3. Vá para o oeste. Acione o gramofone ao lado do piano. Volte à galeria e aperte o sol no meio da estante, na parede norte. A passagem leva ao **arquivo**. Retire a corda vermelha na ponta oeste. Há uma saída de latão na extremidade oposta.
+4. Na ala leste, pegue a roldana da máquina de costura. Volte à sala do piano e acione os dois sóis do armário para revelar a **câmara escura**. A manivela está no ampliador, sob a luz vermelha. Procure o puxador por dentro.
+5. Desça até a oficina. Siga os canos da caldeira até o quadro verde e ligue a reserva. Se precisar recuperar o fôlego, atravesse a sala de jantar e acione o pássaro azul no jardim de inverno. O som distrai o Ferrolho.
+6. Destranque a porta da frente pelo lado de dentro. Leve as peças ao poço. Pule a coleta do sítio e siga para a montagem do guincho.
+
+| Atrás da estante | Atrás do armário |
+|---|---|
+| ![Entrada aberta e gavetas do arquivo](../.github/previa/Estante.jpg) | ![Câmara escura iluminada pela lâmpada vermelha](../.github/previa/Revelacao.jpg) |
+
+## O bilhete e as três peças do sítio
+
+Para seguir a rota clássica, deixe a grade da escada fechada durante a primeira visita.
 
 1. Examine as marcas no batente esquerdo da escada. À direita da entrada, ajuste o relógio em **02h14** e pegue a chave. Consulte o livro vermelho no estar para ler o bilhete de Helena.
 2. Use **E** na porta da frente pelo lado de dentro. Ao sair, escolha **1**, **2** ou **3** no mapa. A ordem de coleta é livre.
@@ -71,4 +86,4 @@ Abra uma ficha com Tab, escolha a gravação e pressione R. Cada fita tem seis t
 7. O quadro secundário fica na parede leste do corredor depois da escada. Use a chave que veio no balde, instale os dois fusíveis e ligue os 30 contatos em uma única linha. H duas vezes mostra o traçado. Aperte Enter quando todas as ligações estiverem fechadas.
 8. Volte ao estar. A TV já estará ligada. Sintonize em **7, 2, 6, 4**. Vá ao banheiro e fique de frente para o centro do vidro, a um ou dois passos da pia. Depois do evento, olhe para a porta e aguarde o som na escada.
 
-O ato termina ali. A tela final permite continuar examinando o térreo e o exterior ou voltar ao menu.
+O ato termina ali. A tela final permite continuar examinando os dois andares e o exterior ou voltar ao menu.

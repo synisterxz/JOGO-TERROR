@@ -25,7 +25,7 @@ func cycle(id:int) -> void:
 	root.add_child(audio)
 	audio.rng.seed = 71501+id
 	audio.bind_listener(ears)
-	check(audio.streams.size()==79 and audio.missing.is_empty(),"sound bank")
+	check(audio.streams.size()==84 and audio.missing.is_empty(),"sound bank")
 	check(audio.sends.size()==3 and audio.beds.size()==4,"beds and sends")
 	check(process_frame.is_connected(audio._apply_reverb),"one mixer connection")
 	var radio := audio.localized_loop("radio_loop",Vector3(0,1.4,0),-54.,12.)

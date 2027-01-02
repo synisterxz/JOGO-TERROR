@@ -1,27 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/act/TossHand/000_Palm.res" id="1_47pok"]
-[ext_resource type="ArrayMesh" path="res://assets/act/TossHand/001_Index.res" id="2_8vgq8"]
-[ext_resource type="ArrayMesh" path="res://assets/act/TossHand/002_Thumb.res" id="3_vs38o"]
+[ext_resource type="PackedScene" path="res://assets/models/Token.glb" id="1_ecqpb"]
 
-[node name="TossHand" type="Node3D" unique_id=80233180]
+[node name="TossHand" type="Node3D" unique_id=647273732]
 
-[node name="Palm" type="Node3D" parent="." unique_id=221343611]
-
-[node name="Mesh" type="MeshInstance3D" parent="Palm" unique_id=1960569735]
-layers = 9
-mesh = ExtResource("1_47pok")
-
-[node name="Index" type="Node3D" parent="Palm" unique_id=605180213]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.056, -0.03, -0.009)
-
-[node name="Mesh" type="MeshInstance3D" parent="Palm/Index" unique_id=1157755470]
-layers = 9
-mesh = ExtResource("2_8vgq8")
-
-[node name="Thumb" type="Node3D" parent="Palm" unique_id=1951584703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.032, -0.061, 0.012)
-
-[node name="Mesh" type="MeshInstance3D" parent="Palm/Thumb" unique_id=748859455]
-layers = 9
-mesh = ExtResource("3_vs38o")
+[node name="Token" type="Node3D" parent="." unique_id=474457683 instance=ExtResource("1_ecqpb")]

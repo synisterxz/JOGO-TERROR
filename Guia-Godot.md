@@ -1,30 +1,31 @@
 # Ecos de Santa Mônica
-## Ato I · A Volta para Casa · 1.5.0
+## Ato I · A Volta para Casa · 1.6.0
 
-Jogo de terror e investigação em primeira pessoa para Windows x86-64. Lucas Mendes, restaurador de áudio de 28 anos, retorna ao sítio vinte anos depois da noite de 14 de novembro de 2006. Uma fita de doze segundos dá início ao percurso. A primeira visita à casa revela onde procurar as peças no sítio. O ato termina no térreo. O andar superior e o porão têm estrutura física e acessos trancados.
+Jogo de terror e investigação em primeira pessoa para Windows x86-64. Lucas Mendes, restaurador de áudio de 28 anos, retorna ao sítio vinte anos depois da noite de 14 de novembro de 2006. Uma fita de doze segundos dá início ao percurso. A primeira visita à casa abre duas rotas para consertar o guincho. Lucas pode investigar o andar superior e os cômodos ocultos ou seguir as pistas no sítio. O ato termina no térreo. A porta do porão continua trancada.
 
 **Para jogar**, extraia o pacote do Windows e abra `Ecos.exe` em uma pasta nova. O menu **Opções** indica a versão instalada. Quem já tem o jogo pode usar o atualizador local. Consulte [LEIA-ME.md](LEIA-ME.md).
 
-**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.5.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.5.0.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
+**Para editar**, clone o repositório ou baixe o [projeto completo da versão 1.6.0](https://github.com/synisterxz/JOGO-TERROR/archive/refs/tags/v1.6.0.zip), com `project.godot`, `assets` e `tools/masters`. A distribuição usa o Godot 4.8 estável padrão, GDScript e Forward+ sobre Vulkan. A importação e a execução do jogo dispensam Python. O gerador de áudio é uma ferramenta opcional.
 
 ### 1 · Abrir e testar o projeto
 
-1. Extraia o diretório `JOGO-TERROR-1.5.0` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
+1. Extraia o diretório `JOGO-TERROR-1.6.0` inteiro em um caminho novo e gravável. Confira a presença de `project.godot`, `scenes/Exterior.tscn`, `scenes/HouseInterior.tscn` e `assets/act`.
 2. No Gerenciador de Projetos do Godot 4.8 Standard, escolha **Importar** e selecione `project.godot`. Espere a primeira importação de imagens, sons, fontes e scripts acabar.
 3. Pressione **F5** para abrir o menu. A arte deve mostrar a casa sob chuva. Escolha **Iniciar jogo**. Ao testar novamente, use **Continuar** para retomar ou **Novo jogo** para reiniciar.
 4. Para ir direto ao ponto inicial durante a edição, abra `scenes/Exterior.tscn` e pressione **F6**. O controlador lê as entradas e grava pontos de retomada. Os testes em `tests/` usam modo de ensaio ou um diretório de teste separado.
-5. Para inspecionar a casa, abra `scenes/HouseInterior.tscn` na vista 3D. Jogue pelo mundo integrado em `Exterior.tscn`. A casa recebe jogador, áudio, tempestade e progressão do nó pai.
+5. Para inspecionar a casa, abra `scenes/HouseInterior.tscn` para o térreo original e `scenes/Manor.tscn` para as alas e o andar superior. Jogue pelo mundo integrado em `Exterior.tscn`. A casa recebe jogador, áudio, tempestade e progressão do nó pai.
 
 #### Onde editar
 
 | Caminho relativo à raiz | Função |
 |---|---|
 | `project.godot`, `default_bus_layout.tres`, `export_presets.cfg` | Entrada, renderização, física, ações, áudio e exportação |
-| `scenes/` | 24 cenas nativas, incluindo a matriz arquitetural da v1, o mundo montado, a casa e as interfaces |
+| `scenes/` | 31 cenas nativas, incluindo a matriz arquitetural da v1, o mundo montado, a casa e as interfaces |
 | `scripts/` | Controladores de jogo, atores, inventário, diário, mecanismos, gravação local e opções |
-| `shaders/` | Céu, trilha, chuva, partículas, tecido, tela de chegada, água, vidro, negativos, luminosidade nos lampiões, marcas de ferimentos e VHS |
+| `shaders/` | Céu, trilha, chuva, partículas, tecido, tela de chegada, água, vidro, negativos, luminosidade nos lampiões, marcas de ferimentos, pele das mãos e VHS |
 | `assets/act/` | Malhas, superfícies e dados gerados por conjunto |
 | `assets/night/` | Quatro famílias de superfícies com mapas de cor, ORM e normais a 1024 px |
+| `assets/models/` | Mão da lanterna, mão da pistola e pose de arremesso em GLB com deformações dos dedos |
 | `assets/music/` | Abertura e duas variações de Lastro em Ogg Vorbis |
 | `assets/world/` | Geometria e materiais reaproveitados da propriedade original |
 | `assets/materials/` | Albedo, normais, mapas ORM, recortes e mapas auxiliares |
@@ -40,8 +41,8 @@ Jogo de terror e investigação em primeira pessoa para Windows x86-64. Lucas Me
 #### O que mudou no caderno de Lucas
 
 - **Chegada e pausa.** O medalhão da chave, as gravuras, o acabamento dourado e as molduras se repetem no título, nas opções e na ficha de progresso. Nos controles de brilho, volume e sensibilidade, arraste o indicador ou use as setas. O fundo escolhe entre as artes horizontal e vertical da v1.
-- **Mapa.** `scripts/Survey.gd` lê as alturas reais e traça as curvas de nível. A busca A* segue as trilhas de `SitePlan`, contorna o tronco na estrada pelo lado esquerdo e cruza o portão aberto. `PocketAtlas.gd` desenha as trilhas, os marcos da propriedade, as três peças do guincho e 14 pontos numerados. O painel distingue a distância em linha reta do comprimento da trilha. `GroundPlan.gd` mostra o térreo, o cômodo atual, o mobiliário e os acessos bloqueados. Use **M**, a roda do mouse ou **+** e **−**, arraste ou use as setas. **0** ajusta a folha, **C** localiza Lucas e **T** alterna a trilha exterior. **A** e **D** percorrem achados acessíveis. Após pegar a chave do relógio e ler o bilhete, **1**, **2** e **3** escolhem capela, lavanderia e ponto de ônibus no mapa exterior. **X** retoma o objetivo.
-- **Alfinetes.** No mapa ou na planta, use o botão direito para marcar, mover ou retirar um ponto da folha. **G** centraliza a marca ou fixa a primeira na posição de Lucas. **Shift + G** renova a marca em Lucas. **Delete** remove a marca. As duas vistas são independentes.
+- **Mapa.** `scripts/Survey.gd` lê as alturas reais e traça as curvas de nível. A busca A* segue as trilhas de `SitePlan`, contorna o tronco na estrada pelo lado esquerdo e cruza o portão aberto. `PocketAtlas.gd` desenha as trilhas, os marcos da propriedade, as três peças do guincho e 14 pontos numerados. O painel distingue a distância em linha reta do comprimento da trilha. `GroundPlan.gd` mostra o andar atual, o cômodo de Lucas, o mobiliário e os acessos bloqueados. Use **M**, a roda do mouse ou **+** e **−**, arraste ou use as setas. **0** ajusta a folha, **C** localiza Lucas e **T** alterna a trilha exterior. **A** e **D** percorrem achados acessíveis. Após pegar a chave do relógio e ler o bilhete, **1**, **2** e **3** escolhem capela, lavanderia e ponto de ônibus no mapa exterior. **X** retoma o objetivo.
+- **Alfinetes.** No mapa ou na planta, use o botão direito para marcar, mover ou retirar um ponto da folha. **G** centraliza a marca ou fixa a primeira na posição de Lucas. **Shift + G** renova a marca em Lucas. **Delete** remove a marca. Cada uma das três folhas tem marca própria.
 - **Correspondência.** Oito documentos ganharam versos em português e inglês. `CaseFile.gd` conserva os registros principais. `Correspondence.gd` organiza títulos, categorias e versos. `EvidencePage.gd` separa letra cursiva, anotações e datilografia. Use **Tab** e **1** a **4** para ver tudo, cartas, achados ou fotos. **F** vira o papel, **V** abre o leitor ou amplia a foto. **Esc** fecha primeiro a ampliação. Na aba **Cartas**, a fita vermelha indica versos por ler. **N** ou o contador abre o próximo deles. Na bancada de fita, **F** continua invertendo o trecho.
 - **Inventário.** **I** abre os pertences. `CaseFile.ITEMS` contém os 45 nomes. `FieldKit.gd` desenha os ícones e informa o uso ou a lembrança de cada objeto. `ActState.INSTALLED_AT` relaciona as peças aos mecanismos. O sinal `item_found` dispara uma vez na coleta. **Q** relembra o destino.
 - **Bancada.** `WorkHands.gd` interpreta os gestos e `WorkArt.gd` desenha o ábaco, o pluviômetro, a bomba e o guincho. A lógica de `BenchPuzzle.gd` é a mesma no teclado e no mouse. O progresso dos mecanismos de campo e dos rolos opcionais usa chaves distintas.
@@ -52,15 +53,15 @@ Jogo de terror e investigação em primeira pessoa para Windows x86-64. Lucas Me
 
 A câmera, a colisão e os objetos do mapa funcionam no mesmo mundo. O gerenciador cria os serviços de jogo durante `_ready()`. Para preservar a ordem de inicialização, mantenha a cena montada como no próximo quadro.
 
-1. `NightLights.gd` posiciona `Holster.tscn` na casa e 30 instâncias de `Sanctuary.tscn` sobre os triângulos do terreno antes de coletar as áreas de interação. As 13 luminárias que já existiam completam a rede. As áreas da pistola e de seis reservas elevam o total para 71. `PocketAtlas.gd` consulta as mesmas posições para desenhar os símbolos e raios de luz.
+1. `NightLights.gd` posiciona `Holster.tscn` na casa e 30 instâncias de `Sanctuary.tscn` sobre os triângulos do terreno antes de coletar as áreas de interação. As 13 luminárias que já existiam completam a rede. As áreas da pistola e das seis reservas fazem parte dos 83 alvos registrados no mapa atual. `PocketAtlas.gd` consulta as mesmas posições para desenhar os símbolos e raios de luz.
 2. `NightHunt.gd` dirige os encontros e acompanha abrigo, ruído, ferimentos e recuperação. `EchoHunter.gd` move cada corpo com colisão e verifica a visibilidade, inclusive nas investidas. `HunterPose.gd` articula os membros e busca o piso com raios. `NightFX.gd` e os shaders de partículas cuidam dos insetos, da poeira e dos fragmentos de porcelana.
-3. `Sidearm.gd` equipa o modelo na câmera. O disparo usa máscara 9 e separa a cabeça do corpo. A lanterna exclui a camada visual da arma para evitar o brilho excessivo da mira. `SurvivalInk.gd` desenha a munição e os avisos contextuais. O campo opcional `sidearm` da revisão 3 aceita um save anterior sem pistola e mantém o inventário e os dois mapas.
+3. `Sidearm.gd` equipa o modelo na câmera. O disparo usa máscara 9 e separa a cabeça do corpo. A lanterna exclui a camada visual da arma para evitar o brilho excessivo da mira. `SurvivalInk.gd` desenha a munição e os avisos contextuais. O campo opcional `sidearm` da revisão 3 aceita um save anterior sem pistola e mantém o inventário e as marcações existentes.
 4. `NightHunt.FORCE` aponta para as 15 bancadas com alternativa barulhenta. `SilverPrint.FRAMES` contém os quatro planos das fotografias. O teste de foco lê o ponto real do raio, a direção da lanterna e a carga. Ao completar a ação, `Act1Manager._solve` preserva a progressão normal e consome a montagem pendente.
 5. `Nocturne.gd` mantém as duas gravações de exploração e perseguição sincronizadas no canal `Music`. A tensão informada pelo jogo regula o volume relativo das camadas. Consulte [o guia de som](docs/AUDIO.md).
 
 #### Telefone, moeda e audição na edição 1.5.0
 
-Na chamada `NightHunt.bind`, `HouseLine.gd` instancia `Callbox.tscn` como filho de `HouseInterior`. A placa se apoia na parede esquerda do hall. O gancho, o fone, o disco, a lâmpada e o troco têm movimentos separados. Uma área de interação da camada 4, além dos 71 alvos coletados na inicialização, funciona só com o jogador no interior.
+Na chamada `NightHunt.bind`, `HouseLine.gd` instancia `Callbox.tscn` como filho de `HouseInterior`. A placa se apoia na parede esquerda do hall. O gancho, o fone, o disco, a lâmpada e o troco têm movimentos separados. Uma área de interação da camada 4, além dos 83 alvos coletados na inicialização, funciona só com o jogador no interior.
 
 `TokenFlight.gd` prende `TossHand.tscn` e uma cópia de `Token.tscn` à câmera, na camada 64 da arma. Outra cópia percorre a cena física. A ação `toss`, em **G**, calcula a trajetória e o primeiro contato em passos de 1/60 s. `SurvivalInk.gd` projeta a curva, o impacto, o retorno e o aviso de ruído. A tecla do alfinete continua disponível na planta.
 
@@ -79,6 +80,7 @@ A cena já vem montada e pode ser editada diretamente. Para reconstruí-la em ou
 | `Landscape` | `scenes/Landscape.tscn` | (0, 0, 0) |
 | `Roadside` | `scenes/Roadside.tscn` | (0, 0, 0) |
 | `HouseInterior` | `scenes/HouseInterior.tscn` | (0, 1.56, 0) |
+| `Manor` | `scenes/Manor.tscn` | (0, 1.56, 0) |
 | `AudioManager` | Node3D com `scripts/AudioManager.gd` | (0, 0, 0) |
 | `Player` | `scenes/Player.tscn` | (3.21, 0.021, 139.56) |
 | `Storm` | `scenes/Storm.tscn` | (0, 0, 0) |
@@ -97,12 +99,12 @@ A cena já vem montada e pode ser editada diretamente. Para reconstruí-la em ou
 6. **Interface.** `MainMenu.tscn` e `HUD.tscn` instanciam `Arrival.tscn` com as artes da v1. `Backdrop.gd` reaplica as âncoras de tela inteira ao iniciar e escolhe a imagem pela proporção da janela. `Letterpress.gd` carrega as três fontes locais. O jogo inicia em português em um perfil limpo.
 7. **Teste.** Com F6, mire no envelope do porta-malas. Depois de ler com E, abra o mapa com M. Feche com Esc. A trilha sonora ambiente deve voltar e o controle da câmera deve ser recuperado.
 
-### 3 · Montar o térreo e conferir as ligações
+### 3 · Montar a casa e conferir as ligações
 
 O gerador `tools/HouseInterior.gd` chama, em ordem, `props()`, `build_shell()`, `hall()`, `living()`, `dining()`, `kitchen()`, `bathroom()`, `study()`, `service()` e `reflections()`. Cada chamada cria as malhas e os volumes correspondentes. A raiz usa `scripts/GroundFloor.gd`. O piso interno local é Y = 0. Some 1,56 m somente na instância em `Exterior`.
 
-1. **Casca e circulação.** A casa mede aproximadamente 13,6 × 17 m por dentro. As paredes longitudinais ficam em X = ±2,2 m e as externas perto de ±6,8 m. O pé-direito é de 3,17 m. As passagens laterais ligam os três ambientes da ala oeste ao eixo central. O escritório, o banheiro e a área de serviço ficam a leste. Na frente, mantenha livre o arco de giro de `Estate/FrontDoor`.
-2. **Hall.** Inspecione a escada central, o tapete, o relógio parado às 02h14 e as alturas de Lucas e Clara no batente esquerdo. Os degraus têm uma rampa de colisão contínua. No alto, o patamar termina em uma porta barrada a 3,36 m acima do piso local. O fundo da ala de serviço tem a entrada do porão. A porta da cozinha, o patamar e o porão são barreiras físicas com mensagens próprias.
+1. **Casca e circulação.** A frente conserva os 13,6 m da casa de infância. As duas alas ampliam os fundos para 25,52 m. A profundidade é de 16,74 m. A planta recorta os dois cantos da frente. O pé-direito é de 3,17 m. As salas do térreo se comunicam com o jardim de inverno a oeste e a oficina a leste. Deixe livre o arco de `Estate/FrontDoor`.
+2. **Hall e escadas.** Inspecione o tapete, o relógio parado às 02h14 e as alturas de Lucas e Clara no batente esquerdo. A escada central chega a uma grade com o símbolo do sol. As marcas, a chave e o bilhete liberam a interação. A segunda escada liga a costura à ala de serviço. Ambas têm rampas físicas contínuas e vãos no piso superior. As saídas dos fundos e do porão continuam barradas.
 3. **Estar.** No lado oeste, entre Z = 0 e −6,1, confira os dois retratos interativos, o livro vermelho, o sofá coberto, a lareira, a janela e o tubo da TV. O material `vhs_static.gdshader` recebe o estado elétrico. A televisão inicia sozinha quando o quadro é rearmado.
 4. **Jantar.** Entre Z = −6,1 e −11, mantenha a passagem entre a mesa, o aparador e as portas. Quatro pratos e cartões definem os lugares. A cadeira desliza quando Lucas dá as costas. A chave da gaveta aparece depois de organizar os lugares.
 5. **Cozinha.** Entre Z = −11 e −17, a torneira tem goteira espacial. Procure a foto perto da geladeira, a lista na despensa e a lata no fundo. O primeiro fusível interno fica nessa lata.
@@ -112,11 +114,18 @@ O gerador `tools/HouseInterior.gd` chama, em ordem, `props()`, `build_shell()`, 
 
 A ida à casa exige o diário da guarita e o cadeado do portão. O rádio do carro é opcional. Na primeira entrada, a porta bate uma vez e a chuva fica abafada. Examine o batente, o relógio e o livro vermelho. Use **E** na porta para correr o ferrolho e poder voltar ao sítio. `ActState.indoors()` informa o lado atual da porta. A marca `inside` registra a primeira entrada. `tests/Crossings.gd` verifica a ida e a volta com gravações nos dois lados.
 
-O bilhete leva à corda, à roldana e à manivela. Depois da caixa de correio, procure o galpão, os componentes dos relés e o gerador. No poço, monte o guincho e recupere a chave. De volta à casa, o quadro exige essa chave e dois fusíveis. Ele alimenta a escada e a TV. A investigação da TV prepara o banheiro. Ao encarar o espelho ocorre a aparição de 30 passos físicos. Virar o corpo aciona os passos na escada e encerra o ato.
+O bilhete indica duas rotas. Suba, examine o móbile de Clara, siga a trilha das três peças no andar superior e ligue a reserva na oficina. Para seguir a busca antiga, saia da casa antes de abrir a grade. Explore a capela, a lavanderia e o ponto de ônibus, depois a caixa de correio, o galpão, os relés e o gerador. Em ambos os casos, monte o guincho no poço e recupere a chave. De volta à casa, o quadro exige essa chave e dois fusíveis. Ele alimenta a escada e a TV. A investigação da TV prepara a aparição no banheiro. Ao virar o corpo diante do espelho, Lucas ouve passos na escada e o ato termina.
 
 | Peças na bancada | Poço depois da montagem |
 |---|---|
 | ![Montagem da roldana, da corda e da manivela](.github/previa/Guincho.png) | ![Guincho e balde na cena exterior](.github/previa/Poco.jpg) |
+
+#### Alas, andar superior e perseguição
+
+1. Confira o alinhamento de `HouseInterior` com `Manor`. As duas raízes compartilham o deslocamento de 1,56 m. A galeria fica a Y = 4,918 m no mundo. O segundo piso começa 3,358 m acima da origem local. Use as cotas de `ManorPath.gd` ao editar as rampas.
+2. Em `ManorForge.gd`, mantenha os seis painéis em grupos separados com o filho `Solids`. O desenho da folha desliza e a colisão de acesso só é desativada no fim do curso. Cada abertura avisa a malha de navegação. Ajuste `BANDS` e os pontos dos lances de escada se deslocar paredes ou passagens. A amostragem usa a colisão Jolt em passos de 25 cm.
+3. Deixe o controlador de perseguição criar o Ferrolho. Ao mexer no móbile, ele procura Lucas. O objeto permanece entre as idas ao jardim e as passagens de andar. O perseguidor pode ser atraído pelo impacto da moeda. O evento do telefone tem prioridade. O retorno ao exterior suspende a perseguição interna.
+4. As duas salas secretas têm acessos e saídas independentes. Atualize as marcações em `ActState.gd` e as plantas em `GroundPlan.gd` junto com a geometria. Teste o ajuste com `HouseRoute`, `Ferrolho`, `ManorSave`, `AtlasWings` e `ManorRun`.
 
 ### 4 · Regenerar cenas com os scripts de construção
 
@@ -128,13 +137,13 @@ Nos exemplos de PowerShell, defina a variável com o endereço do seu executáve
 $Godot = "C:\Godot\Godot_v4.8-stable_win64_console.exe"
 & $Godot --version
 & $Godot --headless --path . --import
-& $Godot --headless --path . --script res://tools/BakeAct.gd -- Landscape Homestead Roadside HouseInterior
+& $Godot --headless --path . --script res://tools/BakeAct.gd -- Landscape Homestead Roadside HouseInterior ManorForge
 & $Godot --headless --path . --import
 & $Godot --headless --path . --fixed-fps 60 --script res://tests/Reach.gd
 & $Godot --path .
 ```
 
-Para gerar apenas a casa, mantenha somente `HouseInterior` depois de `--`. Sem argumentos, o gerador produz os quatro conjuntos. `tools/SetBuilder.gd` cria malhas, materiais, colisões, luzes e pontos de ação. `tools/Props.gd` acrescenta os materiais e objetos de cena. Os binários `.res` ficam sob `assets/act/`. O terreno fornece 2.362 árvores e 26.644 instâncias de vegetação rasteira na configuração entregue.
+Para gerar apenas a casa, mantenha `HouseInterior ManorForge` depois de `--`. Sem argumentos, o gerador produz os cinco conjuntos. `tools/SetBuilder.gd` cria malhas, materiais, colisões, luzes e pontos de ação. `tools/Props.gd` acrescenta os materiais e objetos de cena. Os binários `.res` ficam sob `assets/act/`. O terreno fornece 2.362 árvores e 26.644 instâncias de vegetação rasteira na configuração entregue.
 
 A geração das texturas é separada. Após editar os originais de `tools/masters/`, execute `& $Godot --headless --path . --script res://tools/DetailBake.gd` e importe novamente. Madeira, tábuas e metal usam mapas de 2048 px. As demais famílias geradas por essa ferramenta usam 1024 px. Os recortes, inscrições e o atlas de fotos têm formatos próprios.
 
@@ -145,7 +154,7 @@ Os recursos já vêm prontos. Para alterar as texturas, edite `tools/NightSkins.
 ```powershell
 & $Godot --headless --path . --script res://tools/NightSkins.gd
 & $Godot --headless --path . --import
-& $Godot --headless --path . --script res://tools/BakeNight.gd -- Watchman Hound Sidearm Holster Sanctuary Callbox Token TossHand Listener
+& $Godot --headless --path . --script res://tools/BakeNight.gd -- Watchman Hound Sidearm Holster Sanctuary Callbox Token TossHand Listener Lock Torch
 & $Godot --headless --path . --import
 & $Godot --headless --path . --fixed-fps 60 --script res://tests/Night.gd
 & $Godot --headless --path . --fixed-fps 60 --script res://tests/ShadowRoute.gd
@@ -159,6 +168,19 @@ Os recursos já vêm prontos. Para alterar as texturas, edite `tools/NightSkins.
 ```
 
 O ensaio de sobrevivência mede o desvio entre a base de cada poste novo e a colisão do chão. A segunda verificação simula uma partida 1.3.0, a coleta da arma e o retorno ao quintal. `NoisyRoute` verifica as alternativas sem abrir as 19 bancadas. `Line` acompanha as duas chamadas e os impactos. `LineSave` usa um perfil 1.4.0. `LineDanger` provoca três golpes, testa a recuperação no hall e cruza a porta durante a segunda tentativa. `LineBook` testa o acesso às gravações no caderno nos dois idiomas. `LineTour` encena a fuga sem arma. `AudioLoad` exercita as 32 fontes de áudio em mudanças de ambiente, pausas e retomadas.
+
+#### Mãos em primeira pessoa
+
+Os três arquivos `assets/models/*.glb` estão prontos para importar. Para alterar as esculturas ou as poses, use o Blender 4.3.2 a partir da raiz do projeto. O script constrói a geometria, une os volumes, pinta a pele por vértice e exporta as deformações dos dedos. Execute em uma cópia. A geração substitui as três malhas.
+
+```powershell
+blender --background --factory-startup --threads 2 --python tools/SculptLucas.py
+& $Godot --headless --path . --import
+& $Godot --headless --path . --script res://tools/BakeNight.gd -- Sidearm Torch TossHand
+& $Godot --headless --path . --import
+```
+
+`LucasHands.gd` instala o material `Lucas.gdshader`, seleciona a camada 7 e aplica a flexão. As poses se chamam Grip, Lantern e Token. A lanterna visível se retrai ao erguer a arma. A direção do cone continua seguindo `Flashlight.gd`. As mãos não devem aparecer na passagem de sombras ou na visão refletida de Lucas.
 
 #### Regenerar a papelaria
 
@@ -191,9 +213,10 @@ As três configurações completas estão na raiz. As propriedades da atmosfera 
 
 | Local | Valores na edição entregue |
 |---|---|
-| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.5.0` |
+| `project.godot`, aplicação | `run/main_scene="res://scenes/MainMenu.tscn"`, versão `1.6.0` |
 | Tela | viewport 1920 × 1080, tela cheia `mode=3`, `canvas_items`, proporção `expand`, HiDPI e VSync |
 | Renderização | `renderer/rendering_method="forward_plus"`, `rendering_device/driver.windows="vulkan"`, escala 3D `1.0`, `msaa_3d=2` (4×), TAA desligado |
+| Visibilidade | `occlusion_culling/use_occlusion_culling=true`, recorte por câmera e malhas em setores. Limiar de detalhe de 1 px em Automático e 0 em Máximo. [Comparação de cenas](docs/RENDER.md) |
 | Luz e reflexos | sombras direcionais e atlas local de 4096 px, filtros suaves nível 3, 8 posições no atlas de reflexos, resolução 256 |
 | Atmosfera | ACES `tonemap_mode=3`, `glow_enabled=true`, limiar HDR 1,33, intensidade 0,83, SSAO e SSIL ativos, SSIL com raio 2,6 e intensidade 0,55 |
 | Neblina | `volumetric_fog_enabled=true`, densidade externa 0,018 e interna 0,003, comprimento 63 m, volume 128 × 128 × 64 |
@@ -202,6 +225,8 @@ As três configurações completas estão na raiz. As propriedades da atmosfera 
 | Buses | Master com limitador a −1 dB, Ambience e Heartbeat a −3 dB, SFX e House a −1,5 dB, Music a −3,098 dB por padrão |
 
 A música de abertura `assets/music/chave-de-casa.ogg` toca em `MainMenu/Theme` e compartilha o controle **Música** com a trilha de tensão de `Nocturne.gd`. Os originais em WAV ficam em `tools/masters`.
+
+A [nota de renderização](docs/RENDER.md) descreve as medições e as opções de detalhe. Mantenha `occlusion_culling/use_occlusion_culling=true`. Os volumes opacos são gerados por `tools/StructuralBake.gd`. O limite de erro é definido na câmera principal e nos três SubViewports. Verifique `tests/RenderIntegrity.gd` depois de reconstruir as malhas.
 
 A luz indireta usa o céu procedural, ReflectionProbes, SSAO e SSIL. SDFGI está desligado. O volume global é complementado por FogVolumes na mata, na estrada, no poço, no galpão, na alameda, na varanda e dentro da casa. Materiais ORM usam vermelho para oclusão, verde para rugosidade e azul para metalicidade. Folhas, tecido rasgado e teias usam recortes. Madeira molhada, carro, azulejos e pedras do poço recebem acabamento de verniz ou película de água.
 
@@ -227,7 +252,7 @@ $Teste.ExitCode
 
 Na raiz do projeto, `python tools/verify_release.py .\build\Ecos.exe` valida os recursos embutidos da predefinição Windows Desktop. O verificador lê o executável sem alterar dados.
 
-O diagnóstico abre o menu, testa a estrada, o caderno, o telefone, a moeda, a pistola, o negativo e as três criaturas e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As 22 capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas, próximo verso, peças no mapa, inventário, guincho, estojo, recado, negativo, Vigia, Farejador, telefone, Escuta e arremesso. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
+O diagnóstico abre o menu, testa a estrada, o caderno, o telefone, a moeda, a pistola, o negativo, os dois segredos da casa e as quatro criaturas e fecha o aplicativo sem gravar uma partida. O retorno esperado é 0. As 27 capturas `ato-i-*.png` documentam menu, estrada, mapa, alfinete, envelope, verso, térreo, carta, leitor, arquivo de cartas, próximo verso, peças no mapa, inventário, guincho, estojo, recado, negativo, Vigia, Farejador, telefone, Escuta, arremesso, galeria, estante, câmara escura, jardim de inverno e Ferrolho. Elas ficam em `%APPDATA%\Godot\app_userdata\Echoes of Santa Mônica`. Abra `Ecos.exe` sem parâmetros para jogar.
 
 ### 7 · Material de apoio
 

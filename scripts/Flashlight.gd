@@ -15,6 +15,7 @@ var _recoil := 0.0
 var _dropout := 0.0
 var _clock := 0.0
 var _brightness := 0.0
+var _pulse := 0.0
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -22,6 +23,13 @@ func _ready() -> void:
 	visible = false
 	light_energy = 0.0
 	_rng.randomize()
+
+func flash() -> void:
+	# A separate, self-charging discharge still works with a spent cell.
+	# With reduced flashes the click and the creature's response remain.
+	if not reduced_flashes:
+		_pulse = .223
+	_recoil = .874
 
 func toggle() -> void:
 	sound.emit("switch")
@@ -85,7 +93,8 @@ func follow(lens: Camera3D, rig: CameraJuice, dt: float, snap := false) -> void:
 			_dropout = _rng.randf_range(.045,.21) + .12*interference
 	var target_power := float(enabled and _dropout <= 0.0) * (0.56+.44*smoothstep(.01,.19,charge))
 	_brightness = lerpf(_brightness,target_power,1.0-exp(-43.0*dt))
-	light_energy = _brightness * power
+	_pulse = maxf(0.,_pulse-dt)
+	light_energy = _brightness * power + (0. if reduced_flashes else smoothstep(0.,.214,_pulse)*power*3.12)
 	visible = light_energy > .015
 
 func reaches(point: Vector3) -> bool:

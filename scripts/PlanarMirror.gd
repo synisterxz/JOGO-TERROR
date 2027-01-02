@@ -3,6 +3,7 @@ extends Node3D
 ## X-plane reflection. The mirror camera, proxy and presence share the level's
 ## World3D. Only layer 6 is exclusive to the reflection. The sink and the wall
 ## directly behind the camera are on layer 5 and cannot feed back into it.
+const BOUNDS := preload("res://scripts/ReflectorBounds.gd")
 const COATING = preload("res://shaders/mirror_dirty.gdshader")
 @onready var glass: MeshInstance3D = $Glass
 @onready var projection: SubViewport = $Reflection
@@ -56,7 +57,7 @@ func can_witness() -> bool:
 		return false
 	var p := source.global_position
 	var dx := global_position.x-p.x
-	return dx>.54 and dx<3.29 and absf(p.z-global_position.z)<.947 and facing()>.918 and absf(source.global_basis.z.x)>.82
+	return absf(global_position.y-p.y)<1.34 and dx>.54 and dx<3.29 and absf(p.z-global_position.z)<.947 and facing()>.918 and absf(source.global_basis.z.x)>.82
 
 func appear(show_shadow: bool) -> void:
 	apparition = show_shadow
@@ -73,7 +74,12 @@ func _process(_delta: float) -> void:
 		return
 	var eye := source.global_position
 	var proximity := global_position.distance_squared_to(eye)
-	var render := enabled and eye.x>1.54 and eye.x<global_position.x and proximity<28.0 and facing()>.02
+	var render := enabled and absf(eye.y-global_position.y)<1.54 and eye.x>1.54 and eye.x<global_position.x and proximity<28.0 and facing()>.02
+	if render:
+		var box := glass.get_aabb()
+		var tr_glass := glass.global_transform
+		render = BOUNDS.overlaps(source.get_frustum(),tr_glass*box.get_center(),
+			tr_glass.basis.x*box.size.x*.5,tr_glass.basis.y*box.size.y*.5)
 	if render!=live:
 		material.set_shader_parameter("live",render)
 		live = render

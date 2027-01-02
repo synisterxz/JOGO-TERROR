@@ -4,7 +4,7 @@ extends RefCounted
 const FILE := "user://preferences.cfg"
 const DEFAULTS := {
 	"pt": true, "volume": 85, "music": 70, "sensitivity": 100, "exposure": 100,
-	"motion": true, "flashes": true, "reflections": true, "muted": false
+	"motion": true, "flashes": true, "reflections": true, "lod": true, "muted": false
 }
 const LIMITS := {"volume": Vector2i(0,100), "music": Vector2i(0,100), "sensitivity": Vector2i(25,250), "exposure": Vector2i(65,160)}
 static var values := DEFAULTS.duplicate()

@@ -4,10 +4,14 @@ const L := preload("res://scripts/Letterpress.gd")
 const A := preload("res://scripts/RelicArt.gd")
 const PARTS := ["chapel","wash","stop"]
 const LEADS := {
+	"braid":["Coil it around the drum.","Enrole no tambor do poço."],
+	"bobbin":["Fit beside the bucket.","Monte junto ao balde."],
+	"handle":["Turn it at the well.","Gire no cavalete do poço."],
+	"reserve":["Independent well circuit.","Alimentação própria do poço."],
 	"token":["G  Toss it to draw them away","G  Jogue para distrair"],
 	"pistol":["1  Equip   •   Aim for the mask","1  Equipar   •   Mire na máscara"],
 	"book":["The postmarks open the gate.","Os carimbos abrem o portão."],
-	"helena":["Three hiding places beyond the gate.","Três esconderijos além do portão."],
+	"helena":["Spare parts upstairs.","Peças de reserva no andar de cima."],
 	"east":["First digit of the shed locker.","Primeiro dígito do armário."],
 	"north":["Middle digit of the shed locker.","Dígito do meio do armário."],
 	"west":["Last digit of the shed locker.","Último dígito do armário."],
@@ -117,14 +121,14 @@ static func icon(c:CanvasItem,id:String,p:Vector2,sz:float,ink:Color) -> void:
 			for i in 5:
 				pen.line(17+i*4,-24,14+i*4,-16,1.8)
 				pen.line(14+i*4,19-i,17+i*4,31-i,1.6)
-		"chapel","bridge","map":
+		"chapel","bridge","map","braid":
 			for j in 4:
 				pen.ring(-6.,-4.,14.+j*6.4,3.6)
 			for i in 4:
 				pen.line(-29.+i*7.,-29.-i*2.,-25.+i*7.,-17.-i*2.,2.4)
 			pen.path([27,-11,28,7,29,24,24,36,35,41,42,37],4.1)
 			pen.path([6,4,0,14,-12,15,-18,10],2.)
-		"wash":
+		"wash","bobbin":
 			pen.ring(0,0,39,4.)
 			pen.ring(0,0,31,2.6)
 			pen.ring(0,0,11,4.)
@@ -133,7 +137,7 @@ static func icon(c:CanvasItem,id:String,p:Vector2,sz:float,ink:Color) -> void:
 				var v:=Vector2.from_angle(i*PI/3.-.26)
 				pen.line(v.x*11,v.y*11,v.x*31,v.y*31,5.)
 				pen.dot(v.x*35,v.y*35,1.7)
-		"stop":
+		"stop","handle":
 			pen.ring(-27,20,12,4.)
 			pen.rect(-32,15,10,10,2.)
 			pen.path([-21,10,3,-25,18,-22],10.)
@@ -206,7 +210,7 @@ static func icon(c:CanvasItem,id:String,p:Vector2,sz:float,ink:Color) -> void:
 			pen.rect(-10,-36,35,9,3.)
 			pen.rect(-36,-24,12,10,3.)
 			pen.path([0,-9,11,7,9,16,0,21,-9,16,-11,7,0,-9],3.)
-		"generator","camp":
+		"generator","camp","reserve":
 			pen.ring(0,-9,24,3.)
 			pen.path([-18,6,-12,20,12,20,18,6],3.)
 			pen.path([-8,17,-11,-8,0,-1,11,-8,8,17],2.)

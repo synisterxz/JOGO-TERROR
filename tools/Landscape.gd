@@ -1,4 +1,5 @@
 extends "res://tools/SetBuilder.gd"
+const STRUCTURAL := preload("res://tools/StructuralBake.gd")
 const Plan = preload("res://scripts/SitePlan.gd")
 const D := 156
 const WIDE := 2*D+1
@@ -7,10 +8,13 @@ var paths := PackedFloat32Array()
 var flats := []
 var storm_noise := FastNoiseLite.new()
 var detail := FastNoiseLite.new()
+const TRUNK_SIDES := 10
 var _forest: Array[ArrayMesh] = []
 var _litter: Array[ArrayMesh] = []
 var trees := 0
 var undergrowth := 0
+var _limbs: Array[Array] = []
+var _trunk_size := 0
 
 func bake() -> void:
 	begin("Landscape")
@@ -118,12 +122,9 @@ func terrain() -> void:
 	attrs[Mesh.ARRAY_INDEX] = indices
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,attrs)
 	mesh.surface_set_material(0,mats[43])
-	save_res(mesh,"Trail")
-	var terrain_node := MeshInstance3D.new()
-	terrain_node.mesh = mesh
-	terrain_node.name = "Road"
-	terrain_node.layers = 1
-	add(terrain_node)
+	var tiles := STRUCTURAL.tiles(attrs,mats[43],WIDE)
+	save_res(tiles,"Trail")
+	add(tiles.instantiate())
 	var collision := mesh.create_trimesh_shape()
 	save_res(collision,"Contour")
 	var body := StaticBody3D.new()
@@ -172,7 +173,7 @@ func terrain_normal(p: Vector2) -> Vector3:
 # Each section shares the preceding ring, so twists in the trunk cannot split
 # open on the side facing away from the player. Only leaves use a cutout.
 func trunk(path: PackedVector3Array, radii: PackedFloat32Array, tone: Color) -> void:
-	const SIDES := 10
+	const SIDES := TRUNK_SIDES
 	var bark := _surface(11)
 	var rings: Array[PackedVector3Array] = []
 	var normals: Array[PackedVector3Array] = []
@@ -211,6 +212,7 @@ func spray(a: Vector3, end: Vector3, width: float, leaf: int, tint: Color) -> vo
 
 func tree_model(seed_id: int) -> ArrayMesh:
 	assert(batches.is_empty())
+	_limbs.clear()
 	var radius: float = RADII[seed_id]
 	var tall: float = [10.74,12.6,10.1,14.16,11.78][seed_id]
 	var drift := R.rotated(U,rand(0.,TAU))*rand(.49,1.04)
@@ -224,6 +226,7 @@ func tree_model(seed_id: int) -> ArrayMesh:
 		path.append(U*lerpf(1.8,tall,f)+drift*f+swing)
 		radii.append(radius*lerpf(.93,.066,pow(f,1.55)))
 	trunk(path,radii,colour)
+	_trunk_size = (path.size()-1)*TRUNK_SIDES*6
 	# Buttresses merge into the flared base and disappear below the soil.
 	for j in 6:
 		var v := R.rotated(U,j*TAU/6.+rand(-.14,.14))
@@ -255,7 +258,7 @@ func tree_model(seed_id: int) -> ArrayMesh:
 			tube(11,node,node+out.rotated(U,1.13)*.89+U*.47,.029,.006,colour,4,false)
 			node = fork.lerp(split,.56)
 			tube(11,node,node+out*.51+U*.55,.026,.005,colour,4,false)
-	var mesh := mesh_from_batches()
+	var mesh := graded_canopy()
 	save_res(mesh,"Canopy%02d"%seed_id)
 	return mesh
 
@@ -290,6 +293,11 @@ func instanced(mesh: ArrayMesh, transforms: Array, far: float, shade: bool) -> v
 	batch.set_script(preload("res://scripts/ForestBatch.gd"))
 	batch.set("poses",data)
 	batch.name = "Trees" if shade else "Bracken"
+	if shade:
+		# Forward+ uses the batch transform for LOD. Include the tallest
+		# member so even the largest tree retains fine branches up close.
+		for tr:Transform3D in transforms:
+			batch.lod_bias = maxf(batch.lod_bias,tr.basis.y.length())
 	batch.multimesh = bank
 	batch.visibility_range_end = far
 	batch.visibility_range_end_margin = 7.
@@ -416,14 +424,31 @@ func trees_and_fern() -> void:
 	root.set_meta("avenue",hand_placed)
 	root.set_meta("understory",undergrowth)
 
+# A single mesh around the entire estate has a 314 metre bounding box.
+# Even a small desk lamp used to draw the perimeter into its shadow map.
+# Split at existing posts only. The static bodies stay in the same group.
+func fence_span(collection:Node3D) -> void:
+	if batches.is_empty():
+		return
+	var part := MeshInstance3D.new()
+	part.name = "Rails"
+	part.mesh = mesh_from_batches()
+	part.layers = 9
+	collection.add_child(part,true)
+	part.owner = collection
+
 func fences() -> void:
 	group("IronLine")
+	var banks := Node3D.new()
+	banks.name = "Rails"
 	for s: float in [-1.,1.]:
 		var start := -2.184+2.355*s
 		var last := Vector3(start,0,63)
 		block(13,last+U*1.07,Vector3(.55,2.18,.55))
 		box(62,last+U*2.21,Vector3(.64,.16,.64))
 		for j in 60:
+			if j in [10,28,46]:
+				fence_span(banks)
 			var p := Vector3(start+(j+1)*2.58*s,0,63+rand(-.169,.169))
 			var v := Vector2(p.x,p.z)
 			p.y = surface(v)
@@ -445,9 +470,12 @@ func fences() -> void:
 					beam(17,offset,b,.012,.02)
 			last = p
 		solid(Vector3(start+s*75,1.23,63),Vector3(150,4.4,.29))
+		fence_span(banks)
 		for edge in 2:
 			var prev := O
 			for j in 101:
+				if j%17==0:
+					fence_span(banks)
 				var p := Vector3(-150.+j*3.,0.,s*150.) if edge==0 else Vector3(s*150.,0.,-150.+j*3.)
 				p.y = surface(Vector2(p.x,p.z))
 				if edge==0 or (j!=0 and j!=100):
@@ -456,8 +484,11 @@ func fences() -> void:
 					for h: float in [.52,1.5]:
 						beam(1,prev+U*h,p+U*h,.19,.125)
 				prev = p
+		# Flush the last perimeter segment before crossing to the other side.
+		fence_span(banks)
 	for side in [1.,-1.]:
 		for j in 10:
+			fence_span(banks)
 			var start := Vector3(side*(18.+j%3*20.),0.,44.-j*17.)
 			var slope := rand(-.7,.7)
 			var last := O
@@ -472,3 +503,78 @@ func fences() -> void:
 						beam(2,last+U*h,p+U*(h if rng.randf()>.22 else .07),.124,.047)
 				beam(1,p-U*.21,p+U*1.32+R*rand(-.057,.057),.14,.119)
 				last = p
+	fence_span(banks)
+	var packed := PackedScene.new()
+	var result := packed.pack(banks)
+	assert(result==OK)
+	print("Fence spans ",banks.get_child_count())
+	banks.free()
+	save_res(packed,"000_IronLine")
+	add(packed.instantiate())
+
+# Record topology while modelling. The trunk, branch endpoints, leaf cards
+# and opaque wood all remain present at every step. Each screen threshold
+# is a bound on the displacement of the discarded ring vertex, in metres.
+func tube(k:int,a:Vector3,b:Vector3,r:float,r2:=-1.0,col:=W,sides:=10,caps:=true) -> void:
+	if k==11:
+		_limbs.append([sides,caps,maxf(r,r2)])
+	super.tube(k,a,b,r,r2,col,sides,caps)
+
+func branch_indices(source:PackedInt32Array,limit:float) -> PackedInt32Array:
+	var start := _trunk_size
+	var out := source.slice(0,start)
+	for row:Array in _limbs:
+		var n:int = row[0]
+		var closed:bool = row[1]
+		var radius:float = row[2]
+		var stride := 12 if closed else 6
+		var reduce := radius*(1.-cos(TAU/n))<=limit
+		var bottom := PackedInt32Array()
+		var top := PackedInt32Array()
+		var j := 0
+		while j<n:
+			# Never skip two adjacent corners. Keep the UV seam at zero.
+			var span := 2 if reduce and j%2==0 and j<2*(n-3) else 1
+			var a := start+stride*j
+			var b := a+stride*(span-1)
+			out.append_array(PackedInt32Array([source[b],source[a+1],source[a+2],
+				source[b+3],source[b+4],source[a+5]]))
+			if closed:
+				bottom.append(source[a+8])
+				top.append(source[a+10])
+			j += span
+		# A convex end cap needs only n-2 triangles. Its outer rim,
+		# winding, normals and UVs still match the corresponding tube.
+		for i in range(1,bottom.size()-1):
+			out.append_array(PackedInt32Array([bottom[0],bottom[i+1],bottom[i],
+				top[0],top[i],top[i+1]]))
+		start += stride*n
+	assert(start==source.size(),"Unrecorded bark triangle")
+	return out
+
+func graded_canopy() -> ArrayMesh:
+	var bark:SurfaceTool = batches[11]
+	batches.erase(11)
+	bark.index()
+	bark.generate_tangents()
+	var data := bark.commit_to_arrays()
+	var whole:PackedInt32Array = data[Mesh.ARRAY_INDEX]
+	var levels := {}
+	var last := whole.size()
+	for error:float in [.016,.049,.079,.115]:
+		var reduced := branch_indices(whole,error)
+		if reduced.size()<last:
+			levels[error] = reduced
+			last = reduced.size()
+	var canopy := ArrayMesh.new()
+	canopy.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,[],levels)
+	canopy.surface_set_material(0,mats[11])
+	canopy.surface_set_name(0,"Surface_11")
+	for k in batches:
+		var leaves:SurfaceTool = batches[k]
+		leaves.index()
+		leaves.generate_tangents()
+		leaves.commit(canopy)
+		canopy.surface_set_name(canopy.get_surface_count()-1,"Surface_%02d"%k)
+	batches.clear()
+	return canopy

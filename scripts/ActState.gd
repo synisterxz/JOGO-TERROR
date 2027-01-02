@@ -8,7 +8,15 @@ const FILE := "santa-monica-act1.json"
 const BACKUP := "santa-monica-act1.previous"
 const TEMP := "santa-monica-act1.writing"
 const REVISION := 3
+# Outside jobs remain available independently. A saved attempt at a field
+# mechanism sticks to the classic leads until the landing is opened by hand.
+const HOUSE := ["upstairs","mobile","aria","archive","braid","bobbin","emulsion","handle","reserve"]
+const ATTIC := ["upstairs","mobile","aria","archive","braid","bobbin","emulsion","handle","service_gate","red_exit","cases_exit"]
 const PREREQUISITES := {
+	"upstairs":["marks","clock","helena"],"mobile":["upstairs"],"aria":["mobile"],
+	"archive":["aria"],"braid":["archive"],"bobbin":["braid"],"emulsion":["bobbin"],
+	"handle":["emulsion"],"reserve":["braid","bobbin","handle"],
+	"service_gate":["upstairs"],"cases_exit":["archive"],"red_exit":["emulsion"],
 	"gate":["book"],"front":["gate"],
 	"chapel":["helena","clock"],"stop":["helena","clock"],"wash":["helena","clock"],
 	"mail":["stop","chapel","wash"],"shed":["mail"],
@@ -29,12 +37,19 @@ const ROUTE := ["book","gate","front","inside","marks","clock","helena",
 	"breaker","tv","mirror","turned","end"]
 const FIELD_WORK := {"school":"abacus","pump":"prime","rain":"measure"}
 const INSTALLED_AT := {
+	"braid":"rig","bobbin":"rig","handle":"rig","reserve":"well",
 	"gate":"front","clock":"tin","mail":"shed","chapel":"rig","wash":"rig","stop":"rig",
 	"fuel":"generator","ceramic":"generator","east":"ceramic","west":"ceramic","north":"ceramic",
 	"office_key":"drawer","well":"breaker","tin":"breaker","drawer":"breaker","rig":"well",
 	"school":"east","pump":"west","rain":"north","survey":"generator","pantry":"tin","map":"recorder"
 }
 const ROOM_TARGETS := {
+	"stairs":Vector2(0.,-3.75),"down":Vector2(0.,-8.74),"back_stair":Vector2(11.261,-8.078),
+	"upstairs":Vector2(0.,-9.571),"mobile":Vector2(4.612,-.974),"aria":Vector2(-8.283,-7.047),
+	"archive":Vector2(0.,-13.57),"braid":Vector2(-3.804,-15.426),"cases_exit":Vector2(4.54,-15.57),
+	"bobbin":Vector2(11.246,-16.119),"emulsion":Vector2(-10.296,-12.896),
+	"handle":Vector2(-11.375,-16.061),"red_exit":Vector2(-6.81,-15.412),
+	"reserve":Vector2(8.402,-7.249),"service_gate":Vector2(9.931,-7.774),"perch":Vector2(-9.842,-7.394),
 	"exit_house":Vector2(0.,-.19),
 	"pantry":Vector2(-5.744,-16.33),
 	"album":Vector2(-6.145,-3.47),"album_wall":Vector2(-3.04,-5.89),
@@ -42,12 +57,23 @@ const ROOM_TARGETS := {
 	"map":Vector2(4.467,-6.0),
 	"marks":Vector2(-.807,-4.171), "clock":Vector2(1.68,-1.21), "recipe":Vector2(-2.73,-7.21),
 	"helena":Vector2(-2.61,-1.17),"seating":Vector2(-4.53,-8.59),"office_key":Vector2(-4.16,-7.92),
-	"tin":Vector2(-5.744,-16.382),"drawer":Vector2(5.426,-4.593),"bill":Vector2(5.21,-4.18),
-	"typewriter":Vector2(4.4,-4.11),"press":Vector2(6.55,-4.6),"recorder":Vector2(3.46,-4.057),
+	"tin":Vector2(-5.744,-16.382),"drawer":Vector2(5.426,-4.253),"bill":Vector2(5.21,-3.84),
+	"typewriter":Vector2(4.4,-3.77),"press":Vector2(6.55,-4.6),"recorder":Vector2(3.46,-3.717),
 	"breaker":Vector2(1.846,-10.117),"tv":Vector2(-5.99,-5.24),"mirror":Vector2(6.47,-8.138),
 	"turned":Vector2(2.16,-8.11),"end":Vector2(0.,-5.02)
 }
 const GUIDANCE := {
+	"upstairs":["Climb the main staircase. Use the clock key on the sun above the landing.","Suba a escada principal. Use a chave do relógio no sol da grade."],
+	"mobile":["Find Clara’s bird mobile beside her bedroom window, upstairs on the east side.","Procure o móbile de pássaros na janela do quarto de Clara, a leste no andar de cima."],
+	"aria":["Cross to the west wing upstairs. Start the gramophone beside the piano.","Atravesse o andar de cima até a ala oeste. Acione o gramofone perto do piano."],
+	"archive":["At the north end of the upper gallery, press the sun on the bookcase.","No fundo da galeria de cima, ao norte, aperte o sol na estante."],
+	"braid":["Step behind the bookcase and take the red cord at the west end of the archive.","Entre atrás da estante. Pegue a corda vermelha na ponta oeste do arquivo."],
+	"bobbin":["Take the pulley from the sewing machine at the back of the east wing upstairs.","Tire a roldana da máquina de costura no fundo da ala leste, no andar de cima."],
+	"emulsion":["Go back to the piano. Pull the two suns on the wardrobe at the back of the room.","Volte ao piano. Puxe os dois sóis no armário do fundo da sala."],
+	"handle":["Behind the wardrobe, take the crank off the enlarger under the red light.","Atrás do armário, retire a manivela do ampliador sob a luz vermelha."],
+	"reserve":["Go downstairs. Follow the pipes past the boiler to the standby switch on the green panel.","Desça. Siga os canos da oficina, passe pela caldeira e ligue a reserva no quadro verde."],
+	"service_gate":["The second flight opens from the upper gallery once the main gate is open.","Abra a grade do patamar principal para liberar a escada de serviço."],
+	"perch":["Rest by the blue bird in the winter garden.","Descanse junto ao pássaro azul do jardim de inverno."],
 	"exit_house":["Use the front door to return to the grounds.","Use a porta da frente para voltar ao quintal."],
 	"rig":["Fit the pulley, cord and crank onto the frame at the well.","Monte a roldana, a corda e a manivela no cavalete do poço."],
 	"survey":["Complete the inspection sheet on the post to the right of the outdoor generator.","Confira o teste de carga no poste à direita do gerador externo."],
@@ -99,6 +125,8 @@ const GUIDANCE := {
 }
 static var load_on_start := false
 static var practice := false
+var upper := false
+var side_stair := false
 var flags := {}
 var notes: Array = ["cassette"]
 var boards := {}
@@ -139,17 +167,23 @@ func set_indoors(active: bool) -> void:
 		flags.erase("outside_again")
 		pinned = ""
 	elif has("inside"):
+		upper = false
+		side_stair = false
 		flags.outside_again = true
 
+func update_floor(p:Vector3) -> void:
+	upper = indoors() and p.y>3.28
+	side_stair = p.x>6.82 and p.z< -6.25 and has("service_gate")
+
 func sheet_key() -> String:
-	return "floor" if indoors() else "site"
+	return ("upper" if upper else "floor") if indoors() else "site"
 
 static func point_is_valid(sheet:String,point:Vector2) -> bool:
 	if not point.is_finite():
 		return false
 	match sheet:
 		"site": return absf(point.x)<=150. and absf(point.y)<=150.
-		"floor": return absf(point.x)<=6.8 and point.y>=-17. and point.y<=0.
+		"floor","upper": return absf(point.x)<=(12.76 if point.y<= -6.3 else 6.8) and point.y>=-17. and point.y<=0.
 	return false
 
 func map_pin() -> Vector2:
@@ -194,7 +228,7 @@ func _load_paper(raw:Variant) -> void:
 		return
 	var points:Variant = raw.get("pins",{})
 	if points is Dictionary:
-		for sheet in ["site","floor"]:
+		for sheet in ["site","floor","upper"]:
 			var coords:Variant = points.get(sheet)
 			if not coords is Array or coords.size()!=2:
 				continue
@@ -227,7 +261,31 @@ func mark(id: String) -> void:
 	if new_item:
 		item_found.emit(id)
 
+func spare_winch() -> bool:
+	return has("braid") and has("bobbin") and has("handle") and has("reserve")
+
+func interior_route() -> bool:
+	if has("rig") or has("well") or has("end"):
+		return false
+	if has("upstairs"):
+		return true
+	if has("outside_again") and has("helena"):
+		return false
+	if has("generator") or has("mail") or has("schematic"):
+		return false
+	for id in ["chapel","stop","wash","rig"]:
+		if has(id) or boards.has(id):
+			return false
+	return true
+
 func missing(id: String) -> String:
+	if id=="rig":
+		if spare_winch():
+			return ""
+		if has("upstairs") and not has("generator"):
+			for step in HOUSE:
+				if not has(step):
+					return step
 	for need in PREREQUISITES.get(id,[]):
 		if not has(need):
 			return need
@@ -261,6 +319,17 @@ func goal() -> String:
 	if not pinned.is_empty() and can_pin(pinned):
 		return pinned
 	for key in ROUTE:
+		if key=="chapel":
+			if interior_route():
+				for step in HOUSE:
+					if not has(step):
+						return step
+				return "rig"
+			if has("well") or (has("rig") and has("reserve")):
+				continue
+		if key in ["wash","stop","mail","shed","schematic","fuel","school","east","rain","north","pump","west","ceramic","survey","generator"]:
+			if has("well") or (has("rig") and has("reserve")):
+				continue
 		if not has(key):
 			return key
 	return "end"
@@ -280,6 +349,12 @@ func guidance(id := "") -> String:
 		if chosen in ["chapel","wash","stop"]:
 			return GameOptions.text("Go out the front door. Recover the three winch parts beyond the gate.","Saia pela porta da frente. Busque as três peças do guincho do outro lado do portão.")
 		return CaseFile.choose(GUIDANCE.exit_house)
+	if id=="" and indoors() and chosen in ATTIC and not upper and chosen!="upstairs":
+		return GameOptions.text("Go upstairs by the main staircase.","Suba pela escada principal para retomar a busca.")
+	if id=="" and indoors() and upper and chosen not in ATTIC:
+		if chosen=="reserve":
+			return GameOptions.text("Go down the service stairs in the east wing. Look for the green panel.","Desça pela escada de serviço na ala leste. Procure o quadro verde.")
+		return GameOptions.text("Go down to the ground floor.","Desça para o térreo.")
 	if id=="" and chosen==pinned and chosen in CaseFile.ARCHIVE:
 		return CaseFile.title(chosen)
 	return CaseFile.choose(GUIDANCE[chosen]) if chosen in GUIDANCE else CaseFile.title(chosen)
@@ -288,6 +363,13 @@ func marker() -> String:
 	var id := goal()
 	if id=="end" and has("end"):
 		return ""
+	if indoors():
+		if id in ATTIC and not upper:
+			return "stairs"
+		if id not in ATTIC and upper:
+			if id=="reserve" or side_stair:
+				return "back_stair" if has("service_gate") else "service_gate"
+			return "down"
 	if crosses_threshold(id):
 		return "exit_house" if indoors() else "front"
 	if id=="rig":
@@ -393,6 +475,7 @@ func recover() -> bool:
 		flags.rig = true
 	boards = data.boards
 	past = data.past
+	update_floor(Vector3(past.p[0],past.p[1],past.p[2]))
 	notes = data.notes
 	_load_paper(data.get("paper"))
 	_read_sidearm(data.get("sidearm"))
@@ -418,6 +501,7 @@ func restore_pose(player: LucasController) -> void:
 		return
 	var xyz: Array = past.p
 	player.position = Vector3(xyz[0],xyz[1]+.027,xyz[2])
+	update_floor(player.position)
 	player.cinematic_pose(.017,float(past.yaw),float(past.pitch))
 	player.lamp.enabled = past.enabled
 	player.lamp.charge = clampf(past.charge,0.,1.)

@@ -3,9 +3,11 @@ func _init() -> void:
 	var requested := OS.get_cmdline_user_args()
 	var jobs := {
 		"Watchman":["CreatureForge","watchman"],
+		"Lock":["LockForge","bake"],
 		"Hound":["CreatureForge","hound"],
 		"Sidearm":["WeaponForge","weapon"],
 		"Holster":["WeaponForge","holster"],
+		"Torch":["WeaponForge","torch"],
 		"Sanctuary":["LampForge","sanctuary"],
 		"Callbox":["LineForge","callbox"],
 		"Token":["LineForge","token"],

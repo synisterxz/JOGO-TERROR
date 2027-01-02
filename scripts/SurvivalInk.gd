@@ -75,6 +75,8 @@ static func status(c:Control,h:NightHunt,center:Vector2,unit:float,over_battery:
 		return
 	var width := c.size.x
 	var height := c.size.y
+	if h.roaming() and (h.lock.chasing or h.recharge>.0 or h.lock.remaining>0. or h.lock.distance<7.46):
+		_discharge(c,h,unit,over_battery)
 	if h.state.has("token"):
 		_trajectory(c,h,unit)
 		_pocket(c,h,unit)
@@ -91,7 +93,7 @@ static func status(c:Control,h:NightHunt,center:Vector2,unit:float,over_battery:
 			var tint := RED if not lit else (GREEN if h.safe else L.GOLD)
 			L.diamond(c,Vector2(x,0),6.71,Color(tint,a),lit)
 		if h.warmth>.05:
-			L.line(c,Vector2(68,6),GameOptions.text("IN THE LIGHT","SOB A LUZ"),17,
+			L.line(c,Vector2(68,6),GameOptions.text("REFUGE","REFÚGIO") if h.state.indoors() else GameOptions.text("IN THE LIGHT","SOB A LUZ"),17,
 				Color(GREEN,h.warmth),L.BODY,670,2,HORIZONTAL_ALIGNMENT_LEFT)
 	if h.warn_time>0. and h.warning!="":
 		c.draw_set_transform(Vector2(center.x,height-62.*unit),0,Vector2.ONE*unit)
@@ -103,6 +105,21 @@ static func status(c:Control,h:NightHunt,center:Vector2,unit:float,over_battery:
 			w = L.face(L.BODY,560,0).get_string_size(h.warning,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+37.
 		R.ribbon(c,Rect2(-w*.5,-29,w,58),Color(SMOKE,.84*a))
 		L.line(c,Vector2(0,7),h.warning,size,Color(L.GOLD,a),L.BODY,560)
+
+static func _discharge(c:Control,h:NightHunt,unit:float,over_battery:bool) -> void:
+	var space := (58. if over_battery else 0.)+(78. if h.gun.drawn() else 0.)
+	c.draw_set_transform(Vector2(c.size.x-193.*unit,c.size.y-(66.+space)*unit),0,Vector2.ONE*unit)
+	var ready := h.recharge<=0.
+	var progress := 1.-h.recharge/NightHunt.RECHARGE
+	var ink := L.GOLD if ready else PALE
+	var label := GameOptions.text("FLASH","CLARÃO") if ready else "%d s"%ceili(h.recharge)
+	R.shade(c,Rect2(-56,-39,248,78),Color(SMOKE,.78))
+	R.keycap(c,Vector2(-18.,0.),"V",1. if ready else .53,16)
+	L.line(c,Vector2(16.,6.),label,17,ink,L.BODY,640,1,HORIZONTAL_ALIGNMENT_LEFT)
+	c.draw_arc(Vector2(126.,0),15.,0.,TAU,32,Color(ink,.19),1.4,true)
+	if progress>.001:
+		c.draw_arc(Vector2(126.,0),15.,-PI*.5,progress*TAU-PI*.5,32,ink,1.94,true)
+	L.diamond(c,Vector2(126.,0),5.4,ink,ready)
 
 static func _trajectory(c:Control,h:NightHunt,unit:float) -> void:
 	var t := h.token

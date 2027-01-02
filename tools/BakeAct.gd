@@ -3,7 +3,7 @@ extends SceneTree
 func _init() -> void:
 	var queue := OS.get_cmdline_user_args()
 	if queue.is_empty():
-		queue = PackedStringArray(["Landscape","Homestead","Roadside","HouseInterior"])
+		queue = PackedStringArray(["Landscape","Homestead","Roadside","HouseInterior","ManorForge"])
 	for part in queue:
 		var path := "res://tools/"+part+".gd"
 		var builder = load(path)

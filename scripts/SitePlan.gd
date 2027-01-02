@@ -70,7 +70,25 @@ static func curves() -> Array[PackedVector2Array]:
 static func room(p: Vector3) -> String:
 	if p.z > -.22:
 		return "porch"
-	if p.x < -2.2:
+	if p.y>3.28:
+		if p.x< -6.813:
+			return "darkroom" if p.z< -13.489 else "piano"
+		if p.x>6.813:
+			return "switch" if p.x>9.93 and p.z> -14.113 else "study_east"
+		if p.z< -14.17:
+			if absf(p.x)<4.54:
+				return "loft"
+			return "west_return" if p.x<0. else "east_return"
+		if p.z< -9.571:
+			return "gallery"
+		if absf(p.x)<2.896:
+			return "landing"
+		return "clara" if p.x>0. else "parents"
+	if p.x< -6.813:
+		return "winter" if p.z> -11. else "laundry"
+	if p.x>6.813:
+		return "switch" if p.x>9.93 and p.z> -14.113 else "boiler"
+	if p.x < (-2.598 if p.z< -3.819 and p.z> -6.1 else -2.2):
 		return "living" if p.z > -6.1 else ("dining" if p.z > -11 else "kitchen")
 	if p.x > 2.2:
 		return "office" if p.z > -6.3 else ("bath" if p.z > -10.6 else "service")

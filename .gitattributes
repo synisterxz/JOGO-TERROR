@@ -6,6 +6,7 @@
 *.godot text eol=lf
 *.uid text eol=lf
 *.res binary
+*.glb binary
 *.ogg binary
 *.wav binary
 *.png binary

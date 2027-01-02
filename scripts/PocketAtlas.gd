@@ -66,7 +66,7 @@ func factor() -> float:
 	return STEPS[step]
 
 func distance_scale() -> float:
-	return (32. if _from_map else 1.955)*factor()
+	return (PLAN.FIT if _from_map else 1.955)*factor()
 
 func center_ground() -> Vector2:
 	return Vector2(0,-8.5) if _from_map else Vector2.ZERO
@@ -162,7 +162,7 @@ func refresh(state:ActState,actor:LucasController,hover:String,buttons:Dictionar
 		_hover = hover.trim_prefix("part_")
 	_direction = GEO.ground(-actor.global_basis.z).normalized()
 	_position = GEO.ground(actor.position)
-	var key := str(_goal,_from_map,_position,state.has("gate"),state.flags.size())
+	var key := str(_goal,state.sheet_key(),_position,state.has("gate"),state.flags.size())
 	if not _from_map:
 		var locations := CaseFile.ARCHIVE.duplicate()
 		if state.has("helena") and state.has("clock"):
@@ -313,6 +313,8 @@ func _lamp_key() -> void:
 	if not is_instance_valid(_lights):
 		return
 	if _from_map:
+		if _state.upper:
+			return
 		if not _state.has("line_reply"):
 			var phone := project(Vector2(HouseLine.MOUNT.x+.23,HouseLine.MOUNT.z))
 			var signal_color := Color("8c342f") if not _state.has("line_survived") or _state.has("well") else LAKE
@@ -406,7 +408,7 @@ func _find(id:String) -> void:
 func _rose() -> void:
 	var inside := _from_map
 	if step==0:
-		compass(self,Vector2(100,101),44.)
+		compass(self,Vector2(100,520) if inside else Vector2(100,101),37. if inside else 44.)
 	var metres := (2. if step==0 else 1.) if inside else (50. if step<2 else 25.)
 	var span := metres*distance_scale()
 	var pos := Vector2(35.,AREA.size.y-38.)
@@ -448,7 +450,7 @@ func _draw() -> void:
 		return
 	_grid()
 	if _from_map:
-		_indoor.draw(self,project(Vector2.ZERO),distance_scale(),SitePlan.room(_actor.position))
+		_indoor.draw(self,project(Vector2.ZERO),distance_scale(),SitePlan.room(_actor.position),_state)
 	else:
 		_earth()
 	_rose()

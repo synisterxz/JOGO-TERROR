@@ -13,6 +13,12 @@ O projeto em `project.godot` é a versão nativa. Os nomes JavaScript abaixo ser
 | Player.js e CollisionManager.js | `scenes/Player.tscn`, `scripts/PlayerController.gd`, `CameraJuice.gd`, `Flashlight.gd` e `InteractionSystem.gd` |
 | HUD.js | `scenes/MainMenu.tscn`, `scenes/HUD.tscn`, `scenes/Arrival.tscn`, `scripts/Letterpress.gd`, `FieldBook.gd`, `Investigation.gd` e `Reticle.gd` |
 
+## O Ferrolho na edição 1.6.0
+
+`ManorForge.gd` e `HouseInterior.gd` constroem uma casa contínua nos dois pisos. O gestor `Manor.gd` controla as grades, os atalhos, os objetos e o abrigo. A planta acompanha o andar com uma marca independente por folha. A rota do sítio permanece disponível e as duas rotas convergem no poço.
+
+`HouseLock.gd` trata o perseguidor imortal, `ManorPath.gd` utiliza o mundo físico para montar a navegação e `HunterPose.gd` anima a máscara e as chaves. O carregamento da geometria e as [otimizações de renderização](RENDER.md) são independentes da percepção e do dano. Os três modelos originais de mão em GLB acompanham o código do Blender em `tools/SculptLucas.py`.
+
 ## Linha Morta na edição 1.5.0
 
 O telefone de disco integra a primeira visita ao térreo e o retorno do poço. `HouseLine` alterna o toque, a voz, o silêncio, o encontro e a chamada de volta. As legendas estão em português e inglês, com interpretação em português brasileiro. A moeda de Clara tem desenho próprio no inventário e uma lembrança no caderno. O mapa distingue o aparelho da caixa da pistola.
@@ -59,7 +65,7 @@ d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235 assets/fonts/co
 
 - `scripts/Act1Manager.gd` recebe sinais da interação, da casa, dos corvos e do HUD. As cinco sequências de câmera e de encerramento dependem dos eventos no mundo.
 - `scripts/ActState.gd` organiza os pré-requisitos e guarda uma fila de pistas. O save local registra posicionamento, direção, pilhas, itens, anotações, montagens, lado da porta, objetivo marcado no mapa, rolos restaurados e tempos por etapa.
-- `scripts/GroundFloor.gd` controla o andar acessível. A alimentação do quadro é independente da sintonia de vídeo. O estado visual de Lucas e o da presença são exclusivos da câmera refletida.
+- `scripts/GroundFloor.gd` controla o térreo. A alimentação do quadro é independente da sintonia de vídeo. O estado visual de Lucas e o da presença são exclusivos da câmera refletida.
 - `scripts/CaseFile.gd` e `assets/audio/reels/index.json` guardam anotações, dicas de contexto e lembranças em português e inglês. A voz permanece em português.
 - `scripts/BenchPuzzle.gd` modela os mecanismos. `LogSheet.gd` reserva duas colunas para a dedução e sete pontos para a linha do mapa. `PhotoLab.gd` extrai os quatro retratos da folha de contato. `ReelArchive.gd` monta os cortes dos rolos.
 - A confirmação de uma ação grava o estado lógico. Durante uma sequência indivisível, o checkpoint espera o próximo ponto seguro. Uma interrupção antes do fim dessa sequência permite repeti-la.
@@ -70,4 +76,4 @@ As imagens de chegada, Cinzel, Cormorant Garamond e Manrope vieram da v1. A edi�
 
 ## Limites
 
-A casa inclui a escada até o patamar, a porta barrada e a estrutura de acesso ao porão. Os eventos jogáveis terminam no térreo. A presença do espelho segue uma sequência própria. Os dois perseguidores atuam no cenário percorrível. Os outros pavimentos continuam fechados.
+O Ato I percorre o sítio, o térreo e o piso superior. A presença do espelho segue uma sequência própria. A narrativa termina no térreo. O porão continua trancado.

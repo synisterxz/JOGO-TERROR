@@ -15,8 +15,7 @@ var coin:Node3D
 var glint:MeshInstance3D
 var glove:Node3D
 var grip:Node3D
-var _thumb:Node3D
-var _index:Node3D
+var hand := LucasHands.new()
 var _lift := 0.
 var _snap := 0.
 var _wall := 1.
@@ -41,6 +40,7 @@ var _block := true
 var _tap := false
 var jammed := 0.
 var thrown := false
+var _indoors := false
 var _light:OmniLight3D
 var _ray := PhysicsRayQueryParameters3D.new()
 
@@ -61,8 +61,7 @@ func install(parent:Node3D,player:LucasController,audio:EstateAudio) -> void:
 	_ray.hit_from_inside = true
 	glove = HAND.instantiate()
 	actor.lens.add_child(glove)
-	_thumb = glove.get_node("Palm/Thumb")
-	_index = glove.get_node("Palm/Index")
+	hand.mount(glove.get_node("Token"))
 	grip = TOKEN.instantiate()
 	glove.add_child(grip)
 	for item:MeshInstance3D in glove.find_children("*","MeshInstance3D",true,false):
@@ -73,7 +72,7 @@ func install(parent:Node3D,player:LucasController,audio:EstateAudio) -> void:
 	fill.light_color = Color("fee2b7")
 	fill.light_cull_mask = Sidearm.MASK
 	fill.light_volumetric_fog_energy = 0.
-	fill.light_energy = .64
+	fill.light_energy = .335
 	fill.position = Vector3(.103,.123,.139)
 	fill.omni_range = .51
 	glove.add_child(fill)
@@ -247,7 +246,7 @@ func _pose(dt:float) -> void:
 	var raised := smoothstep(0.,1.,_lift)
 	var power := smoothstep(0.,.7,held)
 	var lift := maxf(raised,flick)
-	var offset := Vector3(-.115,-.063,-.302)
+	var offset := Vector3(-.112,-.054,-.313)
 	offset += Vector3(-.024,-.225,.021)*(1.-lift)
 	offset += Vector3(.038,.036,-.106)*flick
 	offset += Vector3(-.012,-.005,.019)*power*animate
@@ -265,12 +264,13 @@ func _pose(dt:float) -> void:
 	glove.position = offset*_wall
 	glove.rotation = turns
 	glove.scale = Vector3.ONE*_wall
-	_thumb.rotation = Vector3(.24,-.62,-.28)*spread
-	_index.rotation = Vector3(-.54,.37,.29)*spread
+	hand.bend(spread)
+	hand.weather(dt,_indoors)
 	grip.visible = aim
 	glove.show()
 
-func tick(dt:float,can_toss:bool,busy:bool) -> void:
+func tick(dt:float,can_toss:bool,busy:bool,indoors:=false) -> void:
+	_indoors = indoors
 	_controls(dt,can_toss,busy)
 	if not can_toss:
 		glove.hide()

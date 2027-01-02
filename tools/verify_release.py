@@ -87,6 +87,7 @@ def check_project(files):
         "scripts": ("scripts/*.gd", "c"),
         "shaders": ("shaders/*.gdshader", ""),
         "meshes and scene data": ("assets/act/**/*.res", ""),
+        "first-person models": ("assets/models/*.glb", ".import"),
         "night materials": ("assets/night/*.png", ".import"),
         "sounds": ("assets/audio/**/*.wav", ".import"),
         "ambient loops": ("assets/audio/**/*.ogg", ".import"),

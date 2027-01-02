@@ -40,6 +40,15 @@ func _start() -> void:
 	current_scene = game
 	p = game.player
 	game.storm._next = 600.
+	var before := root.scaling_3d_scale
+	var aa := root.msaa_3d
+	var quality:bool = GameOptions.values.reflections
+	for automatic:bool in [false,true]:
+		GameOptions.values.lod = automatic
+		game.hud.preferences_changed.emit()
+		for view:Viewport in [root,game.house.mirror.projection,game.water._views[0],game.water._views[1]]:
+			check(is_equal_approx(view.mesh_lod_threshold,float(automatic)),"LOD preference for "+str(view.name))
+		check(root.scaling_3d_scale==before and aa==root.msaa_3d and quality==game.water.planar,"native resolution and reflections")
 	await wait_ticks(6)
 	game.storm.thunder_arrived.connect(func(dist: float):
 		if is_equal_approx(dist,343.):
@@ -61,8 +70,13 @@ func _start() -> void:
 	await wait_ticks(33)
 	check(not bird.alerted and not p.lamp.visible,"distance")
 	event(KEY_F)
-	await wait_ticks(48)
-	check(p.lamp.visible and bird.airborne,"lamp crows")
+	# The random interference pulse can coincide with tick 48. Check
+	# that the beam came on and the bird responded within the interval.
+	var beam := false
+	for i in 48:
+		await physics_frame
+		beam = beam or p.lamp.visible
+	check(p.lamp.enabled and beam and bird.airborne,"lamp crows")
 	check(game.get_node("Perches/Post").airborne and game.get_node("Perches/Iron").airborne,"flock")
 	event(KEY_F)
 	await wait_ticks(21)
@@ -72,8 +86,11 @@ func _start() -> void:
 	await wait_ticks(36)
 	check(is_equal_approx(p.lamp.charge,.12),"dynamo")
 	event(KEY_F)
-	await wait_ticks(6)
-	check(p.lamp.visible,"recovered torch")
+	beam = false
+	for i in 18:
+		await physics_frame
+		beam = beam or p.lamp.visible
+	check(p.lamp.enabled and beam,"recovered torch")
 	event(KEY_F)
 	await wait_ticks(18)
 	await push_door("gate",Vector3(-2.184,.02,65.5),62.92,0.)

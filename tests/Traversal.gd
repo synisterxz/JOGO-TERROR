@@ -30,7 +30,12 @@ func height(q: Vector2) -> float:
 	return lerpf(h0,h1,f.y)
 
 func blocked(q: Vector2) -> bool:
-	if not game.locked:
+	if game.locked:
+		if absf(q.x)>6.8 and q.y> -6.27:
+			return true
+		if q.x>9.85 and q.y> -14.16 and q.y< -9.12:
+			return true
+	else:
 		if absf(q.x)<7.48 and q.y<.35 and q.y> -17.42:
 			return true
 		if q.distance_to(SitePlan.WELL)<1.195:
@@ -48,8 +53,9 @@ func plan(from: Vector2,to: Vector2,extra := false) -> PackedVector2Array:
 	var margin := 12. if distance>20. else 5.5
 	if extra:
 		margin *= 2.5
-	var minimum := Vector2(-7.,-17.) if game.locked else Vector2(-149.,-149.)
-	var maximum := Vector2(7.,-.39) if game.locked else Vector2(149.,149.)
+	# The west laundry and east workshop extend beyond the original hall.
+	var minimum := Vector2(-12.76,-17.) if game.locked else Vector2(-149.,-149.)
+	var maximum := Vector2(12.76,-.39) if game.locked else Vector2(149.,149.)
 	var lo := Vector2i(((from.min(to)-Vector2.ONE*margin).max(minimum)/step).floor())
 	var hi := Vector2i(((from.max(to)+Vector2.ONE*margin).min(maximum)/step).ceil())
 	shape.radius = (.258 if extra else .303) if step<.2 else (.32 if extra else .412)

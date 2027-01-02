@@ -55,7 +55,7 @@ func _start() -> void:
 	await interact("clock",true)
 	await interact("helena")
 	await reload_side(true)
-	check(game.case.marker()=="exit_house" and game.get_node("Landscape").visible,"return trip in journal")
+	check(game.case.marker()=="stairs" and game.get_node("Landscape").visible,"landing in journal")
 	await walk_back_out()
 	event(KEY_M)
 	await process_frame

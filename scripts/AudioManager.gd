@@ -16,7 +16,8 @@ const CUES := [
 	"report", "rack", "eject", "keeper_cry", "keeper_inhale",
 	"hound_cry", "hound_growl", "knock_deep", "break_mask",
 	"line_ring", "line_hook", "line_call", "line_reply",
-	"token_flick", "token_land", "token_skip", "veil_listen", "veil_cry", "veil_drag"
+	"token_flick", "token_land", "token_skip", "veil_listen", "veil_cry", "veil_drag",
+	"ward_chime", "ward_chain", "ward_breath", "ward_cry", "shutter"
 ]
 const ROOMS := [
 	# Room size, absorption, wet energy, pre-delay in milliseconds.

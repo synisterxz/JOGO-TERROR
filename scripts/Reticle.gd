@@ -198,6 +198,7 @@ func _battery(strength:float) -> void:
 	var low := strength<.18
 	var col := Color(Color("ef9a76") if low else L.GOLD,_indicator)
 	R.shade(self,Rect2(-54,-40,240,80),Color(.005,.017,.023,.9*_indicator))
+	R.ribbon(self,Rect2(-10,-17,147,34),Color(.009,.018,.021,.67*_indicator))
 	draw_rect(Rect2(0,-10,47,20),col,false,1.53,true)
 	draw_rect(Rect2(49,-4,3,8),col)
 	for i in 5:

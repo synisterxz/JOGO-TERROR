@@ -5,12 +5,13 @@ extends Node3D
 signal door_slammed
 signal act_finished
 signal objective_changed(id: String)
+const ENTRY := preload("res://scripts/EntrySight.gd")
 const DOOR := Vector3(0,2.72,.01)
 const WINDOW := Vector3(3.72,6.62,.765)
 const MOTOR := Vector3(87,.94,10.)
 const WELL := Vector3(-22,.642,43.)
 const GATE := Vector3(-2.184,1.042,63.)
-const CLOSED := {"upstairs":"locked_up","basement":"locked_down","back":"locked_back"}
+const CLOSED := {"basement":"locked_down","back":"locked_back"}
 const FILM := ["engine","bucket","window","slam","ending"]
 @onready var player: LucasController = $Player
 @onready var audio: EstateAudio = $AudioManager
@@ -20,6 +21,7 @@ const FILM := ["engine","bucket","window","slam","ending"]
 @onready var hud: GameHUD = $HUD
 @onready var estate: Node3D = $Estate
 @onready var house: GroundFloor = $HouseInterior
+@onready var manor: ManorWings = $Manor
 @onready var gate_left: AnimatableBody3D = $Estate/GateL
 @onready var gate_right: AnimatableBody3D = $Estate/GateR
 @onready var shed: AnimatableBody3D = $Estate/ShedDoor
@@ -43,6 +45,7 @@ var _clock := 0.
 var _gate := 0.
 var _shed := 0.
 var _front := 0.
+var _entry := ENTRY.new()
 var _rock_time := -1.
 var _rock_next := 0.
 var _shock := 0.
@@ -81,6 +84,7 @@ func _ready() -> void:
 	weather.storm = storm
 	water.setup(player.lens)
 	house.bind(player,audio,storm)
+	_entry.survey([house,manor])
 	printed.mount($Roadside,house)
 	house.chair_dragged.connect(_chair_moved)
 	house.tv_started.connect(_tv_woke)
@@ -101,6 +105,7 @@ func _ready() -> void:
 	gun.changed.connect(_equipment_changed)
 	add_child(hunt)
 	hunt.bind(player,case,score,gun,lights,audio,hud.overlay,house)
+	manor.bind(self)
 	hunt.checkpoint.connect(checkpoint)
 	hunt.forced.connect(_force_open)
 	hud.overlay.hunt = hunt
@@ -126,6 +131,7 @@ func _ready() -> void:
 		$Estate/Master.hide()
 		_progress = case.goal()
 	ActState.load_on_start = false
+	manor.restore()
 	_last_position = player.position
 	_light_power()
 	_refresh()
@@ -166,6 +172,12 @@ func _preferences() -> void:
 	storm.brightness(cfg.exposure*.01)
 	storm.reduced_flashes = not cfg.flashes
 	water.planar = cfg.reflections
+	# In screen pixels. A threshold of zero requests the original indices
+	# at every distance. Reflections must use the same preference.
+	var error := 1.0 if cfg.lod else 0.0
+	get_viewport().mesh_lod_threshold = error
+	house.mirror.projection.mesh_lod_threshold = error
+	water.set_detail(error)
 
 func _notice(key: String) -> void:
 	hud.say(key,2.2)
@@ -360,6 +372,8 @@ func _use(id: String) -> void:
 	if id in lights.caches:
 		gun.refill(id)
 		return
+	if manor.operate(id):
+		return
 	if id in CLOSED:
 		audio.at("rattle",targets[id].global_position,-6.,"House",8.4)
 		hud.say(CLOSED[id])
@@ -472,6 +486,8 @@ func _solve(id: String,noisy:=false) -> void:
 			hud.open("record","radio")
 			hud.desk._play("cassette")
 		"seating":
+			if not house.dragged:
+				house.shift_seat()
 			house.reveal_key(true)
 			hud.open("record",id)
 		"tin":
@@ -500,7 +516,7 @@ func _under_roof(p: Vector3) -> bool:
 
 func ground(p: Vector3) -> String:
 	if locked:
-		return "tile" if SitePlan.room(p) in ["kitchen","bath"] else "wood"
+		return "tile" if SitePlan.room(p) in ["kitchen","bath","laundry","winter"] else "wood"
 	if water.contains(p):
 		return "puddle"
 	if SitePlan.in_shed(p) or SitePlan.in_booth(p):
@@ -562,13 +578,14 @@ func _animate(dt: float) -> void:
 func _show_grounds(on: bool) -> void:
 	# Expose the yard before the door starts to move. Never show a blank
 	# backdrop through an open door, even on a reload in the entrance hall.
-	for obj:Node3D in [lights,$Estate/Facade,$Landscape,$Roadside,$Perches,$Atmosphere/PorchProbe,
+	for obj:Node3D in [lights,$Estate/Facade,$Manor/Siding,$Landscape,$Roadside,$Perches,$Atmosphere/PorchProbe,
 			$Atmosphere/YardProbe,$Puddles]:
 		obj.visible = on
 
 func _inside() -> void:
 	locked = true
 	case.set_indoors(true)
+	case.update_floor(player.position)
 	hud.locked()
 	house.enter()
 	audio.set_space(EstateAudio.Space.HOUSE)
@@ -612,6 +629,16 @@ func _outside() -> void:
 	_refresh()
 	hud.overlay.objective(7.)
 	checkpoint()
+
+# Evaluate after the body and the head have moved. Shadow casters can
+# stay relevant when the player faces away from the open doorway.
+func _process(_dt:float) -> void:
+	if not locked or not case.has("unlatched") or cut!="":
+		return
+	var lens := get_viewport().get_camera_3d()
+	var show_yard := not is_instance_valid(lens) or _entry.exposed(lens.get_camera_transform().origin)
+	if $Estate/Facade.visible!=show_yard:
+		_show_grounds(show_yard)
 
 func _watch(p: Vector3) -> void:
 	if cut!="":
@@ -791,6 +818,7 @@ func _physics_process(dt: float) -> void:
 		audio.set_space(EstateAudio.Space.CABIN if SitePlan.in_shed(p) or SitePlan.in_booth(p) else EstateAudio.Space.OUTSIDE)
 		audio.set_shelter(1. if _under_roof(p) else 0.)
 	storm.indoor = move_toward(storm.indoor,float(locked),dt*1.846)
+	manor.advance(dt)
 	_shock = maxf(0.,_shock-dt*.59)
 	hunt.tick(dt,cut!="" or house.mirror_phase in [1,2,3,4],locked)
 	player.threat = maxf(hunt.threat,maxf(_shock,maxf(storm.foreground_threat,house.tension)))
@@ -948,11 +976,73 @@ func _check_night(photos:bool) -> bool:
 	print("NIGHT | lights=",lights.pools.size()," | caches=",lights.caches.size()," | case=",held," | negative=",focus," | mask=",mask," | rounds=",case.sidearm.rounds," | hound=",animal.animal)
 	return ok
 
+func _check_manor(photos:bool) -> bool:
+	hunt.transition(true)
+	for id in ["front","marks","clock","inside","helena","stair_echo","case_seen","upstairs","mobile","aria"]:
+		case.mark(id)
+	_inside()
+	storm.indoor = 1.
+	manor.restore()
+	var hands := not gun.hand.flexors.is_empty() and not hunt.token.hand.flexors.is_empty() and not gun.torch.hand.flexors.is_empty()
+	case.sidearm.drawn = false
+	gun.lift = 0.
+	gun.torch.lift = 1.
+	await _test_pose(Vector3(0.,4.937,-12.16),targets.archive.global_position,true)
+	var shelf := player.inspect()
+	var ok := hands and shelf=="archive" and gun.torch.tool.is_visible_in_tree()
+	if photos:
+		ok = await _capture_desk("galeria") and ok
+	manor.operate("archive")
+	if get_tree().paused:
+		hud.resume()
+	manor.sliding.clear()
+	manor._set_slide("archive",1.)
+	ok = ok and case.has("archive")
+	await _test_pose(Vector3(0.,4.937,-9.16),Vector3(0.,6.46,-15.561),true)
+	if photos:
+		ok = await _capture_desk("estante") and ok
+	for id in ["braid","bobbin","emulsion"]:
+		manor.operate(id)
+		if get_tree().paused:
+			hud.resume()
+	manor.sliding.clear()
+	manor._set_slide("emulsion",1.)
+	await _test_pose(Vector3(-7.398,4.951,-15.56),Vector3(-11.19,6.2,-15.48),true)
+	if photos:
+		ok = await _capture_desk("revelacao") and ok
+	var secrets := case.has("archive") and case.has("emulsion")
+	ok = ok and secrets
+	await _test_pose(Vector3(-7.53,1.59,-10.122),Vector3(-10.7,3.,-7.841),true)
+	if photos:
+		ok = await _capture_desk("inverno") and ok
+	var start := Vector3(.021,4.937,-11.48)
+	await _test_pose(start,Vector3(0.,6.53,-7.704),true)
+	hunt.normal_spawns = true
+	hunt.grace = 6.
+	var ward := hunt._awaken(Vector3(0.,4.918,-8.726))
+	if not is_instance_valid(ward):
+		printerr("MANOR | no connected node")
+		return false
+	ward._look_towards(start-ward.position,1.)
+	ward.pose.tick(.017,0.,0.,0.,0.,0.,0.)
+	case.sidearm.drawn = true
+	gun.torch.lift = 0.
+	gun.lift = 1.
+	await _test_pose(start,ward.pose.aim_at(),true)
+	if photos:
+		ok = await _capture_desk("ferrolho") and ok
+	var before:int = case.sidearm.banished
+	var fired := gun.fire()
+	var stunned:bool = fired and not gun.lethal and ward.remaining>4.9 and ward.life==1 and before==case.sidearm.banished
+	hunt.normal_spawns = false
+	print("MANOR | hands=",hands," | shelf=",shelf," | secrets=",secrets," | stunned=",stunned," | life=",ward.life," | result=",ok and stunned)
+	return ok and stunned
+
 func _native_check() -> void:
 	hunt.normal_spawns = false
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var ok := targets.size()>=71 and audio.missing.is_empty() and audio.streams.size()>=79
+	var ok := targets.size()>=83 and audio.missing.is_empty() and audio.streams.size()>=84
 	ok = ok and is_instance_valid(house.mirror.lens) and is_instance_valid(house.tv.shader)
 	ok = ok and is_instance_valid(_lamp_material) and is_instance_valid(_headlights)
 	ok = ok and hud.plate.texture!=null and GameOptions.values.has("pt")
@@ -1015,7 +1105,7 @@ func _native_check() -> void:
 			break
 	player.position = Vector3(-4.35,1.56,-1.82)
 	_inside()
-	ok = ok and case.marker()=="exit_house" and house.active and locked
+	ok = ok and case.marker()=="stairs" and house.active and locked
 	hud.open("map")
 	ok = ok and not case.map_pin().is_finite()
 	hud.desk._mark_here(Vector2(-4.4,-8.5))
@@ -1088,7 +1178,8 @@ func _native_check() -> void:
 	ok = ok and case.indoors() and house.active and locked and cut=="" and front.rotation.y>1.53
 	print("FIELD | finds=",finds.size()," | boards=",boards," | re-entry=",case.indoors()," | winch=",$Estate/Winch.visible)
 	ok = await _check_night(photos) and ok
-	print("ACT I ", "PASS" if ok else "FAIL"," | trees=",trees," | targets=",targets.size()," | audio=",audio.streams.size()," | reels=",reel_count," | rooms=6 | plate=",hud.plate.size)
+	ok = await _check_manor(photos) and ok
+	print("ACT I ", "PASS" if ok else "FAIL"," | trees=",trees," | targets=",targets.size()," | audio=",audio.streams.size()," | reels=",reel_count," | secrets=2 | plate=",hud.plate.size)
 	await shutdown()
 	get_tree().quit(0 if ok else 1)
 

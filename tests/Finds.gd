@@ -78,7 +78,7 @@ func _test() -> void:
 		state.mark(id)
 		if id=="helena":
 			break
-	check(state.marker()=="exit_house" and state.indoors(),"door to yard")
+	check(state.marker()=="stairs" and state.indoors(),"main stair")
 	check(state.inventory()==["book","clock","helena"],"used house key")
 	check(prizes==["book","gate","clock","helena"],"one receipt per item")
 	actor.position = Vector3(-3.11,1.55,-2.2)

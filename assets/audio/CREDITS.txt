@@ -77,3 +77,6 @@ https://commons.wikimedia.org/wiki/File:Storm_thunderbolts.ogg
 
 Linha Morta • Ato I 1.5.0
 The two Brazilian Portuguese calls use the same fictional Clara voice as the earlier recordings. New performances, telephone bell, brass token and creature foley created with OpenAI Sound. Dialogue, direction, editing, handset processing, integration and mix for Ecos de Santa Mônica. Masters in tools/masters/line and processing in tools/audio/line.py.
+
+O Ferrolho • Ato I 1.6.0
+The two key jingles, helmet breath, attack bellow and shutter click use four original effects created with OpenAI Sound for the house. Edited to mono, high-pass filtered, trimmed, retimed and gain-matched. Dry masters in tools/masters/lock and edits in tools/audio/lock.py. Foot contacts, stair clunks and impacts use the existing sound bank.

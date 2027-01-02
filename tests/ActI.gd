@@ -112,7 +112,7 @@ func doorway(enter: bool) -> void:
 	check(slam_count==1,"only one slam")
 	print("THRESHOLD ",enter," at ",game.case.time_label()," after ",roundi(game.case.distance)," m, next ",game.case.marker())
 
-func _start() -> void:
+func first_visit() -> void:
 	ActState.practice = true
 	GameOptions.loaded = true
 	game = load("res://scenes/Exterior.tscn").instantiate()
@@ -155,7 +155,9 @@ func _start() -> void:
 	check(not game.case.has("radio") and not game.case.has("well"),"house before outdoor errands")
 	for id in ["welcome","marks","clock","helena"]:
 		await interact(id,id=="clock")
-	check(game.case.marker()=="exit_house" and game.case.goal()=="chapel","route to exit")
+	check(game.case.marker()=="stairs" and game.case.goal()=="upstairs","route to landing")
+
+func field_route() -> void:
 	await doorway(false)
 	check(game.get_node("Landscape").visible and game.get_node("Puddles").visible,"grounds shown")
 	check(game.case.marker()=="chapel" and game.case.reachable_reel("bridge"),"field open")
@@ -186,10 +188,12 @@ func _start() -> void:
 		if is_instance_valid(bird) and bird.flock in [3,4,7] and bird.airborne:
 			bird_count += 1
 	check(bird_count>=4,"birds")
+
+func well_and_return(spares:=false) -> void:
 	check(not game.estate.get_node("Winch").visible and not game.estate.get_node("Bucket").visible,"winch incomplete")
 	await interact("well",true,"rig")
 	check(game.estate.get_node("Winch").visible and game.estate.get_node("Bucket").visible,"assembled at well")
-	for item in ["chapel","wash","stop"]:
+	for item in (["braid","bobbin","handle"] if spares else ["chapel","wash","stop"]):
 		check(item not in game.case.inventory() and game.case.item_used(item),"mounted "+item)
 	await interact("well",true)
 	await wait_ticks(260)
@@ -226,9 +230,18 @@ func _start() -> void:
 	check(game.finished and paused and game.hud.book.page=="ending" and end_count==1,"end card")
 	check(game.hud.book.chapter_times!="" and game.case.elapsed>game.case.threshold_time and game.case.threshold_time>game.case.gate_time,"three chapter times")
 	print(game.case.chapters())
-	check(game.case.restored.size()==14,"full collection")
+	if spares:
+		check(not game.case.has("generator") and not game.case.has("chapel") and not game.case.has("stop"),"fieldwork optional")
+		check(game.case.has("end") and game.case.spare_winch() and game.case.item_used("reserve"),"spare winch ending")
+	else:
+		check(game.case.restored.size()==14,"full collection")
 	check(game.case.has("chair"),"chair drag")
 	game.hud.resume()
+
+func _start() -> void:
+	await first_visit()
+	await field_route()
+	await well_and_return()
 	print("ACT I TEST • ", roundi(game.case.distance)," m • ",game.case.time_label()," • ",steps," interactions • ",flash_frames," mirror ticks • ",bird_count," crows • ",bad," failures")
 	await game.shutdown()
 	quit(1 if bad else 0)

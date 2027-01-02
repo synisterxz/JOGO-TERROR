@@ -216,7 +216,7 @@ func prepare_line() -> void:
 	p.rig.motion_scale = 0.
 	game._intro = true
 	await wait_ticks(14)
-	check(game.audio.missing.is_empty() and game.audio.streams.size()==79,"complete sound catalogue")
+	check(game.audio.missing.is_empty() and game.audio.streams.size()==84,"complete sound catalogue")
 	check(not wire.switch.collision_layer and not wire.beacon.visible,"idle before entering")
 
 func _start() -> void:

@@ -1,6 +1,7 @@
 extends "res://tools/Props.gd"
 ## Ground floor is authored in local metres with the threshold at (0,0,0).
-## Upper and lower shells have geometry and locked landings but no act-II triggers.
+## ManorForge shares the two landings and the walkable side wings in this coordinate system.
+const STRUCTURAL := preload("res://tools/StructuralBake.gd")
 const CEIL := 3.17
 const MAHOGANY := Color("aa7554")
 const CELADON := Color("98ac9a")
@@ -24,6 +25,11 @@ func bake() -> void:
 	service()
 	reflections()
 	finish("res://scenes/HouseInterior.tscn")
+
+func block(k:int,p:Vector3,d:Vector3,col:=W,scale:=1.35) -> void:
+	super.block(k,p,d,col,scale)
+	if k in [4,5,14,15,24,41,60,67]:
+		STRUCTURAL.occluder(stage,root,frame*Transform3D(Basis.IDENTITY,p),d)
 
 func partition(a: Vector3,b: Vector3, wall := 24, col := W, both := true) -> void:
 	var d := b-a
@@ -123,60 +129,69 @@ func build_shell() -> void:
 	box(63,Vector3(0,2.867,-.253),Vector3(1.66,.652,.16))
 	for s: float in [-1.,1.]:
 		box(67,Vector3(.824*s,1.255,-.316),Vector3(.159,2.568,.266))
-	crosswall(-6.813,-.228,-11.)
-	crosswall(-6.813,-11.,-17.,41)
+	# The old facade colliders end at -8.72. All entrances into the
+	# wings sit behind them. Two separate openings keep both loops usable.
+	crosswall(-6.813,-.228,-8.878)
+	portal(Vector3(-6.813,0,-9.84),1.924,T)
+	crosswall(-6.813,-10.802,-11.485,41)
+	portal(Vector3(-6.813,0,-12.716),2.462,T)
+	crosswall(-6.813,-13.947,-17.,41)
 	crosswall(6.813,-.228,-6.3)
-	crosswall(6.813,-10.6,-17.,14)
+	crosswall(6.813,-10.6,-11.14,14)
+	portal(Vector3(6.813,0,-12.23),2.18,-T)
+	crosswall(6.813,-13.32,-14.17,14)
+	portal(Vector3(6.813,0,-15.28),2.22,-T)
+	crosswall(6.813,-16.39,-17.,14)
 	wall(-6.8,6.8,-17.,4)
-	for s: float in [-1.,1.]:
-		crosswall(2.2*s,-.257,-2.03)
-		crosswall(2.2*s,-3.718,-6.31)
-		portal(Vector3(2.2*s,0,-2.874),1.688,-s*T)
-	crosswall(-2.2,-6.31,-8.94)
-	crosswall(-2.2,-10.485,-12.186)
-	crosswall(-2.2,-13.915,-17.)
-	portal(Vector3(-2.2,0,-9.7125),1.545,T)
-	portal(Vector3(-2.2,0,-13.05),1.73,T)
-	crosswall(2.2,-6.31,-7.206)
-	crosswall(2.2,-8.944,-11.89)
-	crosswall(2.2,-13.648,-17.)
-	portal(Vector3(2.2,0,-8.075),1.738,-T)
-	portal(Vector3(2.2,0,-12.769),1.758,-T)
-	for z: float in [-6.1,-11.]:
-		wall(-6.814,-5.369,z)
-		wall(-3.36,-2.2,z)
-		portal(Vector3(-4.3645,0,z),2.009)
+	for s:float in [-1.,1.]:
+		crosswall(2.2*s,-.257,-1.945)
+	# Open out the throat by the newel posts. The study is now an open
+	# double bay with a second approach behind the desk.
+	portal(Vector3(-2.2,0,-2.882),1.874,T)
+	wall(-2.598,-2.2,-3.819)
+	crosswall(-2.598,-3.819,-6.1)
+	portal(Vector3(2.2,0,-3.885),3.88,-T)
+	crosswall(2.2,-5.825,-7.06)
+	wall(-2.598,-2.2,-6.1)
+	crosswall(-2.2,-6.1,-8.73)
+	crosswall(-2.2,-10.76,-12.076)
+	crosswall(-2.2,-13.876,-17.)
+	portal(Vector3(-2.2,0,-9.745),2.03,T)
+	portal(Vector3(-2.2,0,-12.976),1.8,T)
+	crosswall(2.2,-9.14,-11.794)
+	crosswall(2.2,-13.994,-17.)
+	portal(Vector3(2.2,0,-8.10),2.08,-T)
+	portal(Vector3(2.2,0,-12.894),2.20,-T)
+	for z:float in [-6.1,-11.]:
+		wall(-6.814,-5.52,z)
+		wall(-3.29,-2.2,z)
+		portal(Vector3(-4.405,0,z),2.23)
 	wall(2.2,6.814,-6.3)
 	wall(2.2,6.814,-10.6,41)
 	group("MirrorWall",O,0.,null,16)
 	crosswall(6.813,-6.3,-10.6,41)
 	group("RearAnnex")
-	for s: float in [-1.,1.]:
-		box(8,Vector3(s*6.943,1.441,-12.85),Vector3(.132,3.66,8.753))
-		for z: float in [-10.05,-14.32]:
-			push(Vector3(s*7.016,1.584,z),s*T)
-			box(21,O,Vector3(1.803,1.836,.09))
-			for j in 3:
-				box(4,R*(j-1)*.9+F*.061,Vector3(.072,1.956,.113))
-				box(4,U*(j-1)*.93+F*.063,Vector3(1.85,.099,.104))
-			pop()
-		push(Vector3(s*3.571,4.131,-12.851),0,0,-s*.254)
-		box(16,O,Vector3(7.552,.183,9.356))
-		pop()
-	box(8,Vector3(0,1.535,-17.15),Vector3(14.,3.621,.17))
-	for i in 14:
-		box(9,Vector3(0,3.327+i*.125,-17.146),Vector3(13.98-i*.983,.128,.17))
+	# Continuous foundation. Exterior joinery and roof belong to the new wings.
+	box(8,Vector3(0,1.535,-17.15),Vector3(13.66,3.621,.17))
+	box(15,Vector3(0,-.402,-17.109),Vector3(13.66,.875,.28))
 	group("UpperLanding")
 	block(60,Vector3(0,3.264,-9.027),Vector3(1.952,.188,1.676))
-	fixed_door(Vector3(0,3.36,-9.63),0.,1.604,"upstairs",DARK)
-	for s: float in [-1.,1.]:
-		block(24,Vector3(.941*s,4.883,-7.016),Vector3(.154,3.296,5.411),CELADON)
-	box(24,Vector3(0,4.871,-9.776),Vector3(1.86,3.111,.15))
-	box(2,Vector3(0,6.466,-7.),Vector3(2.28,.199,6.481))
-	for j in 4:
-		push(Vector3(0,4.344+j*.31,-9.322),0,0,rand(-.231,.23))
-		box(1,O,Vector3(1.694,.162,.061))
-		pop()
+	for s:float in [-1.,1.]:
+		var q := Vector3(.94*s,3.358,-6.736)
+		solid(q+U*.638,Vector3(.161,1.306,6.033))
+		box(63,q+U*.103,Vector3(.19,.204,6.032))
+		box(67,q+U*1.14,Vector3(.21,.106,6.032))
+		box(19,q+U*1.20,Vector3(.121,.016,6.053))
+		for j in 31:
+			var a := q+F*(j-15)*.196
+			tube(63,a+U*.18,a+U*1.11,.032,.041,W,8)
+			drum(19,a+U*.37,.046,.082)
+			orb(0,a+U*.732,Vector3(.054,.101,.054))
+		for t:float in [-1.,1.]:
+			box(67,q+F*t*2.926+U*.641,Vector3(.193,1.282,.193))
+			orb(19,q+F*t*2.926+U*1.342,Vector3.ONE*.092)
+	block(67,Vector3(0,3.934,-3.772),Vector3(1.866,1.153,.149))
+	box(19,Vector3(0,4.534,-3.772),Vector3(1.896,.014,.163))
 	group("BasementShell")
 	for j in 16:
 		box(14,Vector3(4.5,-.136-j*.178,-15.846+j*.267),Vector3(1.939,.246,.267))
@@ -219,10 +234,20 @@ func hall() -> void:
 			orb(63,a+U*.54,Vector3(.046,.101,.046),W,8,4)
 		beam(63,q+U*1.002,q+d+U*1.004,.107,.105)
 		beam(1,q+U*.816,q+d+U*.817,.049,.07)
-		solid(q-F*2.+U*1.656,Vector3(.158,3.312,4.054))
+		solid(q-F*2.+U*1.697,Vector3(.158,3.408,4.054))
+		# Proper skirt under the stairs, with a closed back so the tall
+		# capsule cannot slip under a shallow section and get pinned.
+		for j in 19:
+			var h := 3.358*(j+1)/19.
+			box(67,Vector3(s*.794,h*.5,-4.264-j*.212),Vector3(.112,h,.218))
+			if j in [4,8,12,16]:
+				box(63,Vector3(s*.866,h*.476,-4.264-j*.212),Vector3(.042,h*.86,.113))
 		box(1,q-F*2.99+U*.825,Vector3(.17,1.51,2.148))
 		for i in 4:
 			box(63,q+U*(.4+i*.254)-F*(.534+.343*i),Vector3(.102,.816+i*.542,.088))
+	block(67,Vector3(0,1.661,-8.194),Vector3(1.716,3.325,.122))
+	for s:float in [-1.,1.]:
+		panel(Vector3(s*.407,1.501,-8.279),.676,2.53,63)
 	var graphite := FontVariation.new()
 	graphite.base_font = SERIF
 	graphite.variation_opentype = {2003265652:700}
@@ -276,7 +301,7 @@ func hall() -> void:
 	enamel_cup(Vector3(-.318,.889,.024),MAROON)
 	papers(Vector3(.162,.887,.041),5)
 	hit("welcome",Vector3(.12,1.003,.054),Vector3(.774,.374,.63))
-	group("StairLamp",Vector3(0,4.97,-8.914))
+	group("StairLamp",Vector3(0,6.266,-8.914))
 	drum(19,O,.193,.178,W,14,.111)
 	orb(68,-U*.126,Vector3(.109,.155,.109))
 	bulb("Light",Vector3(0,-.295,.06),Color("ffc992"),3.05,6.15,true)
@@ -359,7 +384,7 @@ func bookcase(p: Vector3,yaw: float,w: float, secret: bool) -> void:
 func living() -> void:
 	group("LivingRoom")
 	window(Vector3(-4.591,1.52,-.434),PI,2.179,1.893)
-	lounge_seat(Vector3(-3.041,0,-4.81),-T,1.941,true)
+	lounge_seat(Vector3(-3.242,0,-4.888),-T,1.616,true)
 	lounge_seat(Vector3(-5.571,0,-1.793),.457,1.077,false)
 	bookcase(Vector3(-2.584,0,-1.168),-T,1.392,true)
 	book_stack(Vector3(-3.266,.002,-1.186),5,.23)
@@ -435,7 +460,7 @@ func plate(p: Vector3,yaw: float, numbered: int) -> void:
 
 func dining() -> void:
 	group("DiningRoom")
-	window(Vector3(-6.559,1.624,-8.831),T,1.814,1.763)
+	photo(Vector3(-6.674,1.724,-7.497),1.272,1.121,T,true,2)
 	var center := Vector3(-4.532,0,-8.593)
 	table(center,1.289,2.778,.827,63,W)
 	box(37,center+U*.834,Vector3(.39,.013,2.666),W)
@@ -444,7 +469,7 @@ func dining() -> void:
 		var d := -.692 if i<2 else .692
 		plate(center+Vector3(side*.395,.828,d),T*side,i)
 		if i!=3:
-			chair(center+Vector3((1.056+i*.045)*side,0.,d+.039*i),-side*T+rand(-.249,.268))
+			chair(center+Vector3((.889+i*.023)*side,0.,d+.039*i),-side*T+rand(-.249,.268))
 	for i in 3:
 		var p := center+Vector3(.038,.843,(i-1)*.323)
 		drum(19,p+U*.027,.073,.054)
@@ -469,7 +494,7 @@ func dining() -> void:
 	tube(20,R*.026,R*.154,.009)
 	box(20,R*.139+F*.014,Vector3(.028,.019,.024))
 	hit("office_key",U*.082,Vector3(.535,.281,.524))
-	group("DraggedChair",Vector3(-3.354,0,-7.926),-1.242)
+	group("DraggedChair",Vector3(-3.555,0,-7.926),-1.394)
 	chair(O,0.,63,W,false)
 	group("Chandelier",Vector3(-4.532,3.115,-8.593))
 	tube(19,O,-U*.784,.014)
@@ -496,8 +521,8 @@ func kitchen() -> void:
 	fixed_door(Vector3(-3.429,0,-16.783),0.,1.396,"back",GREEN)
 	tube(17,Vector3(-4.187,.934,-16.542),Vector3(-2.784,.934,-16.542),.036)
 	drum(19,Vector3(-3.062,.885,-16.472),.084,.152)
-	window(Vector3(-6.578,1.982,-12.671),T,1.518,1.259,false)
-	push(Vector3(-6.211,0,-12.76),T)
+	window(Vector3(-12.561,1.982,-12.671),T,1.518,1.259,false)
+	push(Vector3(-12.147,0,-12.76),T)
 	block(64,U*.421,Vector3(2.75,.836,.758))
 	for i in 4:
 		panel(Vector3((i-1.5)*.671,.432,.388),.65,.696,4)
@@ -524,7 +549,7 @@ func kitchen() -> void:
 	enamel_cup(Vector3(-.884,.919,.058),MAROON)
 	hit("sink",U*1.142,Vector3(1.121,.737,.922))
 	pop()
-	group("Drop",Vector3(-6.211,1.247,-12.76))
+	group("Drop",Vector3(-12.147,1.247,-12.76))
 	orb(74,O,Vector3(.014,.027,.014),W,7,4)
 	group("KitchenWalls")
 	push(Vector3(-3.002,0,-11.612),PI)
@@ -600,7 +625,7 @@ func burnt_sienna() -> Color:
 
 func bathroom() -> void:
 	group("Bathroom")
-	for p in [[Vector3(4.49,1.418,-6.472),PI,4.41],[Vector3(2.32,1.418,-9.744),T,1.638],[Vector3(2.335,1.418,-6.751),T,.894]]:
+	for p in [[Vector3(4.49,1.418,-6.472),PI,4.41],[Vector3(2.32,1.418,-9.874),T,1.371],[Vector3(2.335,1.418,-6.748),T,.735]]:
 		push(p[0],p[1])
 		box(41,O,Vector3(p[2],2.764,.096),W,1.63)
 		box(64,U*.565+F*.056,Vector3(p[2],.142,.026),GREEN)
@@ -688,9 +713,9 @@ func study() -> void:
 	window(Vector3(4.894,1.689,-.428),PI,1.799,1.742)
 	bookcase(Vector3(6.419,0,-2.241),-T,2.711,false)
 	bookcase(Vector3(2.623,0,-1.136),T,1.309,false)
-	table(Vector3(4.421,0,-4.116),2.769,1.042,.84,67)
-	chair(Vector3(4.488,0,-5.192),.124)
-	push(Vector3(4.421,.844,-4.116),PI)
+	table(Vector3(4.421,0,-3.776),2.769,1.042,.84,67)
+	chair(Vector3(3.014,0,-5.652),.46)
+	push(Vector3(4.421,.844,-3.776),PI)
 	box(75,Vector3(0,.009,0),Vector3(1.122,.017,.833),GREEN)
 	box(18,U*.079,Vector3(.597,.126,.441))
 	box(18,Vector3(0,.179,-.097),Vector3(.553,.173,.258))
@@ -722,17 +747,17 @@ func study() -> void:
 	orb(64,Vector3(.386,.592,-.178),Vector3(.219,.136,.129))
 	orb(42,Vector3(.385,.535,-.177),Vector3(.139,.056,.082),LINEN)
 	pop()
-	bulb("DeskLight",Vector3(4.033,1.338,-3.929),Color("ffbc77"),0.,3.06,true)
+	bulb("DeskLight",Vector3(4.033,1.338,-3.589),Color("ffbc77"),0.,3.06,true)
 	for s: float in [-1.,1.]:
-		block(67,Vector3(4.42+s*1.006,.404,-4.123),Vector3(.682,.802,.894))
+		block(67,Vector3(4.42+s*1.006,.404,-3.783),Vector3(.682,.802,.894))
 		for i in 3:
 			if s>0 and i==2:
 				continue
-			push(Vector3(4.42+s*1.006,.189+i*.224,-4.589),PI)
+			push(Vector3(4.42+s*1.006,.189+i*.224,-4.249),PI)
 			panel(O,.632,.2)
 			knob(F*.047)
 			pop()
-	group("DeskDrawer",Vector3(5.426,.64,-4.593),PI)
+	group("DeskDrawer",Vector3(5.426,.64,-4.253),PI)
 	panel(O,.638,.221)
 	knob(F*.041)
 	tube(19,Vector3(-.16,0,.034),Vector3(-.16,0,.052),.032)
@@ -742,7 +767,7 @@ func study() -> void:
 		box(0,Vector3(s*.276,-.023,-.212),Vector3(.029,.156,.426))
 	papers(Vector3(.083,-.076,-.223),3)
 	hit("drawer",Vector3(0,.037,.084),Vector3(.839,.448,.424))
-	group("FuseB",Vector3(5.426,.63,-4.361),PI)
+	group("FuseB",Vector3(5.426,.63,-4.021),PI)
 	fuse()
 	group("EstateMap",Vector3(4.467,1.857,-6.106))
 	panel(O,2.74,1.636,67)
@@ -784,9 +809,9 @@ func service() -> void:
 	for j in 3:
 		beam(1,Vector3(3.493,.447+j*.586,-16.512),Vector3(5.464,.821+j*.44,-16.519),.155,.043)
 	for j in 5:
-		crate(Vector3(6.09,0,-15.471+j*.91),rand(.661,.824),rand(-.264,.18))
+		crate(Vector3(7.44+j*.83,0,-16.428),rand(.64,.726),rand(-.101,.113))
 		if j%2==0:
-			crate(Vector3(6.147,.651,-15.479+j*.91),.632,rand(-.127,.219),false)
+			crate(Vector3(7.44+j*.83,.676,-16.432),.632,rand(-.127,.219),false)
 	for j in 4:
 		tube(28,Vector3(2.621+j*.201,2.664,-12.361),Vector3(2.621+j*.201,2.664,-16.713),.064)
 		tube(28,Vector3(2.621+j*.201,.042,-16.713),Vector3(2.621+j*.201,2.664,-16.713),.064)
@@ -798,10 +823,10 @@ func service() -> void:
 	group("Corridor")
 	window(Vector3(.276,1.677,-16.785),0.,1.731,1.856)
 	for s: float in [-1.,1.]:
-		for j in 3:
+		for j in (3 if s<0. else 0):
 			# The first photograph hangs above the exchange. Its lower frame
 			# clears both bells and the receiver even when the player answers.
-			var point := Vector3(2.106*s,1.772+j*.084,-4.423-j*.647)
+			var point := Vector3(2.504*s,1.772+j*.084,-4.423-j*.647)
 			if s<0. and j==0:
 				point += Vector3(0,.412,-.108)
 			photo(point,.419,.605,-T*s,j!=0,[-1,0,2][j] if s>0 else [3,1,-1][j])
