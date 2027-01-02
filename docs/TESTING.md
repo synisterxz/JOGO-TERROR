@@ -11,7 +11,7 @@ Em uma importação limpa da 1.6.0, os dois roteiros alcançaram os créditos a 
 | Casa e poço | 3min35s | 4min31s | 5min59s | 625 m | 43 |
 | Sítio e capela | 1min25s | 19min45s | 21min13s | 2.941 m | 61 |
 
-O projeto de teste, montado sem a pasta de importação nem configurações de usuário, passou na inicialização e nos 41 roteiros listados abaixo. Não houve regravação de arquivos versionados pelo Godot. O teste visual em Vulkan fica separado por depender de uma janela.
+O projeto de teste, montado sem a pasta de importação nem configurações de usuário, passou na inicialização e nos 41 roteiros listados abaixo. Não houve regravação de arquivos versionados pelo Godot. Executamos separadamente os 13 roteiros com janela em Vulkan. Eles cobriram 3.424 verificações, incluindo a leitura de 348 documentos em português e inglês, os cliques em itens de páginas diferentes e a saída pelo menu. Os contadores incluem as verificações de captura de imagem.
 
 | Teste | Cobertura |
 |---|---|
@@ -27,7 +27,7 @@ O projeto de teste, montado sem a pasta de importação nem configurações de u
 | Finds | Todos os 51 itens distribuídos em cinco páginas, seleção, uso e retorno por teclado |
 | Systems | 48 verificações incluindo o temporizador do trovão, lanterna, corvos, colisões e troca de detalhe nas quatro câmeras |
 
-Consulte [renderização e comparação de imagens](RENDER.md) para repetir as medições em Vulkan. O teste `RenderCensus` requer uma janela e uma pasta de saída. O modo sem janela serve para as verificações de geometria e jogabilidade.
+Consulte [renderização e comparação de imagens](RENDER.md) para repetir as medições em Vulkan. O teste adicional `RenderCensus` requer uma janela e uma pasta de saída. O modo sem janela serve para as verificações de geometria e jogabilidade.
 
 ## Resultados de Linha Morta 1.5.0
 

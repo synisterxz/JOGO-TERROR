@@ -89,8 +89,9 @@ func _start() -> void:
 			await process_frame
 		check(current_scene is Control and not is_instance_valid(game),"returned from the study")
 		if current_scene is Control:
-			current_scene.rain.stop()
-			current_scene.score.stop()
+			# Use the normal fade and allow the mixer to retire both Ogg
+			# playbacks before SceneTree and AudioServer are torn down.
+			await current_scene._choose("quit",0)
 	else:
 		await game.shutdown()
 	print("PRINTED TEST • ",checks," checks • ",bad," failures")
